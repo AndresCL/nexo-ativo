@@ -31,6 +31,7 @@ export async function executarRegistroEventoAgregadoAnonimo(
     organizacaoId,
     tipoEvento,
     canalOrigem,
+    pontoEntrada,
     qrCodeOrigem,
     cartaoProfissionalId,
     cartaoProfissionalNome,
@@ -151,7 +152,11 @@ export async function executarRegistroEventoAgregadoAnonimo(
     const dadosMicro: Record<string, unknown> = {};
     if (tipoEvento === "abertura_microfluxo") {
       dadosMicro.aberturas = FieldValue.increment(1);
-      if (canalOrigem === "permalink") {
+      const ehAberturaPermalink =
+        pontoEntrada !== undefined
+          ? pontoEntrada === "experiencia"
+          : canalOrigem === "permalink";
+      if (ehAberturaPermalink) {
         dadosMicro.aberturasPermalink = FieldValue.increment(1);
       }
     } else if (tipoEvento === "conclusao_microfluxo") {

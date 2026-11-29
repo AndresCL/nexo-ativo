@@ -262,6 +262,7 @@ export function VitrinePublicaInterativa({
           organizacaoId: pagina.organizacaoId,
           tipoEvento: "abertura_microfluxo",
           canalOrigem: origem.canalOrigem,
+          pontoEntrada: "experiencia",
           ...(origem.qrCodeOrigem ? { qrCodeOrigem: origem.qrCodeOrigem } : {}),
           microfluxoId: resolucaoFluxo.microfluxo.id,
           microfluxoTitulo: resolucaoFluxo.microfluxo.titulo,
@@ -372,6 +373,7 @@ export function VitrinePublicaInterativa({
       organizacaoId: pagina.organizacaoId,
       tipoEvento: "abertura_microfluxo",
       canalOrigem: origem.canalOrigem,
+      pontoEntrada: "vitrine",
       ...(origem.qrCodeOrigem ? { qrCodeOrigem: origem.qrCodeOrigem } : {}),
       ...(origem.cartaoProfissionalId ? { cartaoProfissionalId: origem.cartaoProfissionalId } : {}),
       microfluxoId: escolhido.id,
@@ -448,6 +450,7 @@ export function VitrinePublicaInterativa({
         organizacaoId: pagina.organizacaoId,
         tipoEvento: "abertura_microfluxo",
         canalOrigem: origem.canalOrigem,
+        pontoEntrada: "vitrine",
         ...(origem.qrCodeOrigem ? { qrCodeOrigem: origem.qrCodeOrigem } : {}),
         ...(origem.cartaoProfissionalId
           ? { cartaoProfissionalId: origem.cartaoProfissionalId }
@@ -479,6 +482,7 @@ export function VitrinePublicaInterativa({
         organizacaoId: pagina.organizacaoId,
         tipoEvento: "abertura_microfluxo",
         canalOrigem: origem.canalOrigem,
+        pontoEntrada: "vitrine",
         ...(origem.qrCodeOrigem ? { qrCodeOrigem: origem.qrCodeOrigem } : {}),
         ...(origem.cartaoProfissionalId
           ? { cartaoProfissionalId: origem.cartaoProfissionalId }
@@ -502,6 +506,7 @@ export function VitrinePublicaInterativa({
           organizacaoId: pagina.organizacaoId,
           tipoEvento: "abertura_microfluxo",
           canalOrigem: origem.canalOrigem,
+          pontoEntrada: "vitrine",
           ...(origem.qrCodeOrigem ? { qrCodeOrigem: origem.qrCodeOrigem } : {}),
           ...(origem.cartaoProfissionalId
             ? { cartaoProfissionalId: origem.cartaoProfissionalId }

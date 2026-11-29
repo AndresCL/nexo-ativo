@@ -10,6 +10,8 @@ export const esquemasCanalOrigem = z.enum([
   "permalink",
 ]);
 
+export const esquemasPontoEntrada = z.enum(["vitrine", "cartao_equipe", "experiencia"]);
+
 export const esquemaRegistroEventoAnonimo = z.object({
   organizacaoId: z.string().min(2),
   tipoEvento: z.enum([
@@ -23,6 +25,7 @@ export const esquemaRegistroEventoAnonimo = z.object({
     "clique_ligacao",
   ]),
   canalOrigem: esquemasCanalOrigem.optional(),
+  pontoEntrada: esquemasPontoEntrada.optional(),
   qrCodeOrigem: z.string().max(120).optional(),
   cartaoProfissionalId: z.string().max(80).optional(),
   cartaoProfissionalNome: z.string().max(120).optional(),

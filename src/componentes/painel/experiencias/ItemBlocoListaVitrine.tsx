@@ -17,7 +17,7 @@ import {
 import { copiarTextoComAviso } from "@/componentes/interface/notificacoes/copiarTextoComAviso";
 import type { LarguraCardVitrine } from "@/dominio/editorial/agrupamentoGridVitrine";
 import type { AnimacaoDestaque } from "@/dominio/microfluxos/animacaoDestaque";
-import { construirCaminhoExperiencia } from "@/dominio/microfluxos/conclusaoMicrofluxo";
+import { construirLinkPublico } from "@/dominio/links/construtorLinksPublicos";
 import {
   resolverNivelDestaqueVitrine,
   type ValorExibicaoDestaqueExperiencia,
@@ -320,10 +320,16 @@ function ConteudoLinhaBloco({
           icone: <Link2 className="h-4 w-4" aria-hidden="true" />,
           aoExecutar: () =>
             void copiarTextoComAviso(
-              new URL(
-                construirCaminhoExperiencia(identificadorPublico, fluxo.id),
-                window.location.origin,
-              ).href,
+              construirLinkPublico({
+                baseOrigem: window.location.origin,
+                identificadorPublico,
+                destino: {
+                  tipo: "experiencia",
+                  experienciaId: fluxo.id,
+                  tituloExperiencia: fluxo.titulo,
+                },
+                origem: "direto",
+              }).url,
               "Permalink da experiência copiado.",
             ),
         },
@@ -404,10 +410,16 @@ function ConteudoLinhaBloco({
               title={`Copiar link da versão publicada de ${nomeExibicao}`}
               onClick={() =>
                 void copiarTextoComAviso(
-                  new URL(
-                    construirCaminhoExperiencia(identificadorPublico, fluxo.id),
-                    window.location.origin,
-                  ).href,
+                  construirLinkPublico({
+                    baseOrigem: window.location.origin,
+                    identificadorPublico,
+                    destino: {
+                      tipo: "experiencia",
+                      experienciaId: fluxo.id,
+                      tituloExperiencia: fluxo.titulo,
+                    },
+                    origem: "direto",
+                  }).url,
                   "Permalink da experiência copiado.",
                 )
               }

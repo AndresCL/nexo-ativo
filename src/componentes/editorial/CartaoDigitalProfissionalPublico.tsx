@@ -36,7 +36,10 @@ import type {
   ContextoOrigemMicrofluxo,
   DefinicaoMicrofluxo,
 } from "@/dominio/microfluxos/tiposMicrofluxo";
-import { gravarAtribuicaoOrigem } from "@/infraestrutura/analytics/rastreadorSessaoOrigem";
+import {
+  gravarAtribuicaoOrigem,
+  obterOuDetectarOrigemSessao,
+} from "@/infraestrutura/analytics/rastreadorSessaoOrigem";
 import { contextualizarAcoesParaCartao } from "@/dominio/editorial/contextualizadorAcoesCartao";
 import {
   criarBlobVCard,
@@ -189,15 +192,20 @@ export function CartaoDigitalProfissionalPublico({
     if (ultimaVisualizacaoRegistrada.current === chaveVisualizacao) return;
     ultimaVisualizacaoRegistrada.current = chaveVisualizacao;
 
-    const params = new URLSearchParams(window.location.search);
+    const origemDetectada = obterOuDetectarOrigemSessao(paginaOrganizacao.organizacaoId);
+    const canalResolvido =
+      origemDetectada.canalOrigem === "direto" ? "cartao_equipe" : origemDetectada.canalOrigem;
     const qrCodeOrigem =
-      params.get("utm_source") === "qrcode"
-        ? (params.get("utm_content") ?? `profissional_${profissional.identificadorCartao}`)
+      canalResolvido === "qrcode"
+        ? (origemDetectada.qrCodeOrigem && origemDetectada.qrCodeOrigem !== "vitrine"
+            ? origemDetectada.qrCodeOrigem
+            : `profissional_${profissional.identificadorCartao}`)
         : undefined;
 
     if (!modoPrevia) {
       gravarAtribuicaoOrigem(paginaOrganizacao.organizacaoId, {
-        canalOrigem: "cartao_equipe",
+        canalOrigem: canalResolvido,
+        pontoEntrada: "cartao_equipe",
         cartaoProfissionalId: profissional.id,
         ...(qrCodeOrigem ? { qrCodeOrigem } : {}),
       });
@@ -206,7 +214,8 @@ export function CartaoDigitalProfissionalPublico({
     void registrarEventoTelemetria({
       organizacaoId: paginaOrganizacao.organizacaoId,
       tipoEvento: "visualizacao_cartao",
-      canalOrigem: "cartao_equipe",
+      canalOrigem: canalResolvido,
+      pontoEntrada: "cartao_equipe",
       ...(qrCodeOrigem ? { qrCodeOrigem } : {}),
       cartaoProfissionalId: profissional.id,
       cartaoProfissionalNome: profissional.nomeCompleto,

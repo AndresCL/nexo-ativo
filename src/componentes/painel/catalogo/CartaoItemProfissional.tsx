@@ -12,7 +12,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { ProfissionalEquipe } from "@/dominio/entidades/catalogoConteudo";
-import { construirUrlPublicaCartaoProfissional } from "@/dominio/entidades/catalogoConteudo";
+import { construirLinkPublico } from "@/dominio/links/construtorLinksPublicos";
 import { Botao } from "@/componentes/interface/Botao";
 import { CartaoSuperficie } from "@/componentes/interface/CartaoSuperficie";
 import { ExibicaoQrCodeEditorial } from "@/componentes/editorial/ExibicaoQrCodeEditorial";
@@ -58,11 +58,16 @@ export function CartaoItemProfissional({
   onCancelarExclusao,
   onConfirmarExclusao,
 }: PropriedadesCartaoItemProfissional) {
-  const urlCartao = construirUrlPublicaCartaoProfissional({
-    urlBasePublica,
-    identificadorOrganizacao: identificadorPublico,
-    identificadorCartao: profissional.identificadorCartao,
-  });
+  const urlCartao = construirLinkPublico({
+    baseOrigem: urlBasePublica,
+    identificadorPublico,
+    destino: {
+      tipo: "profissional",
+      identificadorCartao: profissional.identificadorCartao,
+      nomeProfissional: profissional.nomeCompleto,
+    },
+    origem: "direto",
+  }).url;
 
   return (
     <CartaoSuperficie

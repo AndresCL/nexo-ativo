@@ -13,6 +13,10 @@ import {
 } from "lucide-react";
 import { copiarTextoComAviso } from "@/componentes/interface/notificacoes/copiarTextoComAviso";
 import { ItemMetricaLinhaResponsiva } from "@/componentes/painel/desempenho/compartilhado/ItemMetricaLinhaResponsiva";
+import {
+  construirLinkPublico,
+  ehCanalOrigemLinkValido,
+} from "@/dominio/links/construtorLinksPublicos";
 import type {
   CanalOrigemTrafego,
   MetricaCanalOrigem,
@@ -77,8 +81,18 @@ export function GraficoCanaisOrigem({
   const totalVisitas = canais.reduce((acc, c) => acc + c.visualizacoes, 0);
   const totalContatosWhatsApp = canais.reduce((acc, c) => acc + c.contatosWhatsapp, 0);
 
-  function copiarParametro(parametro: string) {
+  function copiarParametro(canal: CanalOrigemTrafego, parametro: string) {
     if (typeof window === "undefined" || !parametro) return;
+    if (identificadorOrganizacao && ehCanalOrigemLinkValido(canal)) {
+      const { url } = construirLinkPublico({
+        baseOrigem: window.location.origin,
+        identificadorPublico: identificadorOrganizacao,
+        destino: { tipo: "vitrine" },
+        origem: canal,
+      });
+      void copiarTextoComAviso(url, "Link rastreado copiado.");
+      return;
+    }
     const baseSlug = identificadorOrganizacao ? `/${identificadorOrganizacao}` : "";
     const urlCompleta = `${window.location.origin}${baseSlug}${parametro}`;
     void copiarTextoComAviso(urlCompleta, "Link rastreado copiado.");
@@ -167,7 +181,7 @@ export function GraficoCanaisOrigem({
                   config.parametroUrl ? (
                     <button
                       type="button"
-                      onClick={() => copiarParametro(config.parametroUrl)}
+                      onClick={() => copiarParametro(canal.canal, config.parametroUrl)}
                       aria-label={`Copiar link rastreado para ${canal.rotulo}`}
                       title={`Copiar link rastreado para ${canal.rotulo}`}
                       className="flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 bg-white text-mineral-400 transition-colors hover:border-slate-300 hover:text-mineral-950 cursor-pointer shadow-2xs"

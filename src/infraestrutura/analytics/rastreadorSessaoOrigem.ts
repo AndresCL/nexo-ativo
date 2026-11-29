@@ -1,7 +1,10 @@
 import type { CanalOrigemTrafego } from "@/dominio/analytics/tiposMetricasAgregadas";
 
+export type PontoEntradaSessao = "vitrine" | "cartao_equipe" | "experiencia";
+
 export interface AtribuicaoOrigemSessao {
   readonly canalOrigem: CanalOrigemTrafego;
+  readonly pontoEntrada?: PontoEntradaSessao;
   readonly cartaoProfissionalId?: string;
   readonly qrCodeOrigem?: string;
 }
@@ -15,12 +18,14 @@ const CHAVE_STORAGE_PREFIXO = "fluxo_atribuicao_origem_";
  */
 export function obterOuDetectarOrigemSessao(organizacaoId: string): AtribuicaoOrigemSessao {
   if (typeof window === "undefined") {
-    return { canalOrigem: "direto" };
+    return { canalOrigem: "direto", pontoEntrada: "vitrine" };
   }
 
   const chave = `${CHAVE_STORAGE_PREFIXO}${organizacaoId}`;
 
-  const entradaPermalink = /^#experiencia=e-[a-zA-Z0-9_-]+(?:\?|$)/.test(window.location.hash);
+  const entradaPermalink =
+    /^#experiencia=e-[a-zA-Z0-9_-]+(?:\?|$)/.test(window.location.hash) ||
+    /^#agenda-[a-zA-Z0-9_-]+(?:\?|$)/.test(window.location.hash);
 
   // 1. Analisa parâmetros da URL e Hash (sempre têm prioridade sobre a sessionStorage)
   const searchParams = new URLSearchParams(window.location.search);
@@ -58,27 +63,28 @@ export function obterOuDetectarOrigemSessao(organizacaoId: string): AtribuicaoOr
   let canal: CanalOrigemTrafego = "direto";
   const cartaoId: string | undefined =
     consultorParam && /^[a-zA-Z0-9_-]{1,120}$/.test(consultorParam) ? consultorParam : undefined;
+  const origemNormalizada = origemParam?.toLowerCase();
 
-  if (origemParam === "qrcode" || origemParam?.toLowerCase() === "qr") {
+  if (origemNormalizada === "qrcode" || origemNormalizada === "qr") {
     canal = "qrcode";
-  } else if (entradaPermalink || origemParam === "permalink") {
-    canal = "permalink";
-  } else if (origemParam === "cartao_equipe" || consultorParam) {
-    canal = "cartao_equipe";
   } else if (
-    origemParam === "instagram" ||
-    origemParam === "ig" ||
-    origemParam?.toLowerCase().includes("instagram")
+    origemNormalizada === "instagram" ||
+    origemNormalizada === "ig" ||
+    origemNormalizada?.includes("instagram")
   ) {
     canal = "instagram";
   } else if (
-    origemParam === "whatsapp" ||
-    origemParam === "wa" ||
-    origemParam?.toLowerCase().includes("whatsapp")
+    origemNormalizada === "whatsapp" ||
+    origemNormalizada === "wa" ||
+    origemNormalizada?.includes("whatsapp")
   ) {
     canal = "whatsapp";
-  } else if (origemParam === "google") {
+  } else if (origemNormalizada === "google") {
     canal = "google";
+  } else if (origemNormalizada === "cartao_equipe" || consultorParam) {
+    canal = "cartao_equipe";
+  } else if (entradaPermalink || origemNormalizada === "permalink") {
+    canal = "permalink";
   } else {
     // 2. Se não houver parâmetro explícito, verifica o cabeçalho referrer do navegador
     const referrer = (document.referrer || "").toLowerCase();
@@ -95,6 +101,12 @@ export function obterOuDetectarOrigemSessao(organizacaoId: string): AtribuicaoOr
     }
   }
 
+  const pontoEntrada: PontoEntradaSessao = entradaPermalink
+    ? "experiencia"
+    : consultorParam || window.location.pathname.includes("/equipe/")
+      ? "cartao_equipe"
+      : "vitrine";
+
   const qrCodeContent =
     canal === "qrcode"
       ? (searchParams.get("utm_content") ?? hashParams?.get("utm_content") ?? "vitrine")
@@ -102,6 +114,7 @@ export function obterOuDetectarOrigemSessao(organizacaoId: string): AtribuicaoOr
 
   const resultado: AtribuicaoOrigemSessao = {
     canalOrigem: canal,
+    pontoEntrada,
     ...(cartaoId ? { cartaoProfissionalId: cartaoId } : {}),
     ...(qrCodeContent && /^[a-zA-Z0-9_-]{1,120}$/.test(qrCodeContent)
       ? { qrCodeOrigem: qrCodeContent }
