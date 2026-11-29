@@ -19,6 +19,20 @@
   --color-destaque-terraco: #9e5a3c;
   --color-alerta-erro: #b42318;
   --color-alerta-sucesso: #166534;
+
+  /* Acentos modernos do painel */
+  --color-acento-primario: #4f46e5;
+  --color-acento-primario-hover: #4338ca;
+  --color-acento-primario-suave: #eef2ff;
+  --color-acento-primario-borda: #c7d2fe;
+
+  --color-acento-esmeralda: #059669;
+  --color-acento-esmeralda-suave: #ecfdf5;
+  --color-acento-esmeralda-borda: #a7f3d0;
+
+  --color-acento-violeta: #7c3aed;
+  --color-acento-violeta-suave: #f5f3ff;
+  --color-acento-violeta-borda: #ddd6fe;
 }
 
 @layer base {

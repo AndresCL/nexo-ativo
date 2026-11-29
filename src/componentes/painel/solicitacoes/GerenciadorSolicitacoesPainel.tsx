@@ -1,5 +1,7 @@
 "use client";
 
+import { GavetaAjudaPainel } from "@/componentes/ajuda/GavetaAjudaPainel";
+
 import { notificar } from "@/componentes/interface/notificacoes/notificar";
 
 import { useMemo, useRef, useState } from "react";
@@ -322,6 +324,7 @@ export function GerenciadorSolicitacoesPainel({
             <h1 className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl">
               Solicitações Recebidas
             </h1>
+            <GavetaAjudaPainel varianteGatilho="titulo" />
             <IndicadorTempoRealPainel
               estadoConexao={estadoConexao}
               aoAtualizarManual={() => window.location.reload()}

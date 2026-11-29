@@ -1,5 +1,7 @@
 "use client";
 
+import { GavetaAjudaPainel } from "@/componentes/ajuda/GavetaAjudaPainel";
+
 import { AcoesPublicacaoPagina } from "@/componentes/painel/AcoesPublicacaoPagina";
 import { AlertaPendenciasPublicacao } from "@/componentes/painel/AlertaPendenciasPublicacao";
 import { usePublicacaoPagina } from "@/ganchos/usePublicacaoPagina";
@@ -147,6 +149,7 @@ export function EditorGuiadoAparencia({
               <h1 className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl">
                 Aparência e publicação
               </h1>
+              <GavetaAjudaPainel varianteGatilho="titulo" />
               <span
                 data-testid="selo-versao-publicada"
                 className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${versaoPublicadaAtual !== null

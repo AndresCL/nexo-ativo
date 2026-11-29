@@ -24,6 +24,8 @@ import {
 import { useState, type ReactNode } from "react";
 import { useEstadoInterfacePainel } from "@/estados/estadoInterfacePainel";
 import { MenuRodapeUsuario } from "@/componentes/painel/MenuRodapeUsuario";
+import { GavetaAjudaPainel } from "@/componentes/ajuda/GavetaAjudaPainel";
+import { NOVIDADES_PAINEL, TagNovoPainel } from "@/componentes/painel/TagNovoPainel";
 import { LogoNexoAtivo } from "@/componentes/interface/LogoNexoAtivo";
 import { Botao } from "@/componentes/interface/Botao";
 import { TransicaoPaginaPainel } from "@/componentes/interface/TransicaoPaginaPainel";
@@ -32,6 +34,7 @@ interface ItemNavegacaoPainel {
   readonly rotulo: string;
   readonly caminho: string;
   readonly icone: ReactNode;
+  readonly ehNovo?: boolean;
 }
 
 export interface PropriedadesEstruturaNavegacaoPainel {
@@ -105,6 +108,7 @@ const ITENS_MENU_PAINEL: readonly ItemNavegacaoPainel[] = [
     rotulo: "Links",
     caminho: "/painel/links",
     icone: <Link2 className="h-4 w-4" aria-hidden="true" />,
+    ehNovo: NOVIDADES_PAINEL.links,
   },
   {
     rotulo: "Plano e faturamento",
@@ -187,6 +191,8 @@ function ListaLinksNavegacao({
               >
                 {totalAgendamentosConfirmados > 99 ? "99+" : totalAgendamentosConfirmados}
               </span>
+            ) : item.ehNovo ? (
+              <TagNovoPainel invertido={ativo} />
             ) : null}
           </Link>
         );
@@ -224,7 +230,9 @@ export function EstruturaNavegacaoPainel({
           ) : null}
         </div>
 
-        <DialogoPrimitivo.Root open={menuAberto} onOpenChange={alternarMenu}>
+        <div className="flex items-center gap-1">
+          <GavetaAjudaPainel varianteGatilho="icone" />
+          <DialogoPrimitivo.Root open={menuAberto} onOpenChange={alternarMenu}>
           <DialogoPrimitivo.Trigger asChild>
             <Botao
               variante="fantasma"
@@ -278,6 +286,7 @@ export function EstruturaNavegacaoPainel({
             </DialogoPrimitivo.Content>
           </DialogoPrimitivo.Portal>
         </DialogoPrimitivo.Root>
+        </div>
       </header>
 
       {/* Espaçador fixo no fluxo para o conteúdo principal nunca pular no hover */}
@@ -334,7 +343,8 @@ export function EstruturaNavegacaoPainel({
             />
           </div>
 
-          <div className="border-t border-slate-200/60 pt-4">
+          <div className="flex flex-col gap-2 border-t border-slate-200/60 pt-4">
+            <GavetaAjudaPainel contraido={menuContraido} />
             <MenuRodapeUsuario
               nomeUsuario={nomeUsuario}
               emailUsuario={emailUsuario}

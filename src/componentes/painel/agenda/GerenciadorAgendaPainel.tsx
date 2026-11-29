@@ -1,5 +1,7 @@
 "use client";
 
+import { GavetaAjudaPainel } from "@/componentes/ajuda/GavetaAjudaPainel";
+
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { CalendarDays, Compass, SlidersHorizontal } from "lucide-react";
@@ -163,6 +165,7 @@ export function GerenciadorAgendaPainel({
             <h1 className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl">
               Agenda
             </h1>
+            <GavetaAjudaPainel varianteGatilho="titulo" />
             <IndicadorTempoRealPainel
               estadoConexao={estadoConexao}
               aoAtualizarManual={() => window.location.reload()}

@@ -1,5 +1,7 @@
 "use client";
 
+import { GavetaAjudaPainel } from "@/componentes/ajuda/GavetaAjudaPainel";
+
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { notificar } from "@/componentes/interface/notificacoes/notificar";
@@ -494,6 +496,7 @@ export function GerenciadorExperienciasPainel({
             <h1 className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl">
               Experiências Interativas
             </h1>
+            <GavetaAjudaPainel varianteGatilho="titulo" />
             {versaoPublicada !== null ? (
               <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800">
                 Vitrine v{versaoPublicada}

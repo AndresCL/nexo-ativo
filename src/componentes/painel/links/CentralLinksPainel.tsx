@@ -1,5 +1,7 @@
 "use client";
 
+import { GavetaAjudaPainel } from "@/componentes/ajuda/GavetaAjudaPainel";
+
 import { useEffect, useMemo, useState } from "react";
 import {
   Compass,
@@ -130,7 +132,10 @@ export function CentralLinksPainel({
   return (
     <div className="space-y-6">
       <header className="border-b border-marfim-200/80 pb-3 sm:pb-4">
-        <h1 className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl">Links</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl">Links</h1>
+          <GavetaAjudaPainel varianteGatilho="titulo" />
+        </div>
         <p className="mt-1 text-xs text-mineral-600">
           Copie links prontos e QR Codes com rastreamento integrado a Desempenho &amp; Conversão.
         </p>

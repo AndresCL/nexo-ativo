@@ -1,5 +1,7 @@
 "use client";
 
+import { GavetaAjudaPainel } from "@/componentes/ajuda/GavetaAjudaPainel";
+
 import { useMemo, useState } from "react";
 import { Calendar } from "lucide-react";
 import {
@@ -96,9 +98,12 @@ export function PainelDesempenhoPrincipal({
       {/* Cabeçalho Editorial com Seletor de Período e Cópia para IA */}
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-marfim-200/80 pb-6">
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl">
-            Desempenho & Conversão
-          </h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl">
+              Desempenho & Conversão
+            </h1>
+            <GavetaAjudaPainel varianteGatilho="titulo" />
+          </div>
           <p className="mt-1 text-xs leading-relaxed text-mineral-600">
             Acompanhe a interação (CTR), captação (CVR), qualificação de leads e fechamento comercial.
           </p>

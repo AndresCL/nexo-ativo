@@ -5,6 +5,7 @@ import {
 } from "@/infraestrutura/firebase/sessaoServidor";
 import { obterServicosAdminFirebase } from "@/infraestrutura/firebase/adminFirebase";
 import { FormularioPerfilUsuario } from "@/componentes/painel/conta/FormularioPerfilUsuario";
+import { GavetaAjudaPainel } from "@/componentes/ajuda/GavetaAjudaPainel";
 import { FormularioAlterarSenha } from "@/componentes/painel/conta/FormularioAlterarSenha";
 import { SecaoSessaoLogout } from "@/componentes/painel/conta/SecaoSessaoLogout";
 import { ZonaPerigoExcluirConta } from "@/componentes/painel/conta/ZonaPerigoExcluirConta";
@@ -82,9 +83,12 @@ export default async function PaginaMinhaConta() {
   return (
     <div className="space-y-6">
       <header className="border-b border-marfim-200/80 pb-3 sm:pb-4">
-        <h1 className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl">
-          Minha conta
-        </h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl">
+            Minha conta
+          </h1>
+          <GavetaAjudaPainel varianteGatilho="titulo" />
+        </div>
         <p className="mt-1 text-xs text-mineral-600">
           Gerencie suas informações de perfil, credenciais e sessão.
         </p>

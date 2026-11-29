@@ -1,5 +1,7 @@
 "use client";
 
+import { GavetaAjudaPainel } from "@/componentes/ajuda/GavetaAjudaPainel";
+
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import {
@@ -177,9 +179,12 @@ export function GerenciadorAssinaturaPainel({
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-marfim-200/80 pb-3 sm:pb-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl">
-            Plano & Serviços
-          </h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl">
+              Plano & Serviços
+            </h1>
+            <GavetaAjudaPainel varianteGatilho="titulo" />
+          </div>
           <p className="mt-1 text-xs text-mineral-600">
             Acompanhe seu plano, os recursos incluídos e suas cobranças.
           </p>

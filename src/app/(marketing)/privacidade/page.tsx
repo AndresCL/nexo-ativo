@@ -80,8 +80,8 @@ export default function PaginaPoliticaDePrivacidade() {
                   sem o uso de cookies de rastreamento de terceiros ou venda de perfis para redes de publicidade.
                 </p>
                 <p>
-                  <strong>Métricas de Acesso no Site Institucional do Nexo Ativo:</strong> Nas páginas institucionais e de cadastro da plataforma, utilizamos o Google Analytics (GA4)
-                  para compreender o volume de acessos e melhorar a experiência comercial, sem comercialização de dados pessoais.
+                  <strong>Métricas de Acesso e Uso na Plataforma Nexo Ativo:</strong> Nas páginas institucionais, de cadastro e no painel do assinante, utilizamos o Google Analytics (GA4)
+                  para compreender o volume de acessos, melhorar a experiência de uso e aprimorar os guias da Central de Ajuda, sem coleta de dados pessoais sensíveis nos eventos e sem comercialização de dados. As vitrines públicas dos assinantes permanecem isoladas, sem cookies de rastreamento de terceiros.
                 </p>
               </div>
             </section>
@@ -93,7 +93,7 @@ export default function PaginaPoliticaDePrivacidade() {
                 essenciais à operação do serviço:
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-xs text-mineral-600">
-                <li><strong>Google Cloud / Firebase / Google Analytics:</strong> Hospedagem, banco de dados criptografado, infraestrutura de autenticação e métricas de acesso do site institucional.</li>
+                <li><strong>Google Cloud / Firebase / Google Analytics:</strong> Hospedagem, banco de dados criptografado, infraestrutura de autenticação e métricas de uso no site institucional e no painel do assinante.</li>
                 <li><strong>Asaas Gestão Financeira:</strong> Processamento seguro de pagamentos e emissão de cobranças recorrentes.</li>
                 <li><strong>Resend Technologies:</strong> Disparo transacional idempotente de e-mails de segurança e alertas comerciais.</li>
               </ul>

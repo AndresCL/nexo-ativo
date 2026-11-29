@@ -4,6 +4,8 @@ import {
   listarVinculosOrganizacaoServidor,
 } from "@/infraestrutura/firebase/sessaoServidor";
 import { carregarContextoEditorOrganizacaoServidor } from "@/infraestrutura/painel/leitorPainelOrganizacaoServidor";
+import { carregarContextoDesempenhoOrganizacaoServidor } from "@/infraestrutura/painel/leitorDesempenhoOrganizacaoServidor";
+import { carregarContextoSolicitacoesOrganizacaoServidor } from "@/infraestrutura/painel/leitorSolicitacoesOrganizacaoServidor";
 import { FormularioCriarPrimeiraOrganizacao } from "@/componentes/autenticacao/FormularioCriarPrimeiraOrganizacao";
 import { CartaoSuperficie } from "@/componentes/interface/CartaoSuperficie";
 
@@ -35,10 +37,29 @@ export default async function PaginaVisaoGeralPainel() {
     );
   }
 
-  const contextoEditor = await carregarContextoEditorOrganizacaoServidor(
-    sessao,
-    organizacaoAtiva.organizacaoId,
-  );
+  const [contextoEditor, contextoDesempenho, contextoSolicitacoes] = await Promise.all([
+    carregarContextoEditorOrganizacaoServidor(sessao, organizacaoAtiva.organizacaoId),
+    carregarContextoDesempenhoOrganizacaoServidor(sessao, organizacaoAtiva.organizacaoId).catch(
+      () => null,
+    ),
+    carregarContextoSolicitacoesOrganizacaoServidor(sessao, organizacaoAtiva.organizacaoId).catch(
+      () => null,
+    ),
+  ]);
+
+  const metricas = contextoDesempenho?.resumoMetricas;
+  const resumoDesempenho = metricas
+    ? {
+        diasConsiderados: metricas.diasConsiderados,
+        visualizacoes: metricas.totalVisualizacoes,
+        cliquesContato:
+          metricas.totalCliquesAcoesHome +
+          metricas.totalCliquesWhatsapp +
+          metricas.totalCliquesLigacao,
+        solicitacoes: contextoSolicitacoes?.solicitacoes.length ?? 0,
+      }
+    : undefined;
+
   return (
     <VisaoGeralPainel
       nomeOrganizacao={organizacaoAtiva.nomeOrganizacao}
@@ -49,6 +70,7 @@ export default async function PaginaVisaoGeralPainel() {
       resumoPlano={contextoEditor?.organizacao.resumoDireitosPlano}
       versaoPublicada={contextoEditor?.versaoPublicadaAtual ?? null}
       podeEditarAparencia={contextoEditor?.podeEditarAparencia ?? false}
+      resumoDesempenho={resumoDesempenho}
     />
   );
 }

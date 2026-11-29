@@ -1,5 +1,7 @@
 "use client";
 
+import { GavetaAjudaPainel } from "@/componentes/ajuda/GavetaAjudaPainel";
+
 import { useEffect, useMemo, useState } from "react";
 import {
   Store,
@@ -120,9 +122,12 @@ export function CentralQrCodesPainel({
     <div className="space-y-6">
       {/* Cabeçalho Limpo */}
       <header className="border-b border-marfim-200/80 pb-3 sm:pb-4">
-        <h1 className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl">
-          QR Codes
-        </h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl">
+            QR Codes
+          </h1>
+          <GavetaAjudaPainel varianteGatilho="titulo" />
+        </div>
         <p className="mt-1 text-xs text-mineral-600">
           Gere códigos com rastreamento automático para materiais impressos, balcão e crachás.
         </p>

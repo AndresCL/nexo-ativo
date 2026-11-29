@@ -1,5 +1,7 @@
 "use client";
 
+import { GavetaAjudaPainel } from "@/componentes/ajuda/GavetaAjudaPainel";
+
 import { AcoesPublicacaoPagina } from "@/componentes/painel/AcoesPublicacaoPagina";
 import type { ControlePublicacaoPagina } from "@/ganchos/usePublicacaoPagina";
 
@@ -32,6 +34,7 @@ export function CabecalhoPublicacaoRapidaAcervo({
             <h1 className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl">
               {titulo}
             </h1>
+            <GavetaAjudaPainel varianteGatilho="titulo" />
             <span
               className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
                 versaoAtual !== null

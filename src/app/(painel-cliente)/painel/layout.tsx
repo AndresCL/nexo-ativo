@@ -14,6 +14,7 @@ import { carregarLogotipoOrganizacaoServidor } from "@/infraestrutura/painel/lei
 import { contarSolicitacoesNovasOrganizacaoServidor } from "@/infraestrutura/painel/leitorSolicitacoesOrganizacaoServidor";
 import { contarAgendamentosConfirmadosOrganizacaoServidor } from "@/infraestrutura/painel/leitorAgendaOrganizacaoServidor";
 import { ChatCrisp } from "@/componentes/interface/ChatCrisp";
+import { ScriptGoogleAnalytics } from "@/componentes/analytics/ScriptGoogleAnalytics";
 
 export async function generateMetadata(): Promise<Metadata> {
   const sessao = await exigirSessaoAutenticadaServidor();
@@ -72,6 +73,7 @@ export default async function LayoutPainelCliente({ children }: { readonly child
           emailUsuario={sessao.email}
           nomeUsuario={organizacaoPrincipal?.nomeOrganizacao ?? sessao.nomeExibicao ?? null}
         />
+        <ScriptGoogleAnalytics />
       </ProvedorPoliticaPublicidade>
     </ProvedorEstadoInterfacePainel>
   );
