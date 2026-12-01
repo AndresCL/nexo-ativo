@@ -37,6 +37,7 @@ export interface PropriedadesEditorListaImagensCatalogo {
   readonly desabilitado?: boolean;
   readonly obrigatorio?: boolean;
   readonly tituloFallback?: string;
+  readonly limiteImagens?: number;
 }
 
 /**
@@ -51,11 +52,13 @@ export function EditorListaImagensCatalogo({
   desabilitado = false,
   obrigatorio = false,
   tituloFallback = "Imagem do catálogo",
+  limiteImagens = 12,
 }: PropriedadesEditorListaImagensCatalogo) {
   const [urlNovaImagem, setUrlNovaImagem] = useState("");
   const imagemPrincipal = imagens[0];
 
   const adicionarImagem = (url: string) => {
+    if (imagens.length >= limiteImagens) return;
     const limpa = url.trim();
     if (!limpa) return;
     if (imagens.some((item) => item.url === limpa)) {
@@ -88,21 +91,21 @@ export function EditorListaImagensCatalogo({
     const existentes = new Set(imagens.map((i) => i.url));
     const novas = IMAGENS_TESTE_PADRAO.filter((i) => !existentes.has(i.url));
     if (novas.length === 0) return;
-    aoAlterarImagens([...imagens, ...novas].slice(0, 12));
+    aoAlterarImagens([...imagens, ...novas].slice(0, limiteImagens));
   };
 
   return (
     <div className="space-y-3 rounded-xl border border-marfim-200 bg-marfim-50/50 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-semibold text-mineral-800">
-          {rotulo} ({imagens.length}/12)
+          {rotulo} ({imagens.length}/{limiteImagens})
           {obrigatorio ? <span className="ml-1 text-red-600">*</span> : null}
         </span>
         <Botao
           type="button"
           variante="operacional_secundario"
           tamanho="compacto"
-          disabled={desabilitado || imagens.length >= 12}
+          disabled={desabilitado || imagens.length >= limiteImagens}
           onClick={adicionarImagensTeste}
           className="text-[11px]"
         >
@@ -115,7 +118,7 @@ export function EditorListaImagensCatalogo({
         organizacaoId={organizacaoId}
         rotulo="Adicionar foto"
         categoria="imagem"
-        desabilitado={desabilitado || imagens.length >= 12}
+        desabilitado={desabilitado || imagens.length >= limiteImagens}
         valorUrl={urlNovaImagem}
         servicoUpload={servicoUpload}
         aoAlterarUrl={(novaUrl) => {

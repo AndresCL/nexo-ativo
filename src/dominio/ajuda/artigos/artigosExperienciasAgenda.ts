@@ -54,8 +54,8 @@ export const ARTIGOS_EXPERIENCIAS_AGENDA: readonly ArtigoAjuda[] = [
         detalhe: "Comece pelo bloco Início, adicione perguntas simples (ex.: qual serviço procura?) e conecte até a Conclusão.",
       },
       {
-        titulo: "Configure o que acontece no final",
-        detalhe: "Na etapa de Conclusão, você pode pedir o contato do cliente e registrar o pedido automaticamente em Solicitações.",
+        titulo: "Adicione Dados para retorno para receber solicitações",
+        detalhe: "Inclua uma etapa com o modelo Dados para retorno no caminho que o visitante deve concluir. Ela coleta o contato e permite registrar a solicitação. Perguntas livres ou campos avulsos de telefone e e-mail não substituem esse modelo.",
       },
       {
         titulo: "Teste na prévia antes de divulgar",
@@ -64,6 +64,7 @@ export const ARTIGOS_EXPERIENCIAS_AGENDA: readonly ArtigoAjuda[] = [
     ],
     dicas: [
       "Quanto menos perguntas, mais clientes chegam até o final. Comece com 2 ou 3 perguntas objetivas.",
+      "Para receber alertas do formulário por e-mail ou WhatsApp, configure os canais em Notificações. A solicitação só é registrada quando o visitante conclui um caminho com Dados para retorno.",
     ],
   },
   {
@@ -79,11 +80,11 @@ export const ARTIGOS_EXPERIENCIAS_AGENDA: readonly ArtigoAjuda[] = [
     passos: [
       {
         titulo: "Abra Agenda no menu lateral",
-        detalhe: "Acesse a aba de disponibilidade para configurar os dias da semana em que você atende.",
+        detalhe: "Na aba Disponibilidade, abra as datas em que você atende no calendário. Você também pode abrir os dias úteis ou sábados do mês de uma vez.",
       },
       {
         titulo: "Defina suas faixas de horário",
-        detalhe: "Informe hora de início e fim (você pode criar mais de uma faixa no mesmo dia, como manhã e tarde).",
+        detalhe: "Informe início e fim do atendimento de cada dia, ajuste a duração das reservas e clique em Salvar disponibilidade. Você pode criar mais de uma faixa, como manhã e tarde.",
       },
       {
         titulo: "Ative o bloco de Agenda na vitrine",
@@ -92,6 +93,10 @@ export const ARTIGOS_EXPERIENCIAS_AGENDA: readonly ArtigoAjuda[] = [
       {
         titulo: "Acompanhe as reservas confirmadas",
         detalhe: "Todas as marcações aparecem organizadas na aba de reservas e avisam com uma bolinha no menu.",
+      },
+      {
+        titulo: "Escolha os avisos e a confirmação ao visitante",
+        detalhe: "Em Notificações, configure os avisos à equipe por e-mail ou WhatsApp. Em E-mail para o visitante, ative ou desative a confirmação dos agendamentos da Agenda. Desativá-la não impede a reserva.",
       },
     ],
   },
@@ -108,7 +113,7 @@ export const ARTIGOS_EXPERIENCIAS_AGENDA: readonly ArtigoAjuda[] = [
     passos: [
       {
         titulo: "Acesse Solicitações no menu",
-        detalhe: "Os pedidos enviados pelos seus percursos guiados chegam automaticamente na primeira coluna.",
+        detalhe: "As solicitações chegam quando o visitante conclui um caminho com a etapa Dados para retorno. Formulários sem esse modelo não geram pedidos neste quadro.",
       },
       {
         titulo: "Clique no cartão para ler as respostas",
@@ -121,6 +126,10 @@ export const ARTIGOS_EXPERIENCIAS_AGENDA: readonly ArtigoAjuda[] = [
       {
         titulo: "Exporte seus contatos se precisar",
         detalhe: "Use o botão de exportação no topo da tela para baixar a lista de solicitações.",
+      },
+      {
+        titulo: "Configure os avisos em Notificações",
+        detalhe: "Escolha um e-mail e um WhatsApp para a equipe e controle separadamente a confirmação por e-mail ao visitante. O e-mail de acesso à conta não define esses destinatários.",
       },
     ],
   },

@@ -1,4 +1,10 @@
 import type { Firestore } from "firebase-admin/firestore";
+import { randomUUID } from "node:crypto";
+import {
+  esquemaConfiguracaoWhatsapp,
+  type NotificacaoWhatsappPendente,
+} from "../../../src/dominio/notificacoes/tiposNotificacoes";
+import { chaveFilaWhatsapp } from "../whatsapp/filaWhatsapp";
 import {
   criarConfiguracaoAgendaPadrao,
   type AgendamentoAgenda,
@@ -11,6 +17,7 @@ import {
   validarSlotParaReserva,
 } from "../../../src/dominio/agenda/validadorReservaAgenda";
 import type { Organizacao } from "../../../src/dominio/entidades/autenticacaoEOrganizacao";
+import { extrairAnoMesReferenciaIso } from "../../../src/dominio/email/tiposEmailTransacional";
 import { ErroAcessoNegado, ErroValidacaoDominio } from "../../../src/dominio/erros/errosDominio";
 import { esquemaSubmissaoAgendamentoVisitante } from "../../../src/validacoes/esquemasAgenda";
 import {
@@ -82,6 +89,7 @@ export async function executarRegistroAgendamentoVisitante(
   }
 
   const agoraIso = agora.toISOString();
+  const tokenAcesso = randomUUID();
   const chaveIdempotencia =
     dados.chaveIdempotencia?.trim() ||
     gerarChaveIdempotenciaAgendamento({
@@ -98,13 +106,15 @@ export async function executarRegistroAgendamentoVisitante(
   const refAgendamento = refOrg.collection("agendamentos").doc(chaveIdempotencia);
 
   const resultadoTx = await bancoDados.runTransaction(async (transacao) => {
-    const [docOrg, docPagina, docConfig, docControleDia, docExistente] = await Promise.all([
-      transacao.get(refOrg),
-      transacao.get(refPaginaPublicada),
-      transacao.get(refConfigAgenda),
-      transacao.get(refControleDia),
-      transacao.get(refAgendamento),
-    ]);
+    const [docOrg, docPagina, docConfig, docControleDia, docExistente, docWhatsapp] =
+      await Promise.all([
+        transacao.get(refOrg),
+        transacao.get(refPaginaPublicada),
+        transacao.get(refConfigAgenda),
+        transacao.get(refControleDia),
+        transacao.get(refAgendamento),
+        transacao.get(refOrg.collection("configuracoes").doc("whatsapp")),
+      ]);
 
     if (!docOrg.exists) {
       throw new ErroValidacaoDominio(
@@ -170,11 +180,17 @@ export async function executarRegistroAgendamentoVisitante(
       agora,
     });
 
-    const codigoConfirmacao = gerarCodigoConfirmacaoAgendamento(
-      `${chaveIdempotencia}-${agoraIso}`,
-    );
+    const codigoConfirmacao = gerarCodigoConfirmacaoAgendamento(`${chaveIdempotencia}-${agoraIso}`);
+    const whatsapp = esquemaConfiguracaoWhatsapp.safeParse(docWhatsapp.data());
+    const avisarWhatsapp =
+      whatsapp.success &&
+      whatsapp.data.organizacaoId === dados.organizacaoId &&
+      whatsapp.data.notificarAgendamentos === true &&
+      whatsapp.data.destinatariosAutorizados &&
+      whatsapp.data.destinatarios.length === 1;
 
     const novoAgendamento: AgendamentoAgenda = removerIndefinidos({
+      ...(avisarWhatsapp ? { tokenAcesso } : {}),
       id: chaveIdempotencia,
       organizacaoId: dados.organizacaoId,
       identificadorPublicoOrganizacao: dados.identificadorPublicoOrganizacao,
@@ -216,6 +232,33 @@ export async function executarRegistroAgendamentoVisitante(
 
     transacao.set(refAgendamento, novoAgendamento);
     transacao.set(refControleDia, novoControleDia);
+    if (avisarWhatsapp && whatsapp.success) {
+      transacao.set(bancoDados.collection("linksAgendamentos").doc(tokenAcesso), {
+        organizacaoId: dados.organizacaoId,
+        agendamentoId: chaveIdempotencia,
+        criadoEmIso: agoraIso,
+      });
+      const destinatario = whatsapp.data.destinatarios[0]!;
+      const aviso: NotificacaoWhatsappPendente = {
+        tipo: "agendamento",
+        organizacaoId: dados.organizacaoId,
+        agendamentoId: chaveIdempotencia,
+        token: tokenAcesso,
+        destinatario,
+        estado: "pendente",
+        tentativas: 0,
+        proximaTentativaEmMs: agora.getTime(),
+        criadoEmIso: agoraIso,
+        atualizadoEmIso: agoraIso,
+        expiraEmMs: agora.getTime() + 86_400_000,
+      };
+      transacao.set(
+        bancoDados
+          .collection("filaNotificacoesWhatsapp")
+          .doc(chaveFilaWhatsapp(tokenAcesso, destinatario)),
+        aviso,
+      );
+    }
 
     return {
       duplicadaIdempotente: false as const,
@@ -226,6 +269,11 @@ export async function executarRegistroAgendamentoVisitante(
 
   if (resultadoTx.duplicadaIdempotente) {
     const a = resultadoTx.agendamento;
+    const consumo = await bancoDados.collection("organizacoes").doc(a.organizacaoId)
+      .collection("metricasDiarias").doc(`email-${extrairAnoMesReferenciaIso(a.criadoEmIso)}`).get();
+    const chavesProcessadas: unknown = consumo.data()?.chavesIdempotenciaProcessadas;
+    const emailConfirmacaoEnviado = Array.isArray(chavesProcessadas)
+      && chavesProcessadas.includes(`agendamento-visitante-${a.id}`);
     return {
       agendamentoId: a.id,
       organizacaoId: a.organizacaoId,
@@ -236,7 +284,7 @@ export async function executarRegistroAgendamentoVisitante(
       duracaoMinutos: a.duracaoMinutos,
       fusoHorario: a.fusoHorario,
       duplicadaIdempotente: true,
-      emailConfirmacaoEnviado: true,
+      emailConfirmacaoEnviado,
       criadoEmIso: a.criadoEmIso,
     };
   }
@@ -275,4 +323,3 @@ export async function executarRegistroAgendamentoVisitante(
     ...(resumoNotificacoesEmail ? { resumoNotificacoesEmail } : {}),
   };
 }
-

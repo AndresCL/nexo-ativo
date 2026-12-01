@@ -6,6 +6,8 @@ import {
 import { carregarContextoSolicitacoesOrganizacaoServidor } from "@/infraestrutura/painel/leitorSolicitacoesOrganizacaoServidor";
 import { GerenciadorSolicitacoesPainel } from "@/componentes/painel/solicitacoes/GerenciadorSolicitacoesPainel";
 
+import { lerCanaisNotificacao } from "@/infraestrutura/painel/leitorNotificacoesServidor";
+
 export default async function PaginaSolicitacoesPainel() {
   const sessao = await exigirSessaoAutenticadaServidor();
   const vinculos = await listarVinculosOrganizacaoServidor(sessao.uid);
@@ -24,8 +26,10 @@ export default async function PaginaSolicitacoesPainel() {
     redirect("/painel");
   }
 
+  const canais = await lerCanaisNotificacao(organizacaoAtiva.organizacaoId);
   return (
     <GerenciadorSolicitacoesPainel
+      algumCanalConfigurado={canais.algumCanalConfigurado}
       organizacaoId={contexto.organizacao.id}
       nomeOrganizacao={contexto.organizacao.nome}
       solicitacoesIniciais={contexto.solicitacoes}

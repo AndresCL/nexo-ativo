@@ -13,6 +13,7 @@ import {
 } from "../../../src/dominio/email/tiposEmailTransacional";
 import type { Organizacao } from "../../../src/dominio/entidades/autenticacaoEOrganizacao";
 import type { PortaProvedorEmailTransacional } from "../email/adaptadorResendEmail";
+import { esquemaConfiguracaoEmailOrganizacao } from "../../../src/validacoes/esquemaConfiguracaoEmail";
 
 export interface ResumoNotificacoesAgendamento {
   readonly emailVisitanteEnviado: boolean;
@@ -24,7 +25,7 @@ export interface ResumoNotificacoesAgendamento {
 
 /**
  * Despacha os e-mails transacionais de confirmação de um agendamento:
- * - Visitante: SEMPRE priorizado e enviado (independentemente de `enviarConfirmacaoVisitante` de leads).
+ * - Visitante: conforme a preferência própria da Agenda, independente da confirmação de formulários.
  * - Equipe: enviado conforme `configuracoes/email` da organização.
  * Respeita idempotência e cota mensal do plano.
  */
@@ -44,10 +45,28 @@ export async function processarNotificacoesEmailAgendamento(
   const refConfigEmail = refOrg.collection("configuracoes").doc("email");
   const refConsumoMensal = refOrg.collection("metricasDiarias").doc(`email-${anoMesIso}`);
 
-  const [docConfig, docConsumo] = await Promise.all([refConfigEmail.get(), refConsumoMensal.get()]);
+  const [docConfig, docConsumo, docPagina] = await Promise.all([
+    refConfigEmail.get(),
+    refConsumoMensal.get(),
+    bancoDados.collection("paginasPublicadas").doc(organizacao.id).get(),
+  ]);
+  const identidadePublicada = docPagina.data()?.identidade;
+  const logoPublicada = identidadePublicada?.urlLogotipoOpcional;
+  let urlLogo: string | undefined;
+  if (typeof logoPublicada === "string" && logoPublicada.trim()) {
+    try {
+      const url = new URL(logoPublicada.trim());
+      if (url.protocol === "https:" && !url.username && !url.password) {
+        urlLogo = url.href;
+      }
+    } catch {
+      // Uma logo inválida não impede o envio da confirmação.
+    }
+  }
 
-  const configuracao: ConfiguracaoEmailOrganizacao = docConfig.exists
-    ? (docConfig.data() as ConfiguracaoEmailOrganizacao)
+  const validacaoConfig = esquemaConfiguracaoEmailOrganizacao.safeParse(docConfig.data());
+  const configuracao: ConfiguracaoEmailOrganizacao = validacaoConfig.success && validacaoConfig.data.organizacaoId === organizacao.id
+    ? validacaoConfig.data
     : criarConfiguracaoEmailPadraoOrganizacao(organizacao.id, undefined, agoraIso);
 
   const consumoExistente = docConsumo.exists
@@ -62,17 +81,20 @@ export async function processarNotificacoesEmailAgendamento(
     readonly mensagem: MensagemEmailTransacional;
   }> = [];
 
-  // 1. Confirmação do visitante (sempre priorizada no fluxo de agenda)
+  // 1. Confirmação do visitante, quando habilitada (ausência preserva o comportamento anterior).
   const responderParaVisitante =
     configuracao.emailRespostaOpcional ?? configuracao.emailsDestinatariosEquipe[0];
-  mensagensCandidatas.push({
-    tipo: "visitante",
-    mensagem: construirEmailConfirmacaoAgendamentoVisitante({
-      agendamento,
-      nomeOrganizacao: organizacao.nome,
-      ...(responderParaVisitante ? { responderParaOpcional: responderParaVisitante } : {}),
-    }),
-  });
+  if (configuracao.enviarConfirmacaoAgendamentoVisitante !== false) {
+    mensagensCandidatas.push({
+      tipo: "visitante",
+      mensagem: construirEmailConfirmacaoAgendamentoVisitante({
+        agendamento,
+        nomeOrganizacao: organizacao.nome,
+        urlLogo,
+        ...(responderParaVisitante ? { responderParaOpcional: responderParaVisitante } : {}),
+      }),
+    });
+  }
 
   // 2. Aviso para a equipe da organização (quando configurado)
   if (

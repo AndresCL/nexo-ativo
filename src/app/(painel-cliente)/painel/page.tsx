@@ -9,6 +9,8 @@ import { carregarContextoSolicitacoesOrganizacaoServidor } from "@/infraestrutur
 import { FormularioCriarPrimeiraOrganizacao } from "@/componentes/autenticacao/FormularioCriarPrimeiraOrganizacao";
 import { CartaoSuperficie } from "@/componentes/interface/CartaoSuperficie";
 
+import { lerCanaisNotificacao } from "@/infraestrutura/painel/leitorNotificacoesServidor";
+
 export default async function PaginaVisaoGeralPainel() {
   const sessao = await exigirSessaoAutenticadaServidor();
   const vinculos = await listarVinculosOrganizacaoServidor(sessao.uid);
@@ -47,6 +49,8 @@ export default async function PaginaVisaoGeralPainel() {
     ),
   ]);
 
+  const canais = contextoEditor ? await lerCanaisNotificacao(organizacaoAtiva.organizacaoId) : null;
+
   const metricas = contextoDesempenho?.resumoMetricas;
   const resumoDesempenho = metricas
     ? {
@@ -62,6 +66,8 @@ export default async function PaginaVisaoGeralPainel() {
 
   return (
     <VisaoGeralPainel
+      algumCanalConfigurado={canais?.algumCanalConfigurado ?? false}
+      podeConfigurarNotificacoes={contextoSolicitacoes?.podeConfigurarEmail ?? false}
       nomeOrganizacao={organizacaoAtiva.nomeOrganizacao}
       identificadorPublico={organizacaoAtiva.identificadorPublico}
       papel={organizacaoAtiva.papel}

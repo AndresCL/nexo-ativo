@@ -54,7 +54,7 @@ export const esquemaServicoOrganizacao: z.ZodType<ServicoOrganizacao> = z.object
     .optional(),
   urlImagemOpcional: z.string().max(600).optional(),
   pontoFocalImagem: esquemaCoordenadasPontoFocal.optional(),
-  imagens: z.array(esquemaMidiaItemCatalogo).max(12).optional(),
+  imagens: z.array(esquemaMidiaItemCatalogo).max(20).optional(),
   ordemExibicao: z.number().int().min(0).max(10_000),
   ativo: z.boolean(),
   atualizadoEmIso: z.string().min(1),

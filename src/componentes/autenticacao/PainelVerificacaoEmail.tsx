@@ -10,21 +10,26 @@ import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import type { PortaAutenticacaoCliente } from "@/aplicacao/portas/portasAutenticacao";
 import { servicoAutenticacaoCliente } from "@/infraestrutura/firebase/servicoAutenticacaoCliente";
 import { Botao } from "@/componentes/interface/Botao";
+import { normalizarDestinoPainel } from "@/dominio/notificacoes/linksSolicitacao";
 
 export interface PropriedadesPainelVerificacaoEmail {
+  readonly destinoAposLogin?: string;
   readonly emailAtual?: string | null;
   readonly codigoAcao?: string;
   readonly servicoAutenticacao?: PortaAutenticacaoCliente;
 }
 
-type EstadoValidacaoLink = "ocioso" | "validando" | "confirmado_logado" | "confirmado_deslogado" | "erro";
+type EstadoValidacaoLink =
+  "ocioso" | "validando" | "confirmado_logado" | "confirmado_deslogado" | "erro";
 
 export function PainelVerificacaoEmail({
+  destinoAposLogin,
   emailAtual,
   codigoAcao,
   servicoAutenticacao = servicoAutenticacaoCliente,
 }: PropriedadesPainelVerificacaoEmail) {
   const navegador = useRouter();
+  const destinoSeguro = normalizarDestinoPainel(destinoAposLogin);
   const codigoProcessadoRef = useRef<string | null>(null);
 
   const [estadoLink, setEstadoLink] = useState<EstadoValidacaoLink>(
@@ -56,7 +61,7 @@ export function PainelVerificacaoEmail({
         if (usuarioAtualizado?.emailVerificado) {
           setEstadoLink("confirmado_logado");
           notificar.sucesso("E-mail confirmado com sucesso! Redirecionando para o painel...");
-          navegador.push("/painel");
+          navegador.push(destinoSeguro);
           navegador.refresh();
           return;
         }
@@ -74,7 +79,7 @@ export function PainelVerificacaoEmail({
           const usuarioRecarregado = await servicoAutenticacao.recarregarEstadoUsuario();
           if (montado && usuarioRecarregado?.emailVerificado) {
             setEstadoLink("confirmado_logado");
-            navegador.push("/painel");
+            navegador.push(destinoSeguro);
             navegador.refresh();
             return;
           }
@@ -96,14 +101,14 @@ export function PainelVerificacaoEmail({
     return () => {
       montado = false;
     };
-  }, [codigoAcao, navegador, servicoAutenticacao]);
+  }, [codigoAcao, navegador, servicoAutenticacao, destinoSeguro]);
 
   async function confirmarVerificacaoConcluida() {
     setVerificando(true);
     try {
       const usuarioAtualizado = await servicoAutenticacao.recarregarEstadoUsuario();
       if (usuarioAtualizado?.emailVerificado) {
-        navegador.push("/painel");
+        navegador.push(destinoSeguro);
         navegador.refresh();
         return;
       }
@@ -137,7 +142,7 @@ export function PainelVerificacaoEmail({
     setSaindo(true);
     try {
       await servicoAutenticacao.encerrarSessao();
-      navegador.push("/entrar");
+      navegador.push(`/entrar?retorno=${encodeURIComponent(destinoSeguro)}`);
       navegador.refresh();
     } catch (erro) {
       notificar.erro(
@@ -171,7 +176,7 @@ export function PainelVerificacaoEmail({
           variante="operacional_primario"
           className="w-full"
           onClick={() => {
-            navegador.push("/painel");
+            navegador.push(destinoSeguro);
             navegador.refresh();
           }}
         >
@@ -195,7 +200,9 @@ export function PainelVerificacaoEmail({
           </span>
         </div>
         <Botao variante="operacional_primario" className="w-full" comoFilho>
-          <Link href="/entrar">Entrar na minha conta</Link>
+          <Link href={`/entrar?retorno=${encodeURIComponent(destinoSeguro)}`}>
+            Entrar na minha conta
+          </Link>
         </Botao>
       </div>
     );
@@ -260,7 +267,9 @@ export function PainelVerificacaoEmail({
           </>
         ) : (
           <Botao variante="operacional_primario" comoFilho>
-            <Link href="/entrar">Ir para a página de login</Link>
+            <Link href={`/entrar?retorno=${encodeURIComponent(destinoSeguro)}`}>
+              Ir para a página de login
+            </Link>
           </Botao>
         )}
       </div>

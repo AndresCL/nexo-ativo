@@ -164,6 +164,11 @@ export function ComponenteNoEtapaFluxo({ id, data }: NodeProps<TipoNoFluxo>) {
       {data.rotuloModelo ? (
         <p className="mt-2 text-[10px] text-stone-400 font-mono">modelo: {data.rotuloModelo}</p>
       ) : null}
+      {data.rotuloModelo === "Dados para retorno" || data.rotuloTipo === "Dados para retorno" ? (
+        <p className="mt-2 rounded bg-stone-100 px-2 py-1 text-[10px] font-medium text-stone-700">
+          Gera solicitação · avisos pela Central
+        </p>
+      ) : null}
       
       <div className="mt-2 flex items-start gap-2.5">
         <div className="mt-0.5 shrink-0 rounded bg-stone-100 p-1.5 text-stone-700">{icone}</div>

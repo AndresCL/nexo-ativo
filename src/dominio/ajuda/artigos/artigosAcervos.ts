@@ -23,7 +23,7 @@ export const ARTIGOS_ACERVOS: readonly ArtigoAjuda[] = [
       },
       {
         titulo: "Adicione boas fotos",
-        detalhe: "Você pode enviar mais de uma imagem para o cliente ver detalhes antes de chamar no WhatsApp.",
+        detalhe: "Cada serviço aceita até 20 fotos; cada produto, até 12. Use imagens que mostrem os detalhes antes de o cliente entrar em contato.",
       },
       {
         titulo: "Salve e verifique na vitrine",

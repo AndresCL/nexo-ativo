@@ -15,6 +15,67 @@ const PROJETO_TESTE_ID = "demo-fluxo-regras";
 describe("Firestore Security Rules — Isolamento Multi-Tenant e Autorização", () => {
   let ambienteTeste: RulesTestEnvironment;
 
+  it("impede múltiplos e-mails da equipe por escrita direta", async () => {
+    const dono = ambienteTeste.authenticatedContext("uid-prop-alfa").firestore();
+    const ref = doc(dono, "organizacoes/org-alfa/configuracoes/email");
+    await assertFails(setDoc(ref, { organizacaoId: "org-alfa", emailsDestinatariosEquipe: ["a@empresa.com", "b@empresa.com"] }));
+    await assertSucceeds(setDoc(ref, { organizacaoId: "org-alfa", emailsDestinatariosEquipe: ["a@empresa.com"] }));
+  });
+
+  it("reserva controles, suspensão, consumo e alertas de notificações à plataforma", async () => {
+    const dono = ambienteTeste.authenticatedContext("uid-prop-alfa").firestore();
+    const anonimo = ambienteTeste.unauthenticatedContext().firestore();
+    const fundador = ambienteTeste.authenticatedContext("uid-fundador", { papelPlataforma: "fundador" }).firestore();
+    for (const colecao of ["politicasNotificacoes", "suspensoesNotificacoes", "consumoProtecaoNotificacoes", "alertasNotificacoes"]) {
+      for (const banco of [dono, anonimo]) {
+        await assertFails(getDoc(doc(banco, `${colecao}/global`)));
+        await assertFails(setDoc(doc(banco, `${colecao}/global`), { suspenso: false, quantidade: 0 }));
+      }
+      await assertSucceeds(getDoc(doc(fundador, `${colecao}/global`)));
+      await assertFails(setDoc(doc(fundador, `${colecao}/global`), { quantidade: 0 }));
+    }
+  });
+
+  it("protege os índices de links e filas e exige backend para alterar destinatários WhatsApp", async () => {
+    await ambienteTeste.withSecurityRulesDisabled(async (contexto) => {
+      await setDoc(doc(contexto.firestore(), "organizacoes/org-alfa/configuracoes/whatsapp"), {
+        organizacaoId: "org-alfa",
+        habilitado: false,
+      });
+      await setDoc(doc(contexto.firestore(), "linksSolicitacoes/token-teste"), {
+        organizacaoId: "org-alfa",
+        solicitacaoId: "lead",
+      });
+    });
+    const dono = ambienteTeste.authenticatedContext("uid-prop-alfa").firestore();
+    const estranho = ambienteTeste.authenticatedContext("uid-outra-org").firestore();
+    await assertSucceeds(getDoc(doc(dono, "organizacoes/org-alfa/configuracoes/whatsapp")));
+    await assertFails(getDoc(doc(estranho, "organizacoes/org-alfa/configuracoes/whatsapp")));
+    await assertFails(
+      setDoc(doc(dono, "organizacoes/org-alfa/configuracoes/whatsapp"), {
+        organizacaoId: "org-alfa",
+        habilitado: true,
+      }),
+    );
+    await ambienteTeste.withSecurityRulesDisabled(async (contexto) => {
+      await setDoc(doc(contexto.firestore(), "linksAgendamentos/token-teste"), {
+        organizacaoId: "org-alfa", agendamentoId: "reserva",
+      });
+    });
+    for (const contexto of [
+      ambienteTeste.unauthenticatedContext(),
+      ambienteTeste.authenticatedContext("uid-prop-alfa"),
+    ]) {
+      await assertFails(getDoc(doc(contexto.firestore(), "linksSolicitacoes/token-teste")));
+      await assertFails(getDoc(doc(contexto.firestore(), "linksAgendamentos/token-teste")));
+      await assertFails(
+        setDoc(doc(contexto.firestore(), "filaNotificacoesWhatsapp/falso"), {
+          organizacaoId: "org-alfa",
+        }),
+      );
+    }
+  });
+
   it("impede visitantes e proprietários de consultar ou zerar cotas do Google", async () => {
     const anonimo = ambienteTeste.unauthenticatedContext().firestore();
     const proprietario = ambienteTeste.authenticatedContext("uid-prop-alfa").firestore();

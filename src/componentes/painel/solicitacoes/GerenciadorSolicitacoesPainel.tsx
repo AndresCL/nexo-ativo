@@ -5,6 +5,8 @@ import { GavetaAjudaPainel } from "@/componentes/ajuda/GavetaAjudaPainel";
 import { notificar } from "@/componentes/interface/notificacoes/notificar";
 
 import { useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { AlertaConfiguracaoNotificacoes } from "../notificacoes/AlertaConfiguracaoNotificacoes";
 import {
   Award,
   CheckCircle2,
@@ -16,7 +18,6 @@ import {
   Phone,
   PhoneCall,
   Search,
-  Settings,
   Sparkles,
   TrendingUp,
   X,
@@ -28,9 +29,7 @@ import type {
   ConsumoMensalEmailOrganizacao,
 } from "@/dominio/email/tiposEmailTransacional";
 import type { ProfissionalEquipe } from "@/dominio/entidades/catalogoConteudo";
-import {
-  construirUrlAvaliacaoGoogle,
-} from "@/dominio/entidades/avaliacoesGoogle";
+import { construirUrlAvaliacaoGoogle } from "@/dominio/entidades/avaliacoesGoogle";
 import {
   DESCRITORES_SITUACAO_SOLICITACAO,
   gerarLinkAvaliacaoGoogleWhatsappSolicitacao,
@@ -49,10 +48,11 @@ import * as Dialogo from "@radix-ui/react-dialog";
 import { QuadroSolicitacoes } from "./QuadroSolicitacoes";
 import { DialogoExportacaoSolicitacoes } from "./DialogoExportacaoSolicitacoes";
 import { BlocoRespostasMicrofluxoSolicitacao } from "./BlocoRespostasMicrofluxoSolicitacao";
-import { TransicaoColapsavel } from "@/componentes/interface/TransicaoColapsavel";
 import { combinarClasses } from "@/utilitarios/combinarClasses";
 
 export interface PropriedadesGerenciadorSolicitacoesPainel {
+  readonly solicitacaoInicialId?: string;
+  readonly algumCanalConfigurado?: boolean;
   readonly organizacaoId: string;
   readonly nomeOrganizacao: string;
   readonly solicitacoesIniciais: readonly SolicitacaoComercial[];
@@ -74,11 +74,12 @@ function ordenarSolicitacoesMaisRecentesPrimeiro(
 }
 
 export function GerenciadorSolicitacoesPainel({
+  solicitacaoInicialId,
+  algumCanalConfigurado = true,
   organizacaoId,
   nomeOrganizacao,
   solicitacoesIniciais,
   profissionaisAtivos,
-  configuracaoEmailInicial,
   consumoMensalEmailInicial: _consumoMensalEmailInicial,
   identificadorLocalGoogle,
   podeGerenciarSolicitacoes,
@@ -106,8 +107,9 @@ export function GerenciadorSolicitacoesPainel({
     },
   });
   const [termoBusca, setTermoBusca] = useState("");
-  const [solicitacaoSelecionadaId, setSolicitacaoSelecionadaId] = useState<string | null>(null);
-  const [exibirConfiguracaoEmail, setExibirConfiguracaoEmail] = useState(false);
+  const [solicitacaoSelecionadaId, setSolicitacaoSelecionadaId] = useState<string | null>(
+    solicitacaoInicialId ?? null,
+  );
   const [exibirDialogoExportacao, setExibirDialogoExportacao] = useState(false);
   const [solicitacaoParaAvaliacaoGoogle, setSolicitacaoParaAvaliacaoGoogle] =
     useState<SolicitacaoComercial | null>(null);
@@ -115,23 +117,6 @@ export function GerenciadorSolicitacoesPainel({
   const [salvandoId, setSalvandoId] = useState<string | null>(null);
   const salvamentoEmCurso = useRef(false);
   const abrirDetalhesRef = useRef<HTMLInputElement>(null);
-
-  const [_configuracaoEmail, setConfiguracaoEmail] = useState<
-    ConfiguracaoEmailOrganizacao | undefined
-  >(configuracaoEmailInicial);
-  const [destinatariosTexto, setDestinatariosTexto] = useState(
-    configuracaoEmailInicial?.emailsDestinatariosEquipe.join(", ") ?? "",
-  );
-  const [notificarEquipe, setNotificarEquipe] = useState(
-    configuracaoEmailInicial?.notificarEquipeNovasSolicitacoes ?? true,
-  );
-  const [confirmarVisitante, setConfirmarVisitante] = useState(
-    configuracaoEmailInicial?.enviarConfirmacaoVisitante ?? false,
-  );
-  const [emailResposta, setEmailResposta] = useState(
-    configuracaoEmailInicial?.emailRespostaOpcional ?? "",
-  );
-  const [salvandoConfigEmail, setSalvandoConfigEmail] = useState(false);
 
   const solicitacoesFiltradas = useMemo(() => {
     const buscaNormalizada = termoBusca.trim().toLowerCase();
@@ -238,19 +223,19 @@ export function GerenciadorSolicitacoesPainel({
         atuais.map((item) =>
           item.id === alvo.id
             ? {
-              ...item,
-              situacao: novaSituacao,
-              ...(novasObservacoes !== undefined
-                ? { observacoesInternas: novasObservacoes }
-                : {}),
-              ...(novoProfissionalId
-                ? {
-                  profissionalId: novoProfissionalId,
-                  profissionalNome: profEscolhido?.nomeCompleto ?? item.profissionalNome,
-                }
-                : {}),
-              atualizadoEmIso,
-            }
+                ...item,
+                situacao: novaSituacao,
+                ...(novasObservacoes !== undefined
+                  ? { observacoesInternas: novasObservacoes }
+                  : {}),
+                ...(novoProfissionalId
+                  ? {
+                      profissionalId: novoProfissionalId,
+                      profissionalNome: profEscolhido?.nomeCompleto ?? item.profissionalNome,
+                    }
+                  : {}),
+                atualizadoEmIso,
+              }
             : item,
         ),
       );
@@ -274,45 +259,6 @@ export function GerenciadorSolicitacoesPainel({
       salvamentoEmCurso.current = false;
       idEmEscritaLocalRef.current = null;
       setSalvandoId(null);
-    }
-  }
-
-  async function salvarConfiguracoesEmail() {
-    if (!podeConfigurarEmail || !servicoSolicitacoes.salvarConfiguracaoEmailOrganizacao) {
-      return;
-    }
-
-    setSalvandoConfigEmail(true);
-
-    try {
-      const listaDestinatarios = destinatariosTexto
-        .split(",")
-        .map((e) => e.trim().toLowerCase())
-        .filter((e) => e.length > 0);
-
-      const novaConfig: ConfiguracaoEmailOrganizacao = {
-        organizacaoId,
-        notificarEquipeNovasSolicitacoes: notificarEquipe,
-        emailsDestinatariosEquipe: listaDestinatarios,
-        enviarConfirmacaoVisitante: confirmarVisitante,
-        ...(emailResposta.trim()
-          ? { emailRespostaOpcional: emailResposta.trim().toLowerCase() }
-          : {}),
-        atualizadoEmIso: new Date().toISOString(),
-      };
-
-      await servicoSolicitacoes.salvarConfiguracaoEmailOrganizacao(novaConfig);
-      setConfiguracaoEmail(novaConfig);
-      notificar.sucesso("Configurações de e-mail e notificações atualizadas com sucesso.");
-      setExibirConfiguracaoEmail(false);
-    } catch (erro) {
-      notificar.erro(
-        erro instanceof Error
-          ? erro.message
-          : "Não foi possível salvar as configurações de e-mail.",
-      );
-    } finally {
-      setSalvandoConfigEmail(false);
     }
   }
 
@@ -348,137 +294,19 @@ export function GerenciadorSolicitacoesPainel({
           </button>
 
           {podeConfigurarEmail ? (
-            <button
-              type="button"
-              onClick={() => setExibirConfiguracaoEmail((aberto) => !aberto)}
-              className={combinarClasses(
-                "inline-flex h-9 items-center gap-2 rounded-lg border px-3.5 text-xs font-semibold shadow-2xs transition focus-visible:outline-2 focus-visible:outline-indigo-500",
-                exibirConfiguracaoEmail
-                  ? "border-amber-300 bg-amber-50 text-amber-900 ring-1 ring-amber-300"
-                  : "border-marfim-300 bg-white text-mineral-700 hover:border-mineral-400 hover:bg-marfim-50 hover:text-mineral-950",
-              )}
+            <Link
+              href="/painel/notificacoes"
+              className="rounded-lg border border-marfim-300 bg-white px-4 py-2 text-sm font-semibold"
             >
-              <Settings
-                className={combinarClasses(
-                  "h-3.5 w-3.5",
-                  exibirConfiguracaoEmail ? "text-amber-700" : "text-mineral-500",
-                )}
-                aria-hidden="true"
-              />
-              <span>
-                {exibirConfiguracaoEmail ? "Fechar Notificações" : "Notificações por E-mail"}
-              </span>
-            </button>
+              Configurar notificações
+            </Link>
           ) : null}
         </div>
       </header>
 
-      <TransicaoColapsavel aberto={exibirConfiguracaoEmail}>
-        <CartaoSuperficie
-          className="space-y-5 border-amber-200 bg-amber-50/40 p-6"
-          data-testid="secao-configuracao-email"
-        >
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-amber-200/80 pb-4">
-            <div>
-              <h2 className="text-xl font-bold tracking-tight text-mineral-950">
-                Notificações por E-mail
-              </h2>
-              <p className="mt-0.5 text-xs text-mineral-600">
-                Configure alertas imediatos para sua equipe e confirmações de recebimento para o
-                visitante.
-              </p>
-            </div>
-          </div>
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void salvarConfiguracoesEmail();
-            }}
-            className="space-y-4"
-          >
-            <div className="space-y-3">
-              <label className="flex items-start gap-3 text-xs text-mineral-800">
-                <input
-                  type="checkbox"
-                  checked={notificarEquipe}
-                  onChange={(e) => setNotificarEquipe(e.target.checked)}
-                  className="mt-0.5 rounded border-marfim-300 text-mineral-900"
-                />
-                <span>
-                  <strong>Notificar equipe imediatamente:</strong> Envia um e-mail com todos os
-                  dados e link para WhatsApp assim que um visitante envia a solicitação.
-                </span>
-              </label>
-
-              {notificarEquipe ? (
-                <div>
-                  <label
-                    htmlFor="emails-destinatarios-equipe"
-                    className="block text-xs font-medium text-mineral-800"
-                  >
-                    E-mails dos destinatários da equipe (separados por vírgula)
-                  </label>
-                  <input
-                    id="emails-destinatarios-equipe"
-                    type="text"
-                    required
-                    placeholder="contato@estudio.com.br, comercial@estudio.com.br"
-                    value={destinatariosTexto}
-                    onChange={(e) => setDestinatariosTexto(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-marfim-300 bg-white px-3 py-2 text-xs text-mineral-900 focus:border-mineral-700 focus:outline-none"
-                  />
-                </div>
-              ) : null}
-
-              <label className="flex items-start gap-3 text-xs text-mineral-800">
-                <input
-                  type="checkbox"
-                  checked={confirmarVisitante}
-                  onChange={(e) => setConfirmarVisitante(e.target.checked)}
-                  className="mt-0.5 rounded border-marfim-300 text-mineral-900"
-                />
-                <span>
-                  <strong>Enviar confirmação editorial ao visitante:</strong> Envia um e-mail de
-                  boas-vindas confirmando o protocolo quando o visitante informa seu e-mail no
-                  microfluxo.
-                </span>
-              </label>
-
-              <div>
-                <label
-                  htmlFor="email-resposta-opcional"
-                  className="block text-xs font-medium text-mineral-800"
-                >
-                  E-mail de resposta (Reply-To) opcional
-                </label>
-                <input
-                  id="email-resposta-opcional"
-                  type="email"
-                  placeholder="atendimento@estudio.com.br"
-                  value={emailResposta}
-                  onChange={(e) => setEmailResposta(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-marfim-300 bg-white px-3 py-2 text-xs text-mineral-900 focus:border-mineral-700 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-3 border-t border-amber-200/80 pt-4">
-              <Botao
-                type="button"
-                variante="operacional_secundario"
-                tamanho="compacto"
-                onClick={() => setExibirConfiguracaoEmail(false)}
-              >
-                Cancelar
-              </Botao>
-              <Botao type="submit" tamanho="compacto" disabled={salvandoConfigEmail}>
-                {salvandoConfigEmail ? "Salvando..." : "Salvar Configurações de E-mail"}
-              </Botao>
-            </div>
-          </form>
-        </CartaoSuperficie>
-      </TransicaoColapsavel>
+      {podeConfigurarEmail && (
+        <AlertaConfiguracaoNotificacoes configurado={algumCanalConfigurado} />
+      )}
 
       {solicitacoes.length > 0 ? (
         <div
@@ -553,9 +381,7 @@ export function GerenciadorSolicitacoesPainel({
             <strong className="font-bold text-mineral-950">{solicitacoes.length}</strong>
           </span>
           <span className="text-mineral-300">·</span>
-          <span className="text-xs text-mineral-500">
-            5 etapas comerciais
-          </span>
+          <span className="text-xs text-mineral-500">5 etapas comerciais</span>
         </div>
 
         <div className="relative w-full sm:w-72">

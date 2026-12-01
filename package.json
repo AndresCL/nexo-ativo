@@ -19,6 +19,7 @@
     "criar:nexoativo": "vite-node --config vitest.config.ts scripts/criarNexoAtivo.ts",
     "provisionar:fundador": "vite-node --config vitest.config.ts scripts/provisionarFundador.ts",
     "promover:organizacao": "vite-node --config vitest.config.ts scripts/promoverOrganizacaoProducao.ts",
+    "migrar:notificacoes": "vite-node --config vitest.config.ts scripts/executarMigracaoNotificacoes.ts",
     "atualizar:chamadas-garage88": "vite-node --config vitest.config.ts scripts/atualizarChamadasGarage88.ts",
     "build": "next build",
     "iniciar": "next start",

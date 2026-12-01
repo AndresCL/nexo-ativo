@@ -46,6 +46,34 @@ function criarPortaAutenticacaoFalsa(
 }
 
 describe("Fluxos de Autenticação e Provisionamento de Organização", () => {
+  it("retorna à solicitação após autenticar por e-mail", async () => {
+    const pessoa = userEvent.setup();
+    const destino = "/painel/solicitacoes/3f7ad4c9-c891-4866-9f4a-02aa0c91a01e";
+    render(
+      <FormularioLogin
+        servicoAutenticacao={criarPortaAutenticacaoFalsa()}
+        destinoAposLogin={destino}
+      />,
+    );
+    await pessoa.type(screen.getByLabelText(/E-mail/i), "login@empresa.com");
+    await pessoa.type(screen.getByLabelText(/^Senha/i), "senhaSegura123");
+    await pessoa.click(screen.getByRole("button", { name: /Entrar no painel/i }));
+    expect(pushMock).toHaveBeenCalledWith(destino);
+  });
+  it("retorna à solicitação após login com Google", async () => {
+    const pessoa = userEvent.setup();
+    const destino = "/painel/solicitacoes/3f7ad4c9-c891-4866-9f4a-02aa0c91a01e";
+    render(
+      <FormularioLogin
+        servicoAutenticacao={criarPortaAutenticacaoFalsa({
+          entrarComGoogle: vi.fn().mockResolvedValue({ emailVerificado: true }),
+        })}
+        destinoAposLogin={destino}
+      />,
+    );
+    await pessoa.click(screen.getByRole("button", { name: /Continuar com Google/i }));
+    expect(pushMock).toHaveBeenCalledWith(destino);
+  });
   it("deve autenticar por e-mail e senha e redirecionar ao painel", async () => {
     const usuario = userEvent.setup();
     const porta = criarPortaAutenticacaoFalsa();
@@ -115,6 +143,7 @@ describe("Fluxos de Autenticação e Provisionamento de Organização", () => {
       nome: "Clínica Santa Clara",
       identificadorPublico: "clinica-santa-clara",
       segmentoAtividade: "Dermatologia",
+      perfilPublicidade: "padrao",
     });
     expect(refreshMock).toHaveBeenCalled();
   });

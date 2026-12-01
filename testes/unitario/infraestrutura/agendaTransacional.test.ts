@@ -133,12 +133,13 @@ describe("Casos de Uso Transacionais da Agenda", () => {
       "paginasPublicadas/org-agenda": {
         publicado: true,
         paginaAtiva: true,
+        identidade: { urlLogotipoOpcional: "https://horizonte.com/logo.png?alt=media&token=teste" },
       },
       "organizacoes/org-agenda/configuracoes/agenda": configAgenda as unknown as Record<
         string,
         unknown
       >,
-      // Mesmo com enviarConfirmacaoVisitante = false, o visitante da Agenda DEVE receber e-mail!
+      // Configuração legada: confirmação da Agenda continua ativa, independente dos formulários.
       "organizacoes/org-agenda/configuracoes/email": {
         organizacaoId: "org-agenda",
         notificarEquipeNovasSolicitacoes: true,
@@ -148,6 +149,91 @@ describe("Casos de Uso Transacionais da Agenda", () => {
       },
     });
   }
+
+  it.each([true, false])("respeita a confirmação da Agenda = %s sem impedir a reserva ou o aviso à equipe", async (ativa) => {
+    const { bancoDados, documentos } = criarEstadoInicial();
+    const caminhoConfig = "organizacoes/org-agenda/configuracoes/email";
+    documentos.set(caminhoConfig, {
+      ...documentos.get(caminhoConfig),
+      enviarConfirmacaoVisitante: true,
+      enviarConfirmacaoAgendamentoVisitante: ativa,
+    });
+    const enviarEmailIdempotente = vi.fn().mockResolvedValue({ enviado: true });
+    const resultado = await executarRegistroAgendamentoVisitante(
+      bancoDados,
+      {
+        organizacaoId: "org-agenda",
+        identificadorPublicoOrganizacao: "estudio-horizonte",
+        microfluxoId: "exp-agenda",
+        tituloExperiencia: "Agendar reunião",
+        dataIso: "2026-11-25",
+        horarioInicio: "09:00",
+        nomeVisitante: "Lucas Silva",
+        emailVisitante: "lucas@exemplo.com",
+      },
+      { enviarEmailIdempotente },
+      agoraFixo,
+    );
+    expect(resultado.codigoConfirmacao).toMatch(/^AGD-/);
+    expect(resultado.emailConfirmacaoEnviado).toBe(ativa);
+    const destinatarios = enviarEmailIdempotente.mock.calls.flatMap(([mensagem]) => mensagem.para);
+    expect(destinatarios.includes("lucas@exemplo.com")).toBe(ativa);
+    expect(destinatarios).toContain("equipe@horizonte.com");
+    expect(enviarEmailIdempotente).toHaveBeenCalledTimes(ativa ? 2 : 1);
+    const consumo = documentos.get("organizacoes/org-agenda/metricasDiarias/email-2026-11");
+    expect(consumo?.enviosNoMesAtual).toBe(ativa ? 2 : 1);
+    const repeticao = await executarRegistroAgendamentoVisitante(
+      bancoDados,
+      {
+        organizacaoId: "org-agenda",
+        identificadorPublicoOrganizacao: "estudio-horizonte",
+        microfluxoId: "exp-agenda",
+        tituloExperiencia: "Agendar reunião",
+        dataIso: "2026-11-25",
+        horarioInicio: "09:00",
+        nomeVisitante: "Lucas Silva",
+        emailVisitante: "lucas@exemplo.com",
+      },
+      { enviarEmailIdempotente },
+      agoraFixo,
+    );
+    expect(repeticao.duplicadaIdempotente).toBe(true);
+    expect(repeticao.emailConfirmacaoEnviado).toBe(ativa);
+    expect(enviarEmailIdempotente).toHaveBeenCalledTimes(ativa ? 2 : 1);
+  });
+
+  it.each([undefined, "javascript:alert(1)", "https://usuario:senha@exemplo.com/logo.png", "url-invalida"])(
+    "usa o nome do cliente sem logo do Nexo quando a logo publicada é %s",
+    async (urlLogotipoOpcional) => {
+      const { bancoDados, documentos } = criarEstadoInicial();
+      documentos.set("paginasPublicadas/org-agenda", {
+        publicado: true,
+        paginaAtiva: true,
+        identidade: { urlLogotipoOpcional },
+      });
+      const enviarEmailIdempotente = vi.fn().mockResolvedValue({ enviado: true });
+      await executarRegistroAgendamentoVisitante(
+        bancoDados,
+        {
+          organizacaoId: "org-agenda",
+          identificadorPublicoOrganizacao: "estudio-horizonte",
+          microfluxoId: "exp-agenda",
+          tituloExperiencia: "Agendar reunião",
+          dataIso: "2026-11-25",
+          horarioInicio: "09:00",
+          nomeVisitante: "Lucas Silva",
+          emailVisitante: "lucas@exemplo.com",
+        },
+        { enviarEmailIdempotente },
+        agoraFixo,
+      );
+      const html = enviarEmailIdempotente.mock.calls[0]?.[0]?.html;
+      expect(html).toContain("Estúdio Horizonte");
+      expect(html).not.toContain("<img ");
+      expect(html).not.toContain("logo-nexo-ativo.png");
+      expect(html).not.toContain("javascript:");
+    },
+  );
 
   it("consulta disponibilidade, registra reserva com e-mail ao visitante, bloqueia conflito e libera ao cancelar", async () => {
     const { bancoDados } = criarEstadoInicial();
@@ -195,6 +281,10 @@ describe("Casos de Uso Transacionais da Agenda", () => {
     // 2 e-mails enviados: visitante (sempre) + equipe
     expect(enviarEmailIdempotente).toHaveBeenCalledTimes(2);
     expect(enviarEmailIdempotente.mock.calls[0]?.[0]?.para).toEqual(["lucas@exemplo.com"]);
+    const htmlConfirmacao = enviarEmailIdempotente.mock.calls[0]?.[0]?.html;
+    expect(htmlConfirmacao).toContain('src="https://horizonte.com/logo.png?alt=media&amp;token=teste"');
+    expect(htmlConfirmacao).toContain('alt="Estúdio Horizonte"');
+    expect(htmlConfirmacao).not.toContain("logo-nexo-ativo.png");
     expect(enviarEmailIdempotente.mock.calls[1]?.[0]?.para).toEqual(["equipe@horizonte.com"]);
 
     // 3. Visitante 2 tentando reservar o mesmo horário 09:00 é bloqueado atomicamente

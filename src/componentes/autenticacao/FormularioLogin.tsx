@@ -14,15 +14,19 @@ import { esquemaEntrarComEmail, type DadosEntrarComEmail } from "@/validacoes/es
 import { Botao } from "@/componentes/interface/Botao";
 import { IconeGoogle } from "@/componentes/interface/IconeGoogle";
 import { CampoFormulario } from "@/componentes/interface/CampoFormulario";
+import { normalizarDestinoPainel } from "@/dominio/notificacoes/linksSolicitacao";
 
 export interface PropriedadesFormularioLogin {
+  readonly destinoAposLogin?: string;
   readonly servicoAutenticacao?: PortaAutenticacaoCliente;
 }
 
 export function FormularioLogin({
+  destinoAposLogin,
   servicoAutenticacao = servicoAutenticacaoCliente,
 }: PropriedadesFormularioLogin) {
   const navegador = useRouter();
+  const destinoSeguro = normalizarDestinoPainel(destinoAposLogin);
 
   const [autenticandoGoogle, setAutenticandoGoogle] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
@@ -47,7 +51,11 @@ export function FormularioLogin({
         emailHigienizado,
         senhaHigienizada,
       );
-      navegador.push(usuario.emailVerificado ? "/painel" : "/verificar-email");
+      navegador.push(
+        usuario.emailVerificado
+          ? destinoSeguro
+          : `/verificar-email?retorno=${encodeURIComponent(destinoSeguro)}`,
+      );
       navegador.refresh();
     } catch (erro) {
       notificar.erro(
@@ -60,7 +68,7 @@ export function FormularioLogin({
     setAutenticandoGoogle(true);
     try {
       await servicoAutenticacao.entrarComGoogle();
-      navegador.push("/painel");
+      navegador.push(destinoSeguro);
       navegador.refresh();
     } catch (erro) {
       notificar.erro(

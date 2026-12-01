@@ -45,6 +45,7 @@ export interface ItemRespostaRegistradaSolicitacao {
 }
 
 export interface SolicitacaoComercial {
+  readonly tokenAcesso?: string;
   readonly id: string;
   readonly organizacaoId: string;
   readonly identificadorPublicoOrganizacao: string;

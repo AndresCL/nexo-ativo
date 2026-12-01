@@ -120,8 +120,7 @@ export function PassoConfirmacaoAgenda({
           ) : (
             <>
               Sua reserva está confirmada! Guarde o código{" "}
-              <strong className="text-[var(--editorial-texto)]">{resultado.codigoConfirmacao}</strong>{" "}
-              (não foi possível entregar o e-mail de confirmação neste momento).
+              <strong className="text-[var(--editorial-texto)]">{resultado.codigoConfirmacao}</strong>.
             </>
           )}
         </p>

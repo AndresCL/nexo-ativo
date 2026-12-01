@@ -19,8 +19,10 @@ export const esquemaConfiguracaoEmailOrganizacao: z.ZodType<ConfiguracaoEmailOrg
   .object({
     organizacaoId: z.string().trim().min(2).max(120),
     notificarEquipeNovasSolicitacoes: z.boolean(),
-    emailsDestinatariosEquipe: z.array(esquemaEnderecoEmailNormalizado).max(10),
+    emailsDestinatariosEquipe: z.array(esquemaEnderecoEmailNormalizado)
+      .max(1, "Informe somente um e-mail destinatário por cliente."),
     enviarConfirmacaoVisitante: z.boolean(),
+    enviarConfirmacaoAgendamentoVisitante: z.boolean().optional(),
     emailRespostaOpcional: esquemaEnderecoEmailNormalizado.optional(),
     atualizadoEmIso: z.string().min(10),
   })
@@ -31,7 +33,7 @@ export const esquemaConfiguracaoEmailOrganizacao: z.ZodType<ConfiguracaoEmailOrg
         code: z.ZodIssueCode.custom,
         path: ["emailsDestinatariosEquipe"],
         message:
-          "Informe ao menos um e-mail destinatário da equipe quando o alerta automático estiver ativo.",
+          "Informe o e-mail destinatário da equipe quando o alerta automático estiver ativo.",
       });
     }
   });

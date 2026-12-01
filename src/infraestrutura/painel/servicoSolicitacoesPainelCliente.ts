@@ -1,4 +1,4 @@
-import { doc, setDoc, updateDoc } from "firebase/firestore";
+import { deleteField, doc, setDoc, updateDoc } from "firebase/firestore";
 import type {
   ParametrosAtualizacaoAndamentoSolicitacao,
   PortaGerenciamentoSolicitacoesPainel,
@@ -59,9 +59,10 @@ export class ServicoSolicitacoesPainelCliente implements PortaGerenciamentoSolic
       notificarEquipeNovasSolicitacoes: validada.notificarEquipeNovasSolicitacoes,
       emailsDestinatariosEquipe: [...validada.emailsDestinatariosEquipe],
       enviarConfirmacaoVisitante: validada.enviarConfirmacaoVisitante,
+      enviarConfirmacaoAgendamentoVisitante: validada.enviarConfirmacaoAgendamentoVisitante ?? true,
       ...(validada.emailRespostaOpcional
         ? { emailRespostaOpcional: validada.emailRespostaOpcional }
-        : {}),
+        : { emailRespostaOpcional: deleteField() }),
       atualizadoEmIso: new Date().toISOString(),
     };
 

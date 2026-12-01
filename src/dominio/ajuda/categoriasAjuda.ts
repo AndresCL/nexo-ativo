@@ -24,7 +24,7 @@ export const CATEGORIAS_AJUDA: readonly CategoriaAjuda[] = [
   {
     id: "agenda-solicitacoes",
     rotulo: "Agenda e pedidos",
-    descricao: "Horários para agendamento e quadro de solicitações.",
+    descricao: "Agendamentos, solicitações e notificações por e-mail ou WhatsApp.",
   },
   {
     id: "divulgacao-metricas",

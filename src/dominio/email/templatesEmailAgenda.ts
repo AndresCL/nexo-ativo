@@ -85,7 +85,8 @@ export function construirEmailConfirmacaoAgendamentoVisitante(
     tituloPrincipal: "Seu horário está reservado",
     conteudoCorpoHtml,
     notasRodapeHtml,
-    urlLogo: parametros.urlLogo,
+    urlLogo: parametros.urlLogo ?? null,
+    nomeMarca: nomeOrganizacao,
   });
 
   const textoPuro = [

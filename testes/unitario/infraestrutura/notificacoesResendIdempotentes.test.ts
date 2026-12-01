@@ -115,6 +115,24 @@ describe("Notificações por E-mail Idempotentes e Cota Mensal", () => {
     atualizadoEmIso: "2026-11-08T10:00:00.000Z",
   };
 
+  it("não envia alertas de uma configuração legada com múltiplos e-mails", async () => {
+    const { bancoDados } = criarBancoFirestoreEmMemoria({
+      "organizacoes/org-atelier": organizacaoAtiva as unknown as Record<string, unknown>,
+      "organizacoes/org-atelier/configuracoes/email": {
+        ...configEmailValida, emailsDestinatariosEquipe: ["a@empresa.com", "b@empresa.com"],
+      },
+    });
+    const envios: MensagemEmailTransacional[] = [];
+    const resultado = await processarNotificacoesEmailSolicitacao(bancoDados, {
+      enviarEmailIdempotente: async msg => {
+        envios.push(msg);
+        return { enviado: true, idProvedor: "falso", chaveIdempotencia: msg.chaveIdempotencia, modoSimulado: true };
+      },
+    }, organizacaoAtiva, solicitacaoComVisitanteEmail);
+    expect(resultado.emailEquipeEnviado).toBe(false);
+    expect(envios).toHaveLength(0);
+  });
+
   it("deve enviar alerta para equipe e confirmação para o visitante, registrando o consumo mensal", async () => {
     const { bancoDados, documentos } = criarBancoFirestoreEmMemoria({
       "organizacoes/org-atelier": organizacaoAtiva as unknown as Record<string, unknown>,

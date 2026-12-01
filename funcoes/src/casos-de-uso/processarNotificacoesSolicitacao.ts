@@ -13,6 +13,7 @@ import {
 import type { Organizacao } from "../../../src/dominio/entidades/autenticacaoEOrganizacao";
 import type { SolicitacaoComercial } from "../../../src/dominio/entidades/solicitacaoComercial";
 import type { PortaProvedorEmailTransacional } from "../email/adaptadorResendEmail";
+import { esquemaConfiguracaoEmailOrganizacao } from "../../../src/validacoes/esquemaConfiguracaoEmail";
 
 export interface ResumoProcessamentoNotificacoesEmail {
   readonly emailEquipeEnviado: boolean;
@@ -47,8 +48,9 @@ export async function processarNotificacoesEmailSolicitacao(
 
   const [docConfig, docConsumo] = await Promise.all([refConfigEmail.get(), refConsumoMensal.get()]);
 
-  const configuracao: ConfiguracaoEmailOrganizacao = docConfig.exists
-    ? (docConfig.data() as ConfiguracaoEmailOrganizacao)
+  const validacaoConfig = esquemaConfiguracaoEmailOrganizacao.safeParse(docConfig.data());
+  const configuracao: ConfiguracaoEmailOrganizacao = validacaoConfig.success && validacaoConfig.data.organizacaoId === organizacao.id
+    ? validacaoConfig.data
     : criarConfiguracaoEmailPadraoOrganizacao(organizacao.id, undefined, agoraIso);
 
   const consumoExistente = docConsumo.exists

@@ -2,6 +2,7 @@ import type { DefinicaoMicrofluxo, EtapaMicrofluxo } from "@/dominio/microfluxos
 import {
   alterarDestinoOpcaoEtapa,
   converterEtapaParaLivre,
+  ehEtapaDadosRetorno,
 } from "@/dominio/microfluxos/composicaoEtapaLivre";
 
 export interface SaidaOpcaoEditor {
@@ -43,8 +44,7 @@ export function listarSaidasOpcoesEditor(etapa: EtapaMicrofluxo): readonly Saida
       const explicitamenteConectada = Boolean(
         opcao.encerrarPercurso || opcao.proximaEtapaIdOpcional?.trim(),
       );
-      const conectada =
-        explicitamenteConectada || (!opcao.desconectada && temSaidaPadraoConectada);
+      const conectada = explicitamenteConectada || (!opcao.desconectada && temSaidaPadraoConectada);
 
       return {
         id: `opcao:${encodeURIComponent(blocoId ?? "")}:${encodeURIComponent(opcao.id)}`,
@@ -89,9 +89,7 @@ export function descreverTipoCardEtapa(etapa: EtapaMicrofluxo): { tipo: string; 
   const entradas = blocos.filter((b) => b.tipo !== "texto" && b.tipo !== "imagem");
   let tipo = "Etapa livre";
   if (entradas.length && entradas.every((b) => b.tipo === "campo"))
-    tipo = entradas.every((b) => b.tipo === "campo" && b.finalidade)
-      ? "Dados para retorno"
-      : "Formulário";
+    tipo = ehEtapaDadosRetorno(etapa) ? "Dados para retorno" : "Formulário";
   else if (entradas.length === 1) {
     const bloco = entradas[0]!;
     tipo =

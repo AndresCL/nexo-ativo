@@ -15,11 +15,60 @@ import {
 } from "../../fixtures/dadosExemploVitrine";
 const acervo = CATALOGO_ACERVOS_DEMONSTRACAO["lumina-arquitetura-luz"]!;
 const pagina = CATALOGO_DEMONSTRACOES_EDITORIAIS["lumina-arquitetura-luz"]!;
-function Composicao({ inicial = [] }: { readonly inicial?: readonly BlocoEtapaLivre[] }) {
+function Composicao({
+  inicial = [],
+  dadosParaRetorno = false,
+}: {
+  readonly inicial?: readonly BlocoEtapaLivre[];
+  readonly dadosParaRetorno?: boolean;
+}) {
   const [blocos, setBlocos] = useState(inicial);
-  return <EditorComposicaoEtapa blocos={blocos} etapas={[]} podeEditar aoAlterar={setBlocos} />;
+  return (
+    <EditorComposicaoEtapa
+      blocos={blocos}
+      dadosParaRetorno={dadosParaRetorno}
+      etapas={[]}
+      podeEditar
+      aoAlterar={setBlocos}
+    />
+  );
 }
 describe("Etapa livre editável", () => {
+  it("campos de contato numa etapa comum concluem sem registrar solicitação", async () => {
+    const etapa = { ...criarEtapaDadosRetorno("livre"), modeloOrigem: undefined };
+    const fluxo = {
+      ...criarMicrofluxoPadraoParaTestes({
+        organizacaoId: pagina.organizacaoId,
+        nomeOrganizacao: "Lumina",
+        modelo: "catalogo",
+      }),
+      etapaInicialId: etapa.id,
+      etapas: [etapa],
+      textoBotaoConclusao: "Concluir formulário",
+      regraCalculoComercial: { modalidade: "sem_calculo" as const },
+      conclusao: {
+        acoes: [],
+        camposWhatsapp: [],
+        resumo: { ativo: false, campos: [], incluirDemonstrativo: false },
+      },
+    };
+    const enviarSolicitacaoVisitante = vi.fn();
+    render(
+      <ExecutorMicrofluxoVisitante
+        aberto
+        microfluxo={fluxo}
+        pagina={pagina}
+        acervo={acervo}
+        aoAlterarAbertura={vi.fn()}
+        servicoSubmissao={{ enviarSolicitacaoVisitante }}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText(/Seu nome/), { target: { value: "Ana Souza" } });
+    fireEvent.change(screen.getByLabelText(/Seu WhatsApp/), { target: { value: "11999999999" } });
+    fireEvent.click(screen.getByRole("button", { name: "Concluir formulário" }));
+    expect(await screen.findByTestId("confirmacao-microfluxo-concluido")).toBeInTheDocument();
+    expect(enviarSolicitacaoVisitante).not.toHaveBeenCalled();
+  });
   it("registra o retorno com apenas nome e WhatsApp antes da conclusão", async () => {
     const etapa = criarEtapaDadosRetorno("retorno");
     const fluxo = {
@@ -93,7 +142,7 @@ describe("Etapa livre editável", () => {
       titulo: "Contato",
       obrigatoria: true,
     };
-    render(<Composicao inicial={converterEtapaParaLivre(antiga).blocos} />);
+    render(<Composicao inicial={converterEtapaParaLivre(antiga).blocos} dadosParaRetorno />);
     const nomes = screen.getAllByLabelText("Rótulo do campo");
     fireEvent.change(nomes[0]!, { target: { value: "Como você prefere ser chamado?" } });
     expect(nomes[0]).toHaveValue("Como você prefere ser chamado?");
@@ -111,6 +160,7 @@ describe("Etapa livre editável", () => {
     const etapa: EtapaMicrofluxo = {
       id: "livre",
       tipoEtapa: "etapa_livre",
+      modeloOrigem: "coleta_contato",
       titulo: "Escolha e solicite",
       obrigatoria: true,
       blocos: [

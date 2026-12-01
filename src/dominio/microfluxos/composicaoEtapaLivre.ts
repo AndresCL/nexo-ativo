@@ -7,7 +7,16 @@ import type {
   OpcaoEtapaMicrofluxo,
 } from "./tiposMicrofluxo";
 
-/** Modelo inicial editável; os canais são escolhas comuns, sem regras especiais. */
+export function ehEtapaDadosRetorno(
+  etapa: Pick<EtapaMicrofluxo, "tipoEtapa" | "modeloOrigem">,
+): boolean {
+  return (
+    etapa.tipoEtapa === "coleta_contato" ||
+    (etapa.tipoEtapa === "etapa_livre" && etapa.modeloOrigem === "coleta_contato")
+  );
+}
+
+/** Modelo editável que registra uma solicitação ao concluir o percurso. */
 export function criarEtapaDadosRetorno(id: string): EtapaMicrofluxo {
   return {
     id,
@@ -217,13 +226,14 @@ export function obterRespostaLegivelBloco(
   return texto || undefined;
 }
 
-/** Reconstitui contato a partir dos campos preenchidos nas etapas livres. */
+/** Somente o modelo Dados para retorno fornece o contato da solicitação. */
 export function resolverContatoEtapasLivres(
   etapas: readonly EtapaMicrofluxo[],
   respostas: RespostasExecucaoMicrofluxo,
 ) {
   const contato: Partial<Record<FinalidadeCampoContato, string>> = {};
   for (const etapa of etapas) {
+    if (!ehEtapaDadosRetorno(etapa)) continue;
     for (const bloco of etapa.blocos ?? []) {
       if (bloco.tipo === "campo") {
         const valor = obterValorBloco(etapa, bloco, respostas);
@@ -231,12 +241,6 @@ export function resolverContatoEtapasLivres(
           const valorLimpo = String(valor).trim();
           if (bloco.finalidade) {
             contato[bloco.finalidade] = valorLimpo;
-          } else if (bloco.campo.tipo === "email" || bloco.campo.rotulo.toLowerCase().includes("e-mail") || bloco.campo.rotulo.toLowerCase().includes("email")) {
-            contato.email = valorLimpo;
-          } else if (bloco.campo.tipo === "telefone" || bloco.campo.rotulo.toLowerCase().includes("whatsapp") || bloco.campo.rotulo.toLowerCase().includes("telefone")) {
-            contato.telefoneOuWhatsapp = valorLimpo;
-          } else if (bloco.campo.rotulo.toLowerCase().includes("nome")) {
-            contato.nomeCompleto = valorLimpo;
           }
         }
       }
@@ -244,7 +248,7 @@ export function resolverContatoEtapasLivres(
   }
 
   const nome = contato.nomeCompleto || "Visitante";
-  const telefone = contato.telefoneOuWhatsapp || (contato.email ? "Não informado" : undefined);
+  const telefone = contato.telefoneOuWhatsapp;
 
   return telefone
     ? {

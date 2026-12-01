@@ -2,21 +2,20 @@ import { redirect } from "next/navigation";
 import { obterSessaoAutenticadaServidor } from "@/infraestrutura/firebase/sessaoServidor";
 import { PainelVerificacaoEmail } from "@/componentes/autenticacao/PainelVerificacaoEmail";
 import { CartaoSuperficie } from "@/componentes/interface/CartaoSuperficie";
+import { normalizarDestinoPainel } from "@/dominio/notificacoes/linksSolicitacao";
 
 interface PropriedadesPaginaVerificarEmail {
-  readonly searchParams: Promise<{ oobCode?: string }>;
+  readonly searchParams: Promise<{ oobCode?: string; retorno?: string }>;
 }
 
 export default async function PaginaVerificarEmail({
   searchParams,
 }: PropriedadesPaginaVerificarEmail) {
-  const [sessao, parametros] = await Promise.all([
-    obterSessaoAutenticadaServidor(),
-    searchParams,
-  ]);
+  const [sessao, parametros] = await Promise.all([obterSessaoAutenticadaServidor(), searchParams]);
 
+  const destino = normalizarDestinoPainel(parametros.retorno);
   if (sessao?.emailVerificado) {
-    redirect("/painel");
+    redirect(destino);
   }
 
   const codigoAcao = parametros.oobCode?.trim() || undefined;
@@ -28,7 +27,11 @@ export default async function PaginaVerificarEmail({
         Confirme seu endereço de e-mail
       </h1>
 
-      <PainelVerificacaoEmail emailAtual={sessao?.email ?? null} codigoAcao={codigoAcao} />
+      <PainelVerificacaoEmail
+        destinoAposLogin={destino}
+        emailAtual={sessao?.email ?? null}
+        codigoAcao={codigoAcao}
+      />
     </CartaoSuperficie>
   );
 }

@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { excluirDadosNotificacoesOrganizacao } from "@/infraestrutura/painel/excluirDadosNotificacoesServidor";
 import { NextResponse } from "next/server";
 import { obterServicosAdminFirebase } from "@/infraestrutura/firebase/adminFirebase";
 import {
@@ -38,8 +39,7 @@ export async function POST(requisicao: Request) {
       // Corpo vazio é aceito se não houver payload
     }
 
-    const { confirmouPerdaPeriodoRestante } =
-      esquemaExclusaoContaRequisicao.parse(corpoRequisicao);
+    const { confirmouPerdaPeriodoRestante } = esquemaExclusaoContaRequisicao.parse(corpoRequisicao);
 
     const { bancoDadosAdmin, autenticacaoAdmin } = obterServicosAdminFirebase();
     const vinculos = await listarVinculosOrganizacaoServidor(sessao.uid);
@@ -101,6 +101,8 @@ export async function POST(requisicao: Request) {
 
       if (vinculo.papel === "proprietario" && docOrg.exists) {
         const dadosOrg = docOrg.data() as Organizacao;
+        await refOrg.update({ situacao: "encerrada" });
+        await excluirDadosNotificacoesOrganizacao(bancoDadosAdmin, vinculo.organizacaoId);
 
         // 1. Libera o identificador público (slug)
         if (dadosOrg.identificadorPublico) {
@@ -163,4 +165,3 @@ export async function POST(requisicao: Request) {
     return NextResponse.json({ erro: mensagem }, { status: 500 });
   }
 }
-

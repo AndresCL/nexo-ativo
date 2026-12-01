@@ -29,6 +29,7 @@ import {
   avaliarProntidaoPublicacaoPagina,
   type RascunhoConfiguracaoPagina,
 } from "@/dominio/entidades/rascunhoConfiguracaoPagina";
+import { AlertaConfiguracaoNotificacoes } from "./notificacoes/AlertaConfiguracaoNotificacoes";
 import { CardOnboardingVitrine } from "./onboarding/CardOnboardingVitrine";
 
 const ITENS_ACERVO = [
@@ -78,6 +79,8 @@ export interface ResumoDesempenhoVisaoGeral {
 }
 
 export interface PropriedadesVisaoGeralPainel {
+  readonly algumCanalConfigurado?: boolean;
+  readonly podeConfigurarNotificacoes?: boolean;
   readonly nomeOrganizacao: string;
   readonly identificadorPublico: string;
   readonly papel: string;
@@ -90,6 +93,8 @@ export interface PropriedadesVisaoGeralPainel {
 }
 
 export function VisaoGeralPainel({
+  algumCanalConfigurado = false,
+  podeConfigurarNotificacoes = false,
   nomeOrganizacao,
   identificadorPublico,
   papel: _papel,
@@ -187,8 +192,11 @@ export function VisaoGeralPainel({
         </div>
       )}
 
+      {podeConfigurarNotificacoes && <AlertaConfiguracaoNotificacoes configurado={algumCanalConfigurado} />}
+
       {/* Guia de Lançamento (quando em rascunho) */}
       <CardOnboardingVitrine
+        notificacoesConfiguradas={algumCanalConfigurado}
         rascunho={rascunho}
         emailVerificado={emailVerificado}
         identificadorPublico={identificadorPublico}

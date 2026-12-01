@@ -36,6 +36,7 @@ export interface ContextoSolicitacoesOrganizacaoServidor {
 export async function carregarContextoSolicitacoesOrganizacaoServidor(
   usuario: UsuarioAutenticado,
   organizacaoId: string,
+  solicitacaoId?: string,
 ): Promise<ContextoSolicitacoesOrganizacaoServidor | null> {
   const { bancoDadosAdmin } = obterServicosAdminFirebase();
   const refOrg = bancoDadosAdmin.collection("organizacoes").doc(organizacaoId);
@@ -54,7 +55,9 @@ export async function carregarContextoSolicitacoesOrganizacaoServidor(
   ] = await Promise.all([
     refOrg.get(),
     refMembro.get(),
-    refOrg.collection("solicitacoes").get(),
+    solicitacaoId
+      ? refOrg.collection("solicitacoes").where("id", "==", solicitacaoId).limit(1).get()
+      : refOrg.collection("solicitacoes").get(),
     refOrg.collection("profissionais").get(),
     refOrg.collection("configuracoes").doc("email").get(),
     refOrg.collection("metricasDiarias").doc(`email-${anoMesIso}`).get(),
@@ -107,10 +110,7 @@ export async function carregarContextoSolicitacoesOrganizacaoServidor(
   if (validacaoConfig.success) {
     configuracaoEmail = validacaoConfig.data;
   } else {
-    configuracaoEmail = criarConfiguracaoEmailPadraoOrganizacao(
-      organizacao.id,
-      usuario.email ?? undefined,
-    );
+    configuracaoEmail = criarConfiguracaoEmailPadraoOrganizacao(organizacao.id, undefined);
   }
 
   let consumoMensalEmail: ConsumoMensalEmailOrganizacao;

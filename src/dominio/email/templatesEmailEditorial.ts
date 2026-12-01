@@ -30,7 +30,8 @@ export interface OpcoesLayoutBaseEmail {
     readonly link: string;
   };
   readonly notasRodapeHtml?: string;
-  readonly urlLogo?: string;
+  readonly urlLogo?: string | null;
+  readonly nomeMarca?: string;
 }
 
 /**
@@ -38,7 +39,11 @@ export interface OpcoesLayoutBaseEmail {
  * Garante consistência estética de marca, tipografia refinada e layout responsivo.
  */
 export function renderizarLayoutBaseEmail(opcoes: OpcoesLayoutBaseEmail): string {
-  const urlLogo = opcoes.urlLogo ?? URL_LOGO_PADRAO_NEXO_ATIVO;
+  const urlLogo = opcoes.urlLogo === null ? null : opcoes.urlLogo ?? URL_LOGO_PADRAO_NEXO_ATIVO;
+  const nomeMarca = opcoes.nomeMarca ?? "Nexo Ativo";
+  const blocoMarca = urlLogo
+    ? `<img src="${escaparHtmlSeguro(urlLogo)}" alt="${escaparHtmlSeguro(nomeMarca)}" width="128" style="display:block;border:0;outline:none;max-width:130px;height:auto;"/>`
+    : `<p style="margin:0;font-size:18px;font-weight:600;">${escaparHtmlSeguro(nomeMarca)}</p>`;
 
   const blocoBotao = opcoes.botaoAcaoOpcional
     ? `<div style="margin:28px 0 24px 0;">
@@ -71,7 +76,7 @@ export function renderizarLayoutBaseEmail(opcoes: OpcoesLayoutBaseEmail): string
   <div style="max-width:560px;margin:0 auto;background-color:#ffffff;border:1px solid #e7e5e4;border-radius:8px;padding:36px 32px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
     <!-- Cabeçalho com Logotipo Minimalista -->
     <div style="margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid #f5f5f4;">
-      <img src="${escaparHtmlSeguro(urlLogo)}" alt="Nexo Ativo" width="128" style="display:block;border:0;outline:none;max-width:130px;height:auto;"/>
+      ${blocoMarca}
     </div>
     
     ${blocoTituloSuperior}

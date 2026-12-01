@@ -44,6 +44,7 @@ export interface ConfiguracaoAgendaVitrine {
 }
 
 export interface AgendamentoAgenda {
+  readonly tokenAcesso?: string;
   readonly id: string;
   readonly organizacaoId: string;
   readonly identificadorPublicoOrganizacao: string;

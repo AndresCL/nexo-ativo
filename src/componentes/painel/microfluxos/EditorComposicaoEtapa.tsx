@@ -60,6 +60,7 @@ export function EditorComposicaoEtapa({
   podeEditar,
   somenteConteudo = false,
   permiteFinanceiro = true,
+  dadosParaRetorno = false,
 }: {
   readonly blocos: readonly BlocoEtapaLivre[];
   readonly etapas: readonly EtapaMicrofluxo[];
@@ -68,6 +69,7 @@ export function EditorComposicaoEtapa({
   readonly podeEditar: boolean;
   readonly somenteConteudo?: boolean;
   readonly permiteFinanceiro?: boolean;
+  readonly dadosParaRetorno?: boolean;
 }) {
   function mudar(indice: number, bloco: BlocoEtapaLivre) {
     aoAlterar(blocos.map((atual, i) => (i === indice ? bloco : atual)));
@@ -190,44 +192,46 @@ export function EditorComposicaoEtapa({
                     ))}
                 </select>
               </label>
-              <label className="block text-xs">
-                Finalidade do campo
-                <select
-                  className={classe}
-                  value={bloco.finalidade ?? ""}
-                  onChange={(e) => {
-                    const finalidade = e.target.value as typeof bloco.finalidade;
-                    const { finalidade: anterior, ...restante } = bloco;
-                    void anterior;
-                    mudar(
-                      indice,
-                      finalidade
-                        ? {
-                            ...bloco,
-                            finalidade,
-                            campo: {
-                              ...bloco.campo,
-                              tipo:
-                                finalidade === "telefoneOuWhatsapp"
-                                  ? "telefone"
-                                  : finalidade === "email"
-                                    ? "email"
-                                    : finalidade === "mensagemAdicional"
-                                      ? "texto_longo"
-                                      : "texto_curto",
-                            },
-                          }
-                        : restante,
-                    );
-                  }}
-                >
-                  <option value="">Resposta comum</option>
-                  <option value="nomeCompleto">Nome para retorno</option>
-                  <option value="telefoneOuWhatsapp">Telefone para retorno</option>
-                  <option value="email">E-mail para retorno</option>
-                  <option value="mensagemAdicional">Mensagem para atendimento</option>
-                </select>
-              </label>
+              {dadosParaRetorno && (
+                <label className="block text-xs">
+                  Finalidade do campo
+                  <select
+                    className={classe}
+                    value={bloco.finalidade ?? ""}
+                    onChange={(e) => {
+                      const finalidade = e.target.value as typeof bloco.finalidade;
+                      const { finalidade: anterior, ...restante } = bloco;
+                      void anterior;
+                      mudar(
+                        indice,
+                        finalidade
+                          ? {
+                              ...bloco,
+                              finalidade,
+                              campo: {
+                                ...bloco.campo,
+                                tipo:
+                                  finalidade === "telefoneOuWhatsapp"
+                                    ? "telefone"
+                                    : finalidade === "email"
+                                      ? "email"
+                                      : finalidade === "mensagemAdicional"
+                                        ? "texto_longo"
+                                        : "texto_curto",
+                              },
+                            }
+                          : restante,
+                      );
+                    }}
+                  >
+                    <option value="">Resposta comum</option>
+                    <option value="nomeCompleto">Nome para retorno</option>
+                    <option value="telefoneOuWhatsapp">Telefone para retorno</option>
+                    <option value="email">E-mail para retorno</option>
+                    <option value="mensagemAdicional">Mensagem para atendimento</option>
+                  </select>
+                </label>
+              )}
               <label className="block text-xs">
                 Texto de exemplo
                 <input
@@ -562,8 +566,9 @@ export function EditorComposicaoEtapa({
       </div>
       {!somenteConteudo ? (
         <p className="text-xs text-mineral-600">
-          Para receber solicitações no painel, inclua campos com as finalidades Nome e Telefone para
-          retorno.
+          {dadosParaRetorno
+            ? "Dados para retorno: ao concluir este percurso, registra uma solicitação. Mantenha os campos Nome e Telefone para retorno. Os avisos seguem a Central de notificações."
+            : "Esta etapa não gera solicitações nem notificações. Para receber contatos, adicione o modelo Dados para retorno ao percurso."}
         </p>
       ) : null}
     </fieldset>

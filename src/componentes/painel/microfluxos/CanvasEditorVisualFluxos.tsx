@@ -774,6 +774,7 @@ export function CanvasEditorVisualFluxos({
                     blocos={etapaSelecionada.blocos ?? []}
                     etapas={fluxo.etapas}
                     etapaId={etapaSelecionada.id}
+                    dadosParaRetorno={etapaSelecionada.modeloOrigem === "coleta_contato"}
                     podeEditar={podeEditar}
                     permiteFinanceiro={permiteFinanceiro}
                     aoAlterar={(blocos) => atualizarCampoEtapaSelecionada("blocos", blocos)}

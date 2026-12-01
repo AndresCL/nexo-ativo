@@ -14,6 +14,10 @@ import { executarCriacaoOrganizacaoInicial } from "./casos-de-uso/criarOrganizac
 import { executarPublicacaoPaginaEditorial } from "./casos-de-uso/publicarPaginaTransacional";
 import { atribuirPrivilegioFundadorAuditado } from "./casos-de-uso/provisionarFundadorPlataforma";
 import { executarRegistroSolicitacaoVisitante } from "./casos-de-uso/registrarSolicitacaoVisitanteTransacional";
+import {
+  protegerSubmissaoPublica,
+  protegerSubmissaoAgendamento,
+} from "./seguranca/protegerSubmissaoPublica";
 import { executarConsultaDisponibilidadeAgenda } from "./casos-de-uso/consultarDisponibilidadeAgenda";
 import { executarRegistroAgendamentoVisitante } from "./casos-de-uso/registrarAgendamentoVisitanteTransacional";
 import { executarAtualizacaoSituacaoAgendamento } from "./casos-de-uso/atualizarSituacaoAgendamentoTransacional";
@@ -31,6 +35,11 @@ import { executarAjustePlanoOrganizacaoFundador } from "./casos-de-uso/ajustarPl
 import { executarDefinicaoPerfilPublicidadeOrganizacaoFundador } from "./casos-de-uso/definirPerfilPublicidadeOrganizacaoFundador";
 import { executarCriacaoOrganizacaoPeloFundador } from "./casos-de-uso/criarOrganizacaoPeloFundador";
 import { executarRegistroEventoAgregadoAnonimo } from "./analytics/registrarEventoAgregadoAnonimo";
+export {
+  despacharNotificacaoWhatsapp,
+  retomarNotificacoesWhatsapp,
+  webhookWhatsapp,
+} from "./whatsapp/funcoesWhatsapp";
 
 export {
   pesquisarEstabelecimentosGoogle,
@@ -76,17 +85,29 @@ export const publicarPaginaEditorial = onCall(async (requisicao) => {
 });
 
 const chaveResend = defineSecret("RESEND_API_KEY");
+const segredoOrigemSubmissoes = defineSecret("SUBMISSOES_HASH_SECRET");
 
 export const registrarSolicitacaoVisitante = onCall(
-  { secrets: [chaveResend] },
+  {
+    secrets: [chaveResend, segredoOrigemSubmissoes],
+    maxInstances: 3,
+    concurrency: 20,
+  },
   async (requisicao) => {
     try {
       const { bancoDados } = obterAdminFuncoes();
+      await protegerSubmissaoPublica(
+        bancoDados,
+        requisicao,
+        process.env.FUNCTIONS_EMULATOR === "true"
+          ? "segredo-exclusivo-emulador-nao-usar-producao"
+          : segredoOrigemSubmissoes.value(),
+      );
       return await executarRegistroSolicitacaoVisitante(bancoDados, requisicao.data);
     } catch (erro) {
       throw converterErroParaHttpsError(erro);
     }
-  }
+  },
 );
 
 export const consultarDisponibilidadeAgendaPublica = onCall(async (requisicao) => {
@@ -99,10 +120,17 @@ export const consultarDisponibilidadeAgendaPublica = onCall(async (requisicao) =
 });
 
 export const registrarAgendamentoVisitante = onCall(
-  { secrets: [chaveResend] },
+  { secrets: [chaveResend, segredoOrigemSubmissoes], maxInstances: 3, concurrency: 20 },
   async (requisicao) => {
     try {
       const { bancoDados } = obterAdminFuncoes();
+      await protegerSubmissaoAgendamento(
+        bancoDados,
+        requisicao,
+        process.env.FUNCTIONS_EMULATOR === "true"
+          ? "segredo-exclusivo-emulador-nao-usar-producao"
+          : segredoOrigemSubmissoes.value(),
+      );
       return await executarRegistroAgendamentoVisitante(bancoDados, requisicao.data);
     } catch (erro) {
       throw converterErroParaHttpsError(erro);

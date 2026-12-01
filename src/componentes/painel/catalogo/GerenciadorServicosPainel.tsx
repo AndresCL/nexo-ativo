@@ -358,6 +358,7 @@ export function GerenciadorServicosPainel({
             <EditorListaImagensCatalogo
               organizacaoId={organizacaoId}
               rotulo="Fotografias do serviço (opcional)"
+              limiteImagens={20}
               imagens={imagensServico}
               aoAlterarImagens={setImagensServico}
               servicoUpload={servicoCatalogo}

@@ -68,6 +68,9 @@ export default function PaginaPoliticaDePrivacidade() {
               <h2 className="text-base font-semibold text-mineral-950">3. Dados Coletados e Finalidades</h2>
               <div className="space-y-3 text-xs text-mineral-600">
                 <p>
+                  <strong>Proteção contra abuso nos formulários:</strong> Aplicamos limites de submissão por origem e organização. Nos contadores da aplicação, a origem é representada por um identificador derivado do IP com chave secreta e renovado diariamente, sem guardar o IP bruto nesses contadores. Esses registros expiram após dois dias, sujeitos à rotina de limpeza.
+                </p>
+                <p>
                   <strong>Dados dos Assinantes:</strong> Nome completo, e-mail corporativo, senha criptografada (hash seguro), dados cadastrais
                   da empresa, histórico de publicações e preferências de conta. Finalidade: execução de contrato de assinatura e autenticação segura.
                 </p>
@@ -96,6 +99,7 @@ export default function PaginaPoliticaDePrivacidade() {
                 <li><strong>Google Cloud / Firebase / Google Analytics:</strong> Hospedagem, banco de dados criptografado, infraestrutura de autenticação e métricas de uso no site institucional e no painel do assinante.</li>
                 <li><strong>Asaas Gestão Financeira:</strong> Processamento seguro de pagamentos e emissão de cobranças recorrentes.</li>
                 <li><strong>Resend Technologies:</strong> Disparo transacional idempotente de e-mails de segurança e alertas comerciais.</li>
+                <li><strong>Meta / WhatsApp Business:</strong> Alertas opcionais ao responsável da organização, contendo empresa, rótulo do formulário, protocolo e link autenticado. Nome, contato e respostas do visitante não são incluídos nesses alertas.</li>
               </ul>
             </section>
 

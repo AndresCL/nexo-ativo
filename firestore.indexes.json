@@ -40,6 +40,22 @@
         { "fieldPath": "dataIso", "order": "ASCENDING" },
         { "fieldPath": "horarioInicio", "order": "ASCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "filaNotificacoesWhatsapp",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "estado", "order": "ASCENDING" },
+        { "fieldPath": "proximaTentativaEmMs", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "filaNotificacoesWhatsapp",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "organizacaoId", "order": "ASCENDING" },
+        { "fieldPath": "criadoEmIso", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

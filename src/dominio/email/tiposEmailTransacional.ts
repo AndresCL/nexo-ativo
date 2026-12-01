@@ -9,6 +9,8 @@ export interface ConfiguracaoEmailOrganizacao {
   readonly notificarEquipeNovasSolicitacoes: boolean;
   readonly emailsDestinatariosEquipe: readonly string[];
   readonly enviarConfirmacaoVisitante: boolean;
+  /** Ausente em configurações antigas: preserva a confirmação da Agenda habilitada. */
+  readonly enviarConfirmacaoAgendamentoVisitante?: boolean;
   readonly emailRespostaOpcional?: string;
   readonly atualizadoEmIso: string;
 }
@@ -49,9 +51,10 @@ export function criarConfiguracaoEmailPadraoOrganizacao(
   const emailLimpo = emailInicialOpcional?.trim().toLowerCase();
   return {
     organizacaoId,
-    notificarEquipeNovasSolicitacoes: true,
+    notificarEquipeNovasSolicitacoes: Boolean(emailLimpo),
     emailsDestinatariosEquipe: emailLimpo ? [emailLimpo] : [],
     enviarConfirmacaoVisitante: false,
+    enviarConfirmacaoAgendamentoVisitante: true,
     ...(emailLimpo ? { emailRespostaOpcional: emailLimpo } : {}),
     atualizadoEmIso: agoraIso,
   };

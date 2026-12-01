@@ -54,7 +54,14 @@ export class AdaptadorResendEmailHttp implements PortaProvedorEmailTransacional 
       );
     }
 
-    // Modo simulado seguro para emulador local quando RESEND_API_KEY não está definida
+    // Ausência de segredo em produção é falha, nunca um envio bem-sucedido.
+    if (
+      !this.chaveApi &&
+      process.env.FUNCTIONS_EMULATOR !== "true" &&
+      process.env.NODE_ENV !== "test"
+    ) {
+      throw new Error("Provedor de e-mail não configurado.");
+    }
     if (!this.chaveApi) {
       console.warn(
         `[Resend Modo Simulado] RESEND_API_KEY ausente. E-mail "${mensagem.assunto}" para [${mensagem.para.join(", ")}] marcado como simulado.`,

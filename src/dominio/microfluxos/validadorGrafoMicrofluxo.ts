@@ -295,32 +295,7 @@ export function avaliarIntegridadeGrafoMicrofluxo(
     }
   }
 
-  // Verifica se o microfluxo possui etapa de captura de contato para gerar lead
-  const possuiEtapaContato = microfluxo.etapas.some((etapa) => {
-    if (etapa.tipoEtapa === "coleta_contato" || etapa.modeloOrigem === "coleta_contato") {
-      return true;
-    }
-    if (etapa.tipoEtapa === "etapa_livre" && etapa.blocos) {
-      return etapa.blocos.some(
-        (bloco) =>
-          bloco.tipo === "campo" &&
-          (bloco.finalidade ||
-            bloco.campo.tipo === "telefone" ||
-            bloco.campo.tipo === "email" ||
-            bloco.campo.rotulo.toLowerCase().includes("whatsapp") ||
-            bloco.campo.rotulo.toLowerCase().includes("telefone") ||
-            bloco.campo.rotulo.toLowerCase().includes("email")),
-      );
-    }
-    return false;
-  });
-
-  if (!possuiEtapaContato) {
-    inconsistencias.push({
-      codigo: "SEM_ETAPA_CONTATO",
-      mensagem: `A experiência "${microfluxo.titulo}" precisa conter uma etapa de contato ("Dados para retorno" ou campos de WhatsApp/E-mail) para que você receba os leads e os alertas por e-mail.`,
-    });
-  }
+  // Etapas livres podem finalizar sem registrar solicitação. Dados para retorno é optativo.
 
   return inconsistencias;
 }

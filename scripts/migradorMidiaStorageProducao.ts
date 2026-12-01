@@ -15,6 +15,7 @@ export interface ArquivoBucketStorageDestino {
       };
     },
   ): Promise<void>;
+  exists?(): Promise<[boolean]>;
 }
 
 export interface BucketStorageDestino {
@@ -130,7 +131,8 @@ export async function migrarMidiasEmuladorParaStorageProducao<T>(
     const contentType = resposta.headers.get("content-type") ?? "application/octet-stream";
     const tokenDownload = randomUUID();
 
-    await bucketDestino.file(caminhoObjeto).save(buffer, {
+    const arquivoDestino = bucketDestino.file(caminhoObjeto);
+    await arquivoDestino.save(buffer, {
       contentType,
       metadata: {
         metadata: {
@@ -138,6 +140,15 @@ export async function migrarMidiasEmuladorParaStorageProducao<T>(
         },
       },
     });
+
+    if (arquivoDestino.exists) {
+      const [existeNoBucket] = await arquivoDestino.exists();
+      if (!existeNoBucket) {
+        throw new Error(
+          `Verificação pós-upload falhou: "${caminhoObjeto}" não encontrado no bucket "${bucketDestino.name}".`,
+        );
+      }
+    }
 
     const urlProducao = montarUrlDownloadFirebaseStorage(
       bucketDestino.name,

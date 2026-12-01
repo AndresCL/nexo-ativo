@@ -7,6 +7,7 @@ import { Botao } from "@/componentes/interface/Botao";
 import type { RascunhoConfiguracaoPagina } from "@/dominio/entidades/rascunhoConfiguracaoPagina";
 
 export interface PropriedadesCardOnboardingVitrine {
+  readonly notificacoesConfiguradas?: boolean;
   readonly rascunho?: RascunhoConfiguracaoPagina;
   readonly emailVerificado: boolean;
   readonly identificadorPublico: string;
@@ -14,6 +15,7 @@ export interface PropriedadesCardOnboardingVitrine {
 }
 
 export function CardOnboardingVitrine({
+  notificacoesConfiguradas = false,
   rascunho,
   emailVerificado,
   identificadorPublico,
@@ -26,9 +28,9 @@ export function CardOnboardingVitrine({
   // 1. Identidade: considerado preenchido se o usuário já salvou alguma especialidade ou frase editorial
   const identidadeConcluida = Boolean(
     rascunho?.identidade.subtituloCurto?.trim() ||
-      rascunho?.identidade.cidadeEstado?.trim() ||
-      (rascunho?.identidade.nomeExibicao?.trim() &&
-        rascunho.identidade.nomeExibicao !== "Minha Presença Digital"),
+    rascunho?.identidade.cidadeEstado?.trim() ||
+    (rascunho?.identidade.nomeExibicao?.trim() &&
+      rascunho.identidade.nomeExibicao !== "Minha Presença Digital"),
   );
 
   // 2. Canais de contato: ao menos 1 rede ou canal adicionado
@@ -37,8 +39,8 @@ export function CardOnboardingVitrine({
   // 3. Imagem/mídia de capa: mídia própria enviada (diferente da demo de fábrica)
   const midiaConcluida = Boolean(
     rascunho &&
-      rascunho.midiaFundo.urlPrincipal &&
-      !rascunho.midiaFundo.urlPrincipal.includes("midias-demonstracao"),
+    rascunho.midiaFundo.urlPrincipal &&
+    !rascunho.midiaFundo.urlPrincipal.includes("midias-demonstracao"),
   );
 
   // 4. E-mail verificado para publicação
@@ -70,8 +72,16 @@ export function CardOnboardingVitrine({
       rotuloLink: "Escolher mídia de capa",
     },
     {
+      id: "notificacoes",
+      titulo: "4. Onde receber novos contatos?",
+      descricao: "Defina e-mail e/ou WhatsApp para os alertas da equipe",
+      concluido: notificacoesConfiguradas,
+      link: "/painel/notificacoes",
+      rotuloLink: "Configurar notificações",
+    },
+    {
       id: "publicacao",
-      titulo: "4. E-mail e publicação",
+      titulo: "5. E-mail e publicação",
       descricao: emailPronto
         ? "Tudo pronto para publicar no endereço oficial"
         : "Confirme seu e-mail para liberar a publicação da vitrine",
@@ -152,9 +162,7 @@ export function CardOnboardingVitrine({
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-mineral-950">
-                  {etapa.titulo}
-                </p>
+                <p className="text-xs font-semibold text-mineral-950">{etapa.titulo}</p>
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                     etapa.concluido
@@ -176,4 +184,3 @@ export function CardOnboardingVitrine({
     </CartaoSuperficie>
   );
 }
-

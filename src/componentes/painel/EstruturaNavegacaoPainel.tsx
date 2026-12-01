@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import * as DialogoPrimitivo from "@radix-ui/react-dialog";
 import {
   BarChart3,
+  Bell,
   CalendarDays,
   Compass,
   FolderKanban,
@@ -98,6 +99,11 @@ const ITENS_MENU_PAINEL: readonly ItemNavegacaoPainel[] = [
     rotulo: "Solicitações",
     caminho: "/painel/solicitacoes",
     icone: <Inbox className="h-4 w-4" aria-hidden="true" />,
+  },
+  {
+    rotulo: "Notificações",
+    caminho: "/painel/notificacoes",
+    icone: <Bell className="h-4 w-4" aria-hidden="true" />,
   },
   {
     rotulo: "Desempenho",

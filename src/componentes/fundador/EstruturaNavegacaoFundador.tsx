@@ -24,6 +24,11 @@ export interface PropriedadesEstruturaNavegacaoFundador {
 
 const ITENS_MENU_FUNDADOR: readonly ItemNavegacaoFundador[] = [
   {
+    rotulo: "Proteção das notificações",
+    caminho: "/fundador/notificacoes",
+    icone: <ShieldCheck className="h-4 w-4" aria-hidden="true" />,
+  },
+  {
     rotulo: "Painel Fundador",
     caminho: "/fundador",
     icone: <ShieldCheck className="h-4 w-4" aria-hidden="true" />,

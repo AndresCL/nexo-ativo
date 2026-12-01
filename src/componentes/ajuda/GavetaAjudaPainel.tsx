@@ -13,11 +13,13 @@ import { ConteudoCentralAjuda } from "./ConteudoCentralAjuda";
 export interface PropriedadesGavetaAjudaPainel {
   readonly contraido?: boolean;
   readonly varianteGatilho?: "sidebar" | "icone" | "titulo";
+  readonly artigoInicialId?: string;
 }
 
 export function GavetaAjudaPainel({
   contraido = false,
   varianteGatilho = "sidebar",
+  artigoInicialId,
 }: PropriedadesGavetaAjudaPainel) {
   const [aberta, setAberta] = useState(false);
   const caminhoAtual = usePathname();
@@ -109,6 +111,7 @@ export function GavetaAjudaPainel({
             <ConteudoCentralAjuda
               origem="gaveta"
               rotaAtual={caminhoAtual}
+              artigoInicialId={artigoInicialId}
               aoNavegarPainel={() => setAberta(false)}
             />
           </div>

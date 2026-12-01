@@ -60,6 +60,24 @@ describe("Painel Comercial de Solicitações (/painel/solicitacoes)", () => {
     atualizadoEmIso: "2026-11-08T14:30:00.000Z",
   };
 
+  it("abre diretamente os dados e respostas da solicitação indicada pelo link", () => {
+    render(
+      <GerenciadorSolicitacoesPainel
+        organizacaoId="org-1"
+        nomeOrganizacao="Estúdio Alvorada"
+        solicitacoesIniciais={[solicitacaoDemonstracao]}
+        profissionaisAtivos={[]}
+        podeGerenciarSolicitacoes
+        solicitacaoInicialId={solicitacaoDemonstracao.id}
+      />,
+    );
+    expect(screen.getByRole("dialog")).toHaveTextContent("Henrique Vasconcelos");
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "Terreno em declive na Serra da Mantiqueira.",
+    );
+    expect(screen.getByRole("dialog")).toHaveTextContent("Quais frentes fazem parte");
+  });
+
   it("deve exibir o demonstrativo comercial histórico congelado, gerar link de WhatsApp e atualizar situação/anotações", async () => {
     const atualizarAndamentoSolicitacao = vi.fn().mockResolvedValue(undefined);
     const servicoDuble: PortaGerenciamentoSolicitacoesPainel = {
@@ -259,7 +277,7 @@ describe("Painel Comercial de Solicitações (/painel/solicitacoes)", () => {
 
     // Botões diretos no cartão
     const botaoWhatsapp = screen.getByRole("link", {
-      name: "Responder Henrique Vasconcelos no WhatsApp",
+      name: "Conversar com Henrique Vasconcelos no WhatsApp",
     });
     expect(botaoWhatsapp).toBeInTheDocument();
     expect(botaoWhatsapp).toHaveAttribute("href", expect.stringContaining("wa.me/5511999887766"));
@@ -339,6 +357,8 @@ describe("Painel Comercial de Solicitações (/painel/solicitacoes)", () => {
     // Clica para recolher
     fireEvent.click(botaoVerMenos);
     expect(within(colunaNovas).queryByText("Visitante Extra 18")).not.toBeInTheDocument();
-    expect(within(colunaNovas).getByRole("button", { name: /Ver mais \(\+4\)/i })).toBeInTheDocument();
+    expect(
+      within(colunaNovas).getByRole("button", { name: /Ver mais \(\+4\)/i }),
+    ).toBeInTheDocument();
   });
 });

@@ -60,6 +60,7 @@ const blocos: readonly BlocoEtapaLivre[] = [
 const etapa: EtapaMicrofluxo = {
   id: "livre",
   tipoEtapa: "etapa_livre",
+  modeloOrigem: "coleta_contato",
   titulo: "Sua proposta",
   obrigatoria: true,
   blocos,

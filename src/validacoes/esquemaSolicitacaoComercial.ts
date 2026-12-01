@@ -21,9 +21,14 @@ const esquemaItemRespostaRegistrada: z.ZodType<ItemRespostaRegistradaSolicitacao
 });
 
 export const esquemaSubmissaoPublicaSolicitacao = z.object({
-  organizacaoId: z.string().trim().min(1, "Organização não identificada."),
+  organizacaoId: z
+    .string()
+    .trim()
+    .min(1, "Organização não identificada.")
+    .max(120)
+    .regex(/^[^/]+$/),
   identificadorPublicoOrganizacao: z.string().trim().min(2).max(80),
-  microfluxoId: z.string().trim().min(1).max(80),
+  microfluxoId: z.string().trim().min(1).max(80).regex(/^[^/]+$/),
   tituloExperiencia: z.string().trim().min(2).max(140),
   versaoMicrofluxo: z.number().int().min(1).nullable(),
   nomeVisitante: z.string().trim().min(2, "Informe seu nome.").max(120),
@@ -41,13 +46,14 @@ export const esquemaSubmissaoPublicaSolicitacao = z.object({
   demonstrativoComercialCongelado: esquemaDemonstrativoCalculoComercialImutavel
     .nullable()
     .optional(),
-  chaveIdempotencia: z.string().trim().min(6).max(120).optional(),
+  chaveIdempotencia: z.string().trim().min(6).max(120).regex(/^[^/]+$/).optional(),
   campoArmadilhaBot: z.string().max(200).optional(),
 });
 
 export type DadosSubmissaoPublicaSolicitacao = z.infer<typeof esquemaSubmissaoPublicaSolicitacao>;
 
 export const esquemaSolicitacaoComercial: z.ZodType<SolicitacaoComercial> = z.object({
+  tokenAcesso: z.string().uuid().optional(),
   id: z.string().min(1),
   organizacaoId: z.string().min(1),
   identificadorPublicoOrganizacao: z.string().min(2).max(80),

@@ -361,6 +361,7 @@ async function promoverOrganizacaoProducao(): Promise<void> {
     extrairArgumento("--bucket") ?? `${projectIdDestino}.firebasestorage.app`;
 
   delete process.env.FIREBASE_STORAGE_EMULATOR_HOST;
+  delete process.env.STORAGE_EMULATOR_HOST;
   delete process.env.FIREBASE_AUTH_EMULATOR_HOST;
 
   const appDestino = initializeApp(

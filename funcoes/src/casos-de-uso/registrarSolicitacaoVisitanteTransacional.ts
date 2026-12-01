@@ -1,4 +1,10 @@
 import type { Firestore } from "firebase-admin/firestore";
+import { randomUUID } from "node:crypto";
+import {
+  esquemaConfiguracaoWhatsapp,
+  type NotificacaoWhatsappPendente,
+} from "../../../src/dominio/notificacoes/tiposNotificacoes";
+import { chaveFilaWhatsapp } from "../whatsapp/filaWhatsapp";
 import type { Organizacao } from "../../../src/dominio/entidades/autenticacaoEOrganizacao";
 import {
   gerarChaveIdempotenciaSolicitacao,
@@ -77,6 +83,7 @@ export async function executarRegistroSolicitacaoVisitante(
   }
 
   const agoraIso = new Date().toISOString();
+  const tokenAcesso = randomUUID();
   const chaveIdempotencia =
     dados.chaveIdempotencia?.trim() ||
     gerarChaveIdempotenciaSolicitacao({
@@ -93,9 +100,10 @@ export async function executarRegistroSolicitacaoVisitante(
     .doc(chaveIdempotencia);
 
   const resultadoTransacional = await bancoDados.runTransaction(async (transacao) => {
-    const [docOrganizacao, docSolicitacaoExistente] = await Promise.all([
+    const [docOrganizacao, docSolicitacaoExistente, docWhatsapp] = await Promise.all([
       transacao.get(referenciaOrganizacao),
       transacao.get(referenciaSolicitacao),
+      transacao.get(referenciaOrganizacao.collection("configuracoes").doc("whatsapp")),
     ]);
 
     if (!docOrganizacao.exists) {
@@ -127,6 +135,7 @@ export async function executarRegistroSolicitacaoVisitante(
     }
 
     const novaSolicitacao: SolicitacaoComercial = removerCamposIndefinidosParaFirestore({
+      tokenAcesso,
       id: chaveIdempotencia,
       organizacaoId: dados.organizacaoId,
       identificadorPublicoOrganizacao: dados.identificadorPublicoOrganizacao,
@@ -155,6 +164,39 @@ export async function executarRegistroSolicitacaoVisitante(
     });
 
     transacao.set(referenciaSolicitacao, novaSolicitacao);
+    transacao.set(bancoDados.collection("linksSolicitacoes").doc(tokenAcesso), {
+      organizacaoId: dados.organizacaoId,
+      solicitacaoId: novaSolicitacao.id,
+      criadoEmIso: agoraIso,
+    });
+    const configuracaoWhatsapp = esquemaConfiguracaoWhatsapp.safeParse(docWhatsapp.data());
+    if (
+      configuracaoWhatsapp.success &&
+      configuracaoWhatsapp.data.habilitado &&
+      configuracaoWhatsapp.data.organizacaoId === dados.organizacaoId &&
+      configuracaoWhatsapp.data.destinatariosAutorizados
+    ) {
+      for (const destinatario of new Set(configuracaoWhatsapp.data.destinatarios)) {
+        const aviso: NotificacaoWhatsappPendente = {
+          organizacaoId: dados.organizacaoId,
+          solicitacaoId: novaSolicitacao.id,
+          token: tokenAcesso,
+          destinatario,
+          estado: "pendente",
+          tentativas: 0,
+          proximaTentativaEmMs: Date.now(),
+          criadoEmIso: agoraIso,
+          atualizadoEmIso: agoraIso,
+          expiraEmMs: Date.now() + 86_400_000,
+        };
+        transacao.set(
+          bancoDados
+            .collection("filaNotificacoesWhatsapp")
+            .doc(chaveFilaWhatsapp(tokenAcesso, destinatario)),
+          aviso,
+        );
+      }
+    }
 
     return {
       solicitacaoId: chaveIdempotencia,
@@ -184,13 +226,10 @@ export async function executarRegistroSolicitacaoVisitante(
       resultadoTransacional.solicitacao,
     );
     console.log(
-      `[Notificações Email] Solicitação ${resultadoTransacional.solicitacaoId}: equipe=${resumoNotificacoesEmail.emailEquipeEnviado}, visitante=${resumoNotificacoesEmail.emailVisitanteEnviado}, cota=${resumoNotificacoesEmail.enviosNoMesAtual}/${resumoNotificacoesEmail.limiteMensalPlano}`,
+      `[Notificações Email] Solicitação ${tokenAcesso.slice(0, 8)}: equipe=${resumoNotificacoesEmail.emailEquipeEnviado}, visitante=${resumoNotificacoesEmail.emailVisitanteEnviado}, cota=${resumoNotificacoesEmail.enviosNoMesAtual}/${resumoNotificacoesEmail.limiteMensalPlano}`,
     );
-  } catch (erro) {
-    console.error(
-      `[Notificações Email Erro] Falha ao despachar e-mails para a solicitação ${resultadoTransacional.solicitacaoId}:`,
-      erro,
-    );
+  } catch {
+    console.error("[Notificações Email Erro] Falha ao despachar e-mails; solicitação preservada.");
   }
 
   return {

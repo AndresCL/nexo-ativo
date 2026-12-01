@@ -154,6 +154,8 @@ service cloud.firestore {
         allow read: if possuiPapelNaOrganizacao(organizacaoId, ['proprietario', 'administrador']) || ehFundador();
         allow create, update: if (possuiPapelNaOrganizacao(organizacaoId, ['proprietario', 'administrador']) || ehFundador())
           && mantemOrganizacaoCorreta(organizacaoId)
+          && request.resource.data.emailsDestinatariosEquipe is list
+          && request.resource.data.emailsDestinatariosEquipe.size() <= 1
           && !request.resource.data.keys().hasAny(['enviosNoMesAtual']);
         allow delete: if false;
       }
@@ -163,6 +165,12 @@ service cloud.firestore {
         allow create, update: if (possuiPapelNaOrganizacao(organizacaoId, ['proprietario', 'administrador']) || ehFundador())
           && mantemOrganizacaoCorreta(organizacaoId);
         allow delete: if false;
+      }
+
+      // Alterações validadas e auditadas na API autenticada do servidor.
+      match /configuracoes/whatsapp {
+        allow read: if possuiPapelNaOrganizacao(organizacaoId, ['proprietario', 'administrador']) || ehFundador();
+        allow write: if false;
       }
 
       match /agendamentos/{agendamentoId} {
@@ -245,6 +253,15 @@ service cloud.firestore {
 
     match /registrosAuditoria/{registroId} {
       allow read: if ehFundador();
+      allow write: if false;
+    }
+
+    // Cotas, suspensão e consumo só podem ser alterados pelo backend autorizado.
+    match /{colecaoProtecao}/{registroId} {
+      allow read: if colecaoProtecao in [
+        'politicasNotificacoes', 'suspensoesNotificacoes',
+        'consumoProtecaoNotificacoes', 'alertasNotificacoes'
+      ] && ehFundador();
       allow write: if false;
     }
 

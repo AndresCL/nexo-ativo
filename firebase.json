@@ -1,4 +1,16 @@
 {
+  "apphosting": {
+    "backendId": "nexo-ativo",
+    "rootDir": ".",
+    "alwaysDeployFromSource": true,
+    "ignore": [
+      "node_modules", "**/node_modules", ".git", ".firebase", ".next", ".next-dev",
+      ".env", ".env.*", "**/.env", "**/.env.*", "**/.secret.*",
+      "**/*firebase-adminsdk*.json", "**/*.pem", "**/*.key", "**/*.log", "dados-emulador",
+      ".aws", ".codex", ".agents", ".config", ".idea", ".vscode",
+      "funcoes", "scripts", "testes", "docs", "coverage", "test-results", "playwright-report"
+    ]
+  },
   "firestore": {
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
