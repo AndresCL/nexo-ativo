@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Heart, Send } from "lucide-react";
+import { Check, ChevronDown, Heart, Send } from "lucide-react";
+import { motion } from "motion/react";
 import { obterRotuloDisponibilidade } from "@/dominio/editorial/disponibilidadeCatalogo";
 import {
   formatarApresentacaoPrecoItem,
@@ -29,6 +30,8 @@ export interface PropriedadesSobreposicaoEditorialItem {
   readonly compartilhadoRecentemente: boolean;
   readonly aoCompartilhar: () => void;
   readonly aoAbrirDetalhes: () => void;
+  readonly temProximoItem?: boolean;
+  readonly aoIrParaProximoItem?: () => void;
 }
 
 export function SobreposicaoEditorialItem({
@@ -46,6 +49,8 @@ export function SobreposicaoEditorialItem({
   compartilhadoRecentemente,
   aoCompartilhar,
   aoAbrirDetalhes,
+  temProximoItem = false,
+  aoIrParaProximoItem,
 }: PropriedadesSobreposicaoEditorialItem) {
   const ehProduto = "especificacoesCurtas" in item;
   const precoCentavos = ehProduto ? item.precoCentavos : item.precoBaseCentavos;
@@ -180,6 +185,26 @@ export function SobreposicaoEditorialItem({
             />
           </div>
         </div>
+
+        {temProximoItem ? (
+          <div className="pointer-events-auto mt-2.5 flex justify-center">
+            <button
+              type="button"
+              onClick={aoIrParaProximoItem}
+              className="inline-flex cursor-pointer items-center gap-1 text-[10px] font-medium tracking-[0.12em] text-white/60 uppercase transition-colors hover:text-white/90"
+            >
+              <span>Ver mais</span>
+              <motion.span
+                aria-hidden="true"
+                animate={{ y: [0, 3, 0] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                className="inline-flex"
+              >
+                <ChevronDown className="h-3.5 w-3.5" />
+              </motion.span>
+            </button>
+          </div>
+        ) : null}
       </div>
     </>
   );

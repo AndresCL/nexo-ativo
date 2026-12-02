@@ -243,7 +243,9 @@ export function VitrinePublicaInterativa({
         }
       }
 
-      const resolucaoFluxo = resolverMicrofluxoPorDestino(hashAtual, microfluxosDisponiveis);
+      const resolucaoFluxo = resolverMicrofluxoPorDestino(hashAtual, microfluxosDisponiveis, {
+        incluirColecoes: true,
+      });
       if (resolucaoFluxo) {
         const chaveEntrada = `${pagina.organizacaoId}/${resolucaoFluxo.microfluxo.id}/${hashAtual}`;
         if (ultimaEntradaDireta.current === chaveEntrada) return;
@@ -282,6 +284,19 @@ export function VitrinePublicaInterativa({
               });
             }
           }
+          const origemColecao = obterOuDetectarOrigemSessao(pagina.organizacaoId);
+          void registrarEventoTelemetria({
+            organizacaoId: pagina.organizacaoId,
+            tipoEvento: "abertura_microfluxo",
+            canalOrigem: origemColecao.canalOrigem,
+            pontoEntrada: "experiencia",
+            ...(origemColecao.qrCodeOrigem ? { qrCodeOrigem: origemColecao.qrCodeOrigem } : {}),
+            microfluxoId: resolucaoFluxo.microfluxo.id,
+            microfluxoTitulo: resolucaoFluxo.microfluxo.titulo,
+            ...(origemColecao.cartaoProfissionalId
+              ? { cartaoProfissionalId: origemColecao.cartaoProfissionalId }
+              : {}),
+          });
           return;
         }
 

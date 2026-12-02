@@ -2,6 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Search, Volume2, VolumeX, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  CURVA_EDITORIAL,
+  DURACOES_SEGUNDOS,
+} from "@/componentes/interface/constantesAnimacao";
+import { usePreferenciaMovimentoReduzido } from "@/ganchos/usarPreferenciaMovimentoReduzido";
 import {
   obterListaImagensMidia,
   type MidiaItemCatalogo,
@@ -20,6 +26,7 @@ import {
   filtrarEOrdenarCatalogo,
   normalizarTextoBusca,
 } from "@/dominio/editorial/filtroCatalogoAcervo";
+import { construirCaminhoCompartilhamentoItemExperiencia } from "@/dominio/microfluxos/conclusaoMicrofluxo";
 import { useCurtidaItemAcervo } from "@/ganchos/usarCurtidaItemAcervo";
 import { compartilharUrlComFallback } from "@/utilitarios/compartilharUrl";
 import { useAmbienteVitrine } from "../../contextoAmbienteVitrine";
@@ -68,6 +75,7 @@ export function VisualizadorAcervoImersivo({
 }: PropriedadesVisualizadorAcervoImersivo) {
   const { containerPortal } = useAmbienteVitrine();
   const estaContido = containerPortal !== null;
+  const movimentoReduzido = usePreferenciaMovimentoReduzido();
   const feedRef = useRef<HTMLDivElement | null>(null);
 
   const [categoriaSelecionada, setCategoriaSelecionada] = useState<string | null>(null);
@@ -77,7 +85,7 @@ export function VisualizadorAcervoImersivo({
   const [indiceMidiaAtiva, setIndiceMidiaAtiva] = useState(0);
   const [progressoMidiaAtiva, setProgressoMidiaAtiva] = useState(0);
   const [mudo, setMudo] = useState(true);
-  const [compartilhadoRecentemente, setCompartilhadoRecentemente] = useState(false);
+  const [itemCompartilhadoId, setItemCompartilhadoId] = useState<string | null>(null);
 
   const tipografia = obterDescritorTipografiaEditorial(pagina.tipografiaId);
 
@@ -208,28 +216,38 @@ export function VisualizadorAcervoImersivo({
     const origem = window.location.origin;
     const slug = pagina.identificadorPublico;
     const url = identificadorExperiencia
-      ? `${origem}/${slug}/experiencias/${identificadorExperiencia}?item=${encodeURIComponent(itemAtual.id)}`
-      : `${origem}/${slug}?item=${encodeURIComponent(itemAtual.id)}`;
+      ? `${origem}${construirCaminhoCompartilhamentoItemExperiencia(slug, identificadorExperiencia, itemAtual.id)}`
+      : `${origem}/${encodeURIComponent(slug)}?item=${encodeURIComponent(itemAtual.id)}`;
 
+    const idCompartilhado = itemAtual.id;
     await compartilharUrlComFallback({
       url,
       titulo: itemAtual.nome,
-      texto: itemAtual.resumo?.slice(0, 120) || itemAtual.nome,
     });
     void registrarEnvio();
-    setCompartilhadoRecentemente(true);
-    window.setTimeout(() => setCompartilhadoRecentemente(false), 2000);
+    setItemCompartilhadoId(idCompartilhado);
+    window.setTimeout(() => {
+      setItemCompartilhadoId((atual) => (atual === idCompartilhado ? null : atual));
+    }, 2000);
   }, [itemAtual, pagina.identificadorPublico, identificadorExperiencia, registrarEnvio]);
 
-  if (!aberto) return null;
-
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={tipo === "produtos" ? "Vitrine imersiva de produtos" : "Vitrine imersiva de serviços"}
-      className={`${estaContido ? "absolute inset-0" : "fixed inset-0"} z-[38] flex h-dvh flex-col overflow-hidden bg-black text-white`}
-    >
+    <AnimatePresence>
+      {aberto ? (
+        <motion.div
+          key={`imersivo-${tipo}`}
+          role="dialog"
+          aria-modal="true"
+          aria-label={tipo === "produtos" ? "Vitrine imersiva de produtos" : "Vitrine imersiva de serviços"}
+          initial={movimentoReduzido ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.985 }}
+          animate={movimentoReduzido ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+          exit={movimentoReduzido ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.985 }}
+          transition={{
+            duration: DURACOES_SEGUNDOS.transicaoEtapa,
+            ease: CURVA_EDITORIAL,
+          }}
+          className={`${estaContido ? "absolute inset-0" : "fixed inset-0"} z-[38] flex h-dvh flex-col overflow-hidden bg-black text-white will-change-transform`}
+        >
       {/* Traços de progresso horizontal (estilo Stories editorial 60fps) */}
       {midiasItemAtual.length > 0 ? (
         <div className="pointer-events-none absolute inset-x-4 top-[max(0.65rem,env(safe-area-inset-top))] z-30 flex gap-1.5">
@@ -412,14 +430,21 @@ export function VisualizadorAcervoImersivo({
                 totalCurtidas={ehAtivo ? totalCurtidas : 0}
                 totalEnvios={ehAtivo ? totalEnvios : 0}
                 aoAlternarCurtida={alternarCurtida}
-                compartilhadoRecentemente={ehAtivo && compartilhadoRecentemente}
+                compartilhadoRecentemente={itemCompartilhadoId === item.id}
                 aoCompartilhar={aoCompartilhar}
                 aoAbrirDetalhes={() => aoAbrirDetalhesItem(tipo, item.id)}
+                temProximoItem={idx < itensVisiveis.length - 1}
+                aoIrParaProximoItem={() => {
+                  const el = feedRef.current;
+                  if (el) el.scrollTo({ top: (idx + 1) * el.clientHeight, behavior: "smooth" });
+                }}
               />
             </section>
           );
         })}
       </div>
-    </div>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
   );
 }

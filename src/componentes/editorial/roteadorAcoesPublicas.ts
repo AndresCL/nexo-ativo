@@ -22,6 +22,7 @@ export function identificarSecaoPorHash(hashBruto: string): SecaoAcervoAberta {
 export function resolverMicrofluxoPorDestino(
   destinoBruto: string,
   microfluxos: readonly DefinicaoMicrofluxo[],
+  opcoes?: { readonly incluirColecoes?: boolean },
 ): {
   readonly microfluxo: DefinicaoMicrofluxo;
   readonly contextoOrigem?: ContextoOrigemMicrofluxo;
@@ -36,7 +37,10 @@ export function resolverMicrofluxoPorDestino(
     const microfluxo = microfluxos.find(
       (m) =>
         m.ativo &&
-        (!m.tipoAcao || m.tipoAcao === "microfluxo") &&
+        (!m.tipoAcao ||
+          m.tipoAcao === "microfluxo" ||
+          (opcoes?.incluirColecoes &&
+            (m.tipoAcao === "secao_produtos" || m.tipoAcao === "secao_servicos"))) &&
         obterIdentificadorPublicoExperiencia(m.id) === identificador,
     );
     return microfluxo ? { microfluxo } : null;

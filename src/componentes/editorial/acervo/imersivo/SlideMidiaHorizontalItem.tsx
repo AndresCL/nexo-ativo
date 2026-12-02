@@ -34,6 +34,7 @@ export function SlideMidiaHorizontalItem({
   const [indiceSlide, setIndiceSlide] = useState(0);
   const [pausadoManualmente, setPausadoManualmente] = useState(false);
   const [erroVideoIndices, setErroVideoIndices] = useState<ReadonlySet<number>>(new Set());
+  const [videoProntoIndices, setVideoProntoIndices] = useState<ReadonlySet<number>>(new Set());
 
   const chaveMidias = midias.map((m) => m.url).join("|");
   const midiaAtual = midias[indiceSlide];
@@ -67,6 +68,7 @@ export function SlideMidiaHorizontalItem({
   useEffect(() => {
     setIndiceSlide(0);
     setPausadoManualmente(false);
+    setVideoProntoIndices(new Set());
     aoAtualizarProgresso?.(0);
     if (trilhaRef.current) {
       trilhaRef.current.scrollTo({ left: 0, behavior: "instant" });
@@ -173,6 +175,23 @@ export function SlideMidiaHorizontalItem({
               if (ehVideo) setPausadoManualmente((atual) => !atual);
             }}
           >
+            {urlPoster ? (
+              <Image
+                src={urlPoster}
+                alt={midia.textoAlternativo || tituloItem}
+                fill
+                sizes="100vw"
+                unoptimized
+                decoding="async"
+                style={estiloPosicao}
+                className="object-cover"
+              />
+            ) : !mostrarVideoAtivo ? (
+              <div className="flex h-full w-full items-center justify-center text-white/40">
+                <Play className="h-10 w-10" aria-hidden="true" />
+              </div>
+            ) : null}
+
             {mostrarVideoAtivo ? (
               <video
                 ref={(el) => {
@@ -184,30 +203,25 @@ export function SlideMidiaHorizontalItem({
                 muted={mudo}
                 playsInline
                 autoPlay
-                preload="metadata"
+                preload="auto"
                 style={estiloPosicao}
+                onPlaying={() => {
+                  setVideoProntoIndices((prev) => {
+                    if (prev.has(idx)) return prev;
+                    const proximo = new Set(prev);
+                    proximo.add(idx);
+                    return proximo;
+                  });
+                }}
                 onEnded={avancarParaProximoSlide}
                 onError={() => {
                   setErroVideoIndices((prev) => new Set(prev).add(idx));
                 }}
-                className="h-full w-full object-cover"
+                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${
+                  videoProntoIndices.has(idx) || !urlPoster ? "opacity-100" : "opacity-0"
+                }`}
               />
-            ) : urlPoster ? (
-              <Image
-                src={urlPoster}
-                alt={midia.textoAlternativo || tituloItem}
-                fill
-                sizes="100vw"
-                unoptimized
-                decoding="async"
-                style={estiloPosicao}
-                className="object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-white/40">
-                <Play className="h-10 w-10" aria-hidden="true" />
-              </div>
-            )}
+            ) : null}
 
             {ehVideo && pausadoManualmente ? (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">

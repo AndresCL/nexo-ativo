@@ -173,6 +173,15 @@ export function construirCaminhoExperiencia(organizacao: string, id: string): st
   return `/${encodeURIComponent(organizacao)}#experiencia=${obterIdentificadorPublicoExperiencia(id)}`;
 }
 
+export function construirCaminhoCompartilhamentoItemExperiencia(
+  organizacao: string,
+  experienciaId: string,
+  itemId: string,
+): string {
+  const idPublico = obterIdentificadorPublicoExperiencia(experienciaId);
+  return `/${encodeURIComponent(organizacao)}/experiencias/${idPublico}?item=${encodeURIComponent(itemId)}`;
+}
+
 /** Valida contra o mesmo acervo que será publicado, nunca contra dados de outro tenant. */
 export function exigirDestinosConclusaoValidos(
   organizacaoId: string,
