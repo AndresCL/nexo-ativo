@@ -30,6 +30,8 @@ export default async function PaginaDesempenhoPainel() {
       resumoMetricas={contexto.resumoMetricas}
       profissionais={contexto.profissionais}
       experiencias={contexto.experiencias}
+      itensDesempenhoAcervo={contexto.itensDesempenhoAcervo}
+      historicoDiarioAcervo={contexto.historicoDiarioAcervo}
     />
   );
 }

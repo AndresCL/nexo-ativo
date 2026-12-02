@@ -41,7 +41,7 @@ export function TabelaPerformanceEquipe({
         <div>
           <h2
             id="titulo-performance-equipe"
-            className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl"
+            className="text-lg font-semibold tracking-tight text-mineral-950"
           >
             Performance da Equipe & Cartões VIP
           </h2>

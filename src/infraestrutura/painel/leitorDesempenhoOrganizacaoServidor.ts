@@ -4,7 +4,14 @@ import type {
   MetricasDiariasOrganizacao,
   ResumoMetricasPeriodo,
 } from "@/dominio/analytics/tiposMetricasAgregadas";
+import {
+  consolidarDesempenhoAcervo,
+  type ItemDesempenhoAcervo,
+  type PontoDiarioAcervo,
+} from "@/dominio/analytics/consolidadorDesempenhoAcervo";
 import { consolidarResumoMetricas } from "@/dominio/analytics/tiposMetricasAgregadas";
+
+export type { ItemDesempenhoAcervo, PontoDiarioAcervo };
 import type {
   MembroOrganizacao,
   Organizacao,
@@ -42,6 +49,8 @@ export interface ContextoDesempenhoOrganizacaoServidor {
   readonly resumoMetricas: ResumoMetricasPeriodo;
   readonly profissionais: readonly ProfissionalEquipe[];
   readonly experiencias: readonly ItemExperienciaPainel[];
+  readonly itensDesempenhoAcervo: readonly ItemDesempenhoAcervo[];
+  readonly historicoDiarioAcervo: readonly PontoDiarioAcervo[];
   readonly podeVisualizarPainel: boolean;
 }
 
@@ -233,14 +242,26 @@ export async function carregarContextoDesempenhoOrganizacaoServidor(
   const refSolicitacoes = refOrg.collection("solicitacoes");
   const refProfissionais = refOrg.collection("profissionais");
 
-  const [docOrg, docMembro, snapMetricas, snapSolicitacoes, snapProfissionais, snapExperiencias] =
-    await Promise.all([
+  const [
+    docOrg,
+    docMembro,
+    snapMetricas,
+    snapSolicitacoes,
+    snapProfissionais,
+    snapExperiencias,
+    snapProdutos,
+    snapServicos,
+    snapEngajamentoAcervo,
+  ] = await Promise.all([
       refOrg.get(),
       refMembro.get(),
       refMetricas.orderBy("dataIso", "desc").limit(365).get(),
       refSolicitacoes.get(),
       refProfissionais.get(),
       refOrg.collection("microfluxos").get(),
+      refOrg.collection("produtos").get(),
+      refOrg.collection("servicos").get(),
+      refOrg.collection("engajamentoAcervo").get(),
     ]);
 
   if (!docOrg.exists) {
@@ -355,10 +376,18 @@ export async function carregarContextoDesempenhoOrganizacaoServidor(
     metricasPorProfissional,
   };
 
+  const desempenhoAcervo = consolidarDesempenhoAcervo({
+    produtos: snapProdutos.docs.map((doc) => ({ id: doc.id, dados: doc.data() })),
+    servicos: snapServicos.docs.map((doc) => ({ id: doc.id, dados: doc.data() })),
+    engajamentos: snapEngajamentoAcervo.docs.map((doc) => ({ id: doc.id, dados: doc.data() })),
+  });
+
   return {
     organizacao,
     resumoMetricas,
     profissionais,
+    itensDesempenhoAcervo: desempenhoAcervo.itens,
+    historicoDiarioAcervo: desempenhoAcervo.historicoDiario,
     experiencias: snapExperiencias.docs.flatMap((doc) => {
       const validacao = esquemaDefinicaoMicrofluxo.safeParse(doc.data());
       if (

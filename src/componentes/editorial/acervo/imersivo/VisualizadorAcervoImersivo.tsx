@@ -30,6 +30,7 @@ import {
 import { construirCaminhoCompartilhamentoItemExperiencia } from "@/dominio/microfluxos/conclusaoMicrofluxo";
 import { useCurtidaItemAcervo } from "@/ganchos/usarCurtidaItemAcervo";
 import { compartilharUrlComFallback } from "@/utilitarios/compartilharUrl";
+import { registrarVisualizacaoItemAcervo } from "@/utilitarios/registrarVisualizacaoItemAcervo";
 import { useAmbienteVitrine } from "../../contextoAmbienteVitrine";
 import { SlideMidiaHorizontalItem } from "./SlideMidiaHorizontalItem";
 import { SobreposicaoEditorialItem } from "./SobreposicaoEditorialItem";
@@ -74,7 +75,7 @@ export function VisualizadorAcervoImersivo({
   detalhesAberto = false,
   aoAcionarMicrofluxo,
 }: PropriedadesVisualizadorAcervoImersivo) {
-  const { containerPortal } = useAmbienteVitrine();
+  const { containerPortal, modoPrevia } = useAmbienteVitrine();
   const estaContido = containerPortal !== null;
   const movimentoReduzido = usePreferenciaMovimentoReduzido();
   const feedRef = useRef<HTMLDivElement | null>(null);
@@ -137,6 +138,16 @@ export function VisualizadorAcervoImersivo({
 
   const { curtido, totalCurtidas, totalEnvios, alternarCurtida, registrarEnvio } =
     useCurtidaItemAcervo(pagina.organizacaoId, tipo, itemAtual?.id ?? null);
+
+  // Registra visualização do item ativo no reel após 1s (ignora scroll rápido e modo prévia)
+  useEffect(() => {
+    if (!aberto || !itemAtual || modoPrevia) return;
+    const itemIdAtual = itemAtual.id;
+    const timer = window.setTimeout(() => {
+      registrarVisualizacaoItemAcervo(pagina.organizacaoId, tipo, itemIdAtual, modoPrevia);
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [aberto, itemAtual, pagina.organizacaoId, tipo, modoPrevia]);
 
   // Posiciona no item do deeplink ao abrir
   useEffect(() => {
@@ -383,6 +394,7 @@ export function VisualizadorAcervoImersivo({
                     midias={midias}
                     tituloItem={item.nome}
                     ativo={ehAtivo}
+                    manterVideoMontado={Math.abs(idx - indiceAtivo) <= 2}
                     pausadoExternamente={detalhesAberto || buscaAberta}
                     mudo={mudo}
                     aoAlterarIndiceMidia={ehAtivo ? setIndiceMidiaAtiva : undefined}

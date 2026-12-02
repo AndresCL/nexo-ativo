@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import * as DialogoPrimitivo from "@radix-ui/react-dialog";
 import { Clock } from "lucide-react";
 import {
@@ -14,6 +15,8 @@ import {
   type ConfiguracaoCtaAcervo,
 } from "@/dominio/entidades/paginaPublicada";
 import { GaleriaImagensComThumbs } from "@/componentes/interface/GaleriaImagensComThumbs";
+import { registrarVisualizacaoItemAcervo } from "@/utilitarios/registrarVisualizacaoItemAcervo";
+import { useAmbienteVitrine } from "../contextoAmbienteVitrine";
 import { BottomSheetEditorialBase } from "../BottomSheetEditorialBase";
 import { BotaoCtaItemAcervo, resolverCtaItemAcervo } from "./BotaoCtaItemAcervo";
 
@@ -39,6 +42,13 @@ export function BottomSheetDetalhesItemAcervo({
   configuracaoCta,
   aoIniciarMicrofluxo,
 }: PropriedadesBottomSheetDetalhesItemAcervo) {
+  const { modoPrevia } = useAmbienteVitrine();
+
+  useEffect(() => {
+    if (!aberto || !item || modoPrevia) return;
+    registrarVisualizacaoItemAcervo(pagina.organizacaoId, tipo, item.id, modoPrevia);
+  }, [aberto, item, pagina.organizacaoId, tipo, modoPrevia]);
+
   if (!item) return null;
 
   const temaEscuroBottomSheet = resolverTemaEscuroBottomSheetEditorial(

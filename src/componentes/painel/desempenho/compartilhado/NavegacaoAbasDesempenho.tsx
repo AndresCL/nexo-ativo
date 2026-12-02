@@ -2,7 +2,7 @@
 
 import { combinarClasses } from "@/utilitarios/combinarClasses";
 
-export type IdAbaDesempenho = "visao_geral" | "aquisicao" | "experiencias" | "equipe";
+export type IdAbaDesempenho = "visao_geral" | "aquisicao" | "experiencias" | "catalogo" | "equipe";
 
 export interface DefinicaoAbaDesempenho {
   readonly id: IdAbaDesempenho;
@@ -13,6 +13,7 @@ export const ABAS_DESEMPENHO: readonly DefinicaoAbaDesempenho[] = [
   { id: "visao_geral", rotulo: "Visão Geral" },
   { id: "aquisicao", rotulo: "Aquisição" },
   { id: "experiencias", rotulo: "Experiências" },
+  { id: "catalogo", rotulo: "Catálogo" },
   { id: "equipe", rotulo: "Equipe" },
 ];
 

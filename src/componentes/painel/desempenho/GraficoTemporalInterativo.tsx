@@ -140,7 +140,7 @@ export function GraficoTemporalInterativo({
       {/* Cabeçalho da Seção */}
       <div className="flex flex-wrap items-end justify-between gap-4 text-xs">
         <div>
-          <h3 className="text-2xl font-bold tracking-tight text-mineral-950">
+          <h3 className="text-lg font-semibold tracking-tight text-mineral-950">
             Histórico Diário & Interatividade por Dia
           </h3>
           <p className="mt-0.5 text-xs text-mineral-600">

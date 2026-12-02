@@ -143,7 +143,7 @@ export function FunilDesempenhoQrCodes({ qrCodes }: PropriedadesFunilDesempenhoQ
         <div>
           <h2
             id="titulo-funil-qrcodes"
-            className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl"
+            className="text-lg font-semibold tracking-tight text-mineral-950"
           >
             Desempenho por QR Code
           </h2>

@@ -153,7 +153,7 @@ export function EstatisticasExperiencias({
     return (
       <section aria-labelledby="titulo-estatisticas-experiencias" className="space-y-4">
         <div>
-          <h2 id="titulo-estatisticas-experiencias" className="text-2xl font-bold tracking-tight text-mineral-950">
+          <h2 id="titulo-estatisticas-experiencias" className="text-lg font-semibold tracking-tight text-mineral-950">
             Desempenho por experiência
           </h2>
           <p className="text-xs text-mineral-600">
@@ -181,7 +181,7 @@ export function EstatisticasExperiencias({
         <div>
           <h2
             id="titulo-estatisticas-experiencias"
-            className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl"
+            className="text-lg font-semibold tracking-tight text-mineral-950"
           >
             Desempenho por experiência
           </h2>

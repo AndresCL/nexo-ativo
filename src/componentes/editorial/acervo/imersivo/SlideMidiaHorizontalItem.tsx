@@ -14,6 +14,7 @@ export interface PropriedadesSlideMidiaHorizontalItem {
   readonly midias: readonly MidiaItemCatalogo[];
   readonly tituloItem: string;
   readonly ativo: boolean;
+  readonly manterVideoMontado?: boolean;
   readonly pausadoExternamente: boolean;
   readonly mudo: boolean;
   readonly aoAlterarIndiceMidia?: (indice: number) => void;
@@ -24,6 +25,7 @@ export function SlideMidiaHorizontalItem({
   midias,
   tituloItem,
   ativo,
+  manterVideoMontado = false,
   pausadoExternamente,
   mudo,
   aoAlterarIndiceMidia,
@@ -35,6 +37,7 @@ export function SlideMidiaHorizontalItem({
   const [pausadoManualmente, setPausadoManualmente] = useState(false);
   const [erroVideoIndices, setErroVideoIndices] = useState<ReadonlySet<number>>(new Set());
   const [videoProntoIndices, setVideoProntoIndices] = useState<ReadonlySet<number>>(new Set());
+  const [videoAtivadoIndices, setVideoAtivadoIndices] = useState<ReadonlySet<number>>(new Set());
 
   const chaveMidias = midias.map((m) => m.url).join("|");
   const midiaAtual = midias[indiceSlide];
@@ -69,11 +72,21 @@ export function SlideMidiaHorizontalItem({
     setIndiceSlide(0);
     setPausadoManualmente(false);
     setVideoProntoIndices(new Set());
-    aoAtualizarProgresso?.(0);
+    setVideoAtivadoIndices(new Set());
     if (trilhaRef.current) {
       trilhaRef.current.scrollTo({ left: 0, behavior: "instant" });
     }
-  }, [chaveMidias, aoAtualizarProgresso]);
+  }, [chaveMidias]);
+
+  useEffect(() => {
+    if (!ativo || !slideAtualEhVideo) return;
+    setVideoAtivadoIndices((prev) => {
+      if (prev.has(indiceSlide)) return prev;
+      const proximo = new Set(prev);
+      proximo.add(indiceSlide);
+      return proximo;
+    });
+  }, [ativo, slideAtualEhVideo, indiceSlide]);
 
   useEffect(() => {
     aoAlterarIndiceMidia?.(indiceSlide);
@@ -165,7 +178,10 @@ export function SlideMidiaHorizontalItem({
         const pontoX = midia.pontoFocal?.xPercentual ?? 50;
         const pontoY = midia.pontoFocal?.yPercentual ?? 50;
         const estiloPosicao = { objectPosition: `${pontoX}% ${pontoY}%` };
-        const mostrarVideoAtivo = ehVideo && ativo && idx === indiceSlide;
+        const mostrarVideoAtivo =
+          ehVideo &&
+          idx === indiceSlide &&
+          (ativo || (manterVideoMontado && videoAtivadoIndices.has(idx)));
 
         return (
           <div

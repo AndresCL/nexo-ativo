@@ -14,7 +14,11 @@ import {
 } from "@/dominio/analytics/formatadorRelatorioDesempenhoIA";
 import type { Organizacao } from "@/dominio/entidades/autenticacaoEOrganizacao";
 import type { ProfissionalEquipe } from "@/dominio/entidades/catalogoConteudo";
-import type { ItemExperienciaPainel } from "@/infraestrutura/painel/leitorDesempenhoOrganizacaoServidor";
+import type {
+  ItemDesempenhoAcervo,
+  ItemExperienciaPainel,
+  PontoDiarioAcervo,
+} from "@/infraestrutura/painel/leitorDesempenhoOrganizacaoServidor";
 import { BotaoCopiarRelatorioIA } from "./BotaoCopiarRelatorioIA";
 import { GradeIndicadoresCRO } from "./indicadores/GradeIndicadoresCRO";
 import { DiagramaFunilCRO } from "./funil/DiagramaFunilCRO";
@@ -23,6 +27,7 @@ import { GraficoCanaisOrigem } from "./GraficoCanaisOrigem";
 import { EstatisticasExperiencias } from "./EstatisticasExperiencias";
 import { FunilDesempenhoQrCodes } from "./qrcodes/FunilDesempenhoQrCodes";
 import { TabelaPerformanceEquipe } from "./equipe/TabelaPerformanceEquipe";
+import { TabelaDesempenhoAcervo } from "./catalogo/TabelaDesempenhoAcervo";
 import {
   NavegacaoAbasDesempenho,
   type IdAbaDesempenho,
@@ -35,6 +40,8 @@ export interface PropriedadesPainelDesempenhoPrincipal {
   readonly resumoMetricas: ResumoMetricasPeriodo;
   readonly profissionais?: readonly ProfissionalEquipe[];
   readonly experiencias?: readonly ItemExperienciaPainel[];
+  readonly itensDesempenhoAcervo?: readonly ItemDesempenhoAcervo[];
+  readonly historicoDiarioAcervo?: readonly PontoDiarioAcervo[];
 }
 
 export function PainelDesempenhoPrincipal({
@@ -42,6 +49,8 @@ export function PainelDesempenhoPrincipal({
   resumoMetricas,
   profissionais = [],
   experiencias = [],
+  itensDesempenhoAcervo = [],
+  historicoDiarioAcervo = [],
 }: PropriedadesPainelDesempenhoPrincipal) {
   const [mesSelecionado, setMesSelecionado] = useState<string>("todos");
   const [diaSelecionado, setDiaSelecionado] = useState<string | null>(null);
@@ -211,6 +220,16 @@ export function PainelDesempenhoPrincipal({
                 ? historicoDoMes.filter((d) => d.dataIso === diaSelecionado)
                 : historicoDoMes
             }
+          />
+        </div>
+      ) : null}
+
+      {abaAtiva === "catalogo" ? (
+        <div className="min-w-0">
+          <TabelaDesempenhoAcervo
+            itens={itensDesempenhoAcervo}
+            historicoDiario={historicoDiarioAcervo}
+            mesSelecionado={mesSelecionado}
           />
         </div>
       ) : null}

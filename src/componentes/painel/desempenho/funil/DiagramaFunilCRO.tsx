@@ -171,7 +171,7 @@ export function DiagramaFunilCRO({
       {/* Cabeçalho da Seção Flat com Seletor de Percurso */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h3 className="text-xl font-bold tracking-tight text-mineral-950 sm:text-2xl">
+          <h3 className="text-lg font-semibold tracking-tight text-mineral-950">
             Funil de Conversão & Retenção
           </h3>
           <p className="mt-1 text-xs text-mineral-500">

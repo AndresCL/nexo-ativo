@@ -8,6 +8,12 @@ interface EstadoCurtidaItem {
   readonly envios: number;
 }
 
+const TTL_CACHE_CURTIDAS_MS = 60_000;
+const cacheCurtidasSessao = new Map<
+  string,
+  { readonly total: number; readonly envios: number; readonly expiraEm: number }
+>();
+
 function chaveLocalStorage(organizacaoId: string, tipo: "produtos" | "servicos", itemId: string) {
   return `nexo:curtida:${organizacaoId}:${tipo}:${itemId}`;
 }
@@ -28,18 +34,39 @@ export function useCurtidaItemAcervo(
     const curtidoLocal =
       typeof window !== "undefined" && window.localStorage.getItem(chave) === "1";
 
+    const emCache = cacheCurtidasSessao.get(chave);
+    if (emCache && emCache.expiraEm > Date.now()) {
+      setEstado({
+        curtido: emCache.total === 0 ? false : curtidoLocal,
+        total: emCache.total,
+        envios: emCache.envios,
+      });
+      return;
+    }
+
     setEstado({ curtido: curtidoLocal, total: 0, envios: 0 });
 
     fetch(
-      `/api/publico/acervo/curtidas?organizacaoId=${encodeURIComponent(organizacaoId)}&tipo=${tipo}&itemId=${encodeURIComponent(itemId)}`,
+      `/api/publico/acervo/engajamento?organizacaoId=${encodeURIComponent(organizacaoId)}&tipo=${tipo}&itemId=${encodeURIComponent(itemId)}`,
     )
       .then((res) => (res.ok ? res.json() : null))
       .then((dados: { total?: number; envios?: number } | null) => {
         if (!cancelado && dados) {
+          const totalServidor = typeof dados.total === "number" ? dados.total : 0;
+          const enviosServidor = typeof dados.envios === "number" ? dados.envios : 0;
+          cacheCurtidasSessao.set(chave, {
+            total: totalServidor,
+            envios: enviosServidor,
+            expiraEm: Date.now() + TTL_CACHE_CURTIDAS_MS,
+          });
+          const curtidoSincronizado = totalServidor === 0 ? false : curtidoLocal;
+          if (totalServidor === 0 && curtidoLocal && typeof window !== "undefined") {
+            window.localStorage.removeItem(chave);
+          }
           setEstado({
-            curtido: curtidoLocal,
-            total: typeof dados.total === "number" ? dados.total : 0,
-            envios: typeof dados.envios === "number" ? dados.envios : 0,
+            curtido: curtidoSincronizado,
+            total: totalServidor,
+            envios: enviosServidor,
           });
         }
       })
@@ -72,7 +99,7 @@ export function useCurtidaItemAcervo(
 
     setEnviando(true);
     try {
-      const resposta = await fetch("/api/publico/acervo/curtidas", {
+      const resposta = await fetch("/api/publico/acervo/engajamento", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -84,11 +111,20 @@ export function useCurtidaItemAcervo(
       });
       if (resposta.ok) {
         const dados = (await resposta.json()) as { total?: number; envios?: number };
-        setEstado((atual) => ({
-          curtido: proximoCurtido,
-          total: typeof dados.total === "number" ? dados.total : atual.total,
-          envios: typeof dados.envios === "number" ? dados.envios : atual.envios,
-        }));
+        setEstado((atual) => {
+          const novoTotal = typeof dados.total === "number" ? dados.total : atual.total;
+          const novosEnvios = typeof dados.envios === "number" ? dados.envios : atual.envios;
+          cacheCurtidasSessao.set(chave, {
+            total: novoTotal,
+            envios: novosEnvios,
+            expiraEm: Date.now() + TTL_CACHE_CURTIDAS_MS,
+          });
+          return {
+            curtido: proximoCurtido,
+            total: novoTotal,
+            envios: novosEnvios,
+          };
+        });
       }
     } catch {
       // Mantém estado otimista em caso de oscilação de rede
@@ -101,7 +137,7 @@ export function useCurtidaItemAcervo(
     if (!itemId || !organizacaoId) return;
     setEstado((atual) => ({ ...atual, envios: atual.envios + 1 }));
     try {
-      const resposta = await fetch("/api/publico/acervo/curtidas", {
+      const resposta = await fetch("/api/publico/acervo/engajamento", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
