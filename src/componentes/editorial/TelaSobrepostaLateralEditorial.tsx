@@ -94,7 +94,7 @@ export function TelaSobrepostaLateralEditorial({
           className={combinarClasses(
             estaContido ? "absolute inset-0" : "fixed inset-0",
             zIndexClassName,
-            "flex flex-col overflow-hidden bg-[var(--editorial-fundo)] text-[var(--editorial-texto)] shadow-2xl",
+            "flex flex-col overflow-hidden bg-[var(--editorial-fundo)] text-[var(--editorial-texto)] shadow-2xl will-change-transform",
             tipografia.classeCorpo,
             className,
           )}

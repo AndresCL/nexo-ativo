@@ -1,3 +1,4 @@
+import type { ModoExibicaoItensVitrine } from "../editorial/modosColecaoAcervo";
 import type { ConfiguracaoAgendaVitrine } from "../agenda/tiposAgenda";
 import {
   resolverAnimacaoDestaque,
@@ -147,7 +148,7 @@ export interface ItemAcaoHome {
   readonly larguraCard?: "inteiro" | "metade";
   readonly posicionamentoEquipe?: PosicionamentoEquipeVitrine;
   readonly limiteAvataresEquipe?: number | null;
-  readonly modoExibicaoColecao?: "modal_gaveta" | "carrossel" | "grade_2_colunas";
+  readonly modoExibicaoColecao?: ModoExibicaoItensVitrine;
   readonly configuracaoCtaAcervo?: ConfiguracaoCtaAcervo;
   readonly configuracaoPost?: ConfiguracaoPostVitrine;
   readonly configuracaoAgenda?: ConfiguracaoAgendaVitrine;

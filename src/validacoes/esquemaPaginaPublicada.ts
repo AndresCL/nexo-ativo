@@ -1,3 +1,5 @@
+import { esquemaConfiguracaoCtaAcervo } from "./esquemasCatalogoConteudo";
+import { MODOS_EXIBICAO_ITENS_VITRINE } from "../dominio/editorial/modosColecaoAcervo";
 import { z } from "zod";
 import { CODIGOS_PERFIL_PUBLICIDADE } from "../dominio/publicidade/tiposPerfilPublicidade";
 import {
@@ -89,14 +91,8 @@ const esquemaIdentidadeMarcaEditorial = z.object({
 const esquemaItemAcaoHome = z.object({
   posicionamentoEquipe: esquemaPosicionamentoEquipeVitrine.optional(),
   limiteAvataresEquipe: esquemaLimiteAvataresEquipe,
-  modoExibicaoColecao: z.enum(["modal_gaveta", "carrossel", "grade_2_colunas"]).optional(),
-  configuracaoCtaAcervo: z
-    .object({
-      tipoAcao: z.enum(["whatsapp", "microfluxo"]),
-      rotuloBotao: z.string().max(50).optional(),
-      microfluxoId: z.string().optional(),
-    })
-    .optional(),
+  modoExibicaoColecao: z.enum(MODOS_EXIBICAO_ITENS_VITRINE).optional(),
+  configuracaoCtaAcervo: esquemaConfiguracaoCtaAcervo.optional(),
   configuracaoPost: esquemaConfiguracaoPostVitrine.optional(),
   configuracaoAgenda: esquemaConfiguracaoAgendaVitrine.optional(),
   id: z.string().min(1),

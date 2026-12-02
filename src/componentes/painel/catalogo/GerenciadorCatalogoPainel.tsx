@@ -15,6 +15,7 @@ import {
   formatarApresentacaoPrecoItem,
   formatarCentavosParaCampoMoeda,
   obterListaImagensMidia,
+  obterUrlCapaMidiaItem,
   type DisponibilidadeProdutoCatalogo,
   type MidiaItemCatalogo,
   type ProdutoCatalogo,
@@ -30,14 +31,20 @@ import { usePoliticaPublicidade } from "@/componentes/painel/ProvedorPoliticaPub
 import { CabecalhoPublicacaoRapidaAcervo } from "./CabecalhoPublicacaoRapidaAcervo";
 import { LayoutGerenciadorAcervo } from "@/componentes/painel/compartilhado/LayoutGerenciadorAcervo";
 
-const DISPONIBILIDADES = {
-  disponivel: { rotulo: "Disponível", estilo: "border-emerald-200 bg-emerald-50 text-emerald-800" },
-  sob_encomenda: { rotulo: "Sob encomenda", estilo: "border-sky-200 bg-sky-50 text-sky-800" },
-  esgotado: {
-    rotulo: "Vendido / Esgotado",
-    estilo: "border-violet-200 bg-violet-50 text-violet-800",
-  },
-} as const;
+import {
+  DESCRITORES_DISPONIBILIDADE_CATALOGO,
+  DISPONIBILIDADES_ITEM_CATALOGO,
+} from "@/dominio/editorial/disponibilidadeCatalogo";
+
+const DISPONIBILIDADES = Object.fromEntries(
+  DISPONIBILIDADES_ITEM_CATALOGO.map((chave) => [
+    chave,
+    {
+      rotulo: DESCRITORES_DISPONIBILIDADE_CATALOGO[chave].rotuloProduto,
+      estilo: DESCRITORES_DISPONIBILIDADE_CATALOGO[chave].estiloBadge,
+    },
+  ]),
+) as Record<DisponibilidadeProdutoCatalogo, { readonly rotulo: string; readonly estilo: string }>;
 
 function gerarIdProduto(): string {
   return `prod-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -185,10 +192,10 @@ export function GerenciadorCatalogoPainel({
           : existente?.pontoFocalImagem
             ? { pontoFocalImagem: existente.pontoFocalImagem }
             : {}),
-        ...(imagensProduto[0]?.url
+        ...(obterUrlCapaMidiaItem(imagensProduto[0])
           ? {
-              urlImagemPrincipal: imagensProduto[0].url,
-              textoAlternativoImagem: imagensProduto[0].textoAlternativo || nomeProduto.trim(),
+              urlImagemPrincipal: obterUrlCapaMidiaItem(imagensProduto[0]),
+              textoAlternativoImagem: imagensProduto[0]?.textoAlternativo || nomeProduto.trim(),
             }
           : {}),
         ...(imagensProduto.length > 0 ? { imagens: imagensProduto } : {}),
@@ -326,9 +333,11 @@ export function GerenciadorCatalogoPainel({
                   }
                   className="h-10 w-full rounded-lg border border-marfim-200 bg-white px-3 text-sm text-mineral-950 focus:border-indigo-400 focus:outline-none"
                 >
-                  <option value="disponivel">Disponível em estoque</option>
-                  <option value="sob_encomenda">Sob encomenda / Reserva</option>
-                  <option value="esgotado">Vendido / Esgotado</option>
+                  {DISPONIBILIDADES_ITEM_CATALOGO.map((valor) => (
+                    <option key={valor} value={valor}>
+                      {DESCRITORES_DISPONIBILIDADE_CATALOGO[valor].rotuloProduto}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -594,11 +603,15 @@ export function GerenciadorCatalogoPainel({
 
 function FotoProduto({ produto }: { readonly produto: ProdutoCatalogo }) {
   const [falhou, setFalhou] = useState(false);
+  const primeiraMidia = produto.imagens?.[0];
+  const ehVideo = primeiraMidia?.tipo === "video";
+  const urlCapa = obterUrlCapaMidiaItem(primeiraMidia, produto.urlImagemPrincipal);
+
   return (
     <div className="relative flex h-44 shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-50 via-marfim-50 to-white sm:h-auto sm:min-h-44 sm:w-32 2xl:w-44">
-      {produto.urlImagemPrincipal && !falhou ? (
+      {urlCapa && !falhou ? (
         <Imagem
-          src={produto.urlImagemPrincipal}
+          src={urlCapa}
           alt={produto.textoAlternativoImagem ?? produto.nome}
           fill
           unoptimized
@@ -612,9 +625,16 @@ function FotoProduto({ produto }: { readonly produto: ProdutoCatalogo }) {
       ) : (
         <div className="flex flex-col items-center gap-2 text-indigo-300">
           <Package className="h-8 w-8" aria-hidden="true" />
-          <span className="text-[10px] text-mineral-400">Sem fotografia</span>
+          <span className="text-[10px] text-mineral-400">
+            {ehVideo ? "Vídeo anexado" : "Sem fotografia"}
+          </span>
         </div>
       )}
+      {ehVideo ? (
+        <span className="absolute top-2 left-2 rounded bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+          Vídeo
+        </span>
+      ) : null}
     </div>
   );
 }

@@ -203,6 +203,10 @@ export class ServicoCatalogoConteudoFirebaseCliente implements ServicoCatalogoCo
     return servicoEditorAparenciaCliente.enviarMidia(opcoes);
   }
 
+  public excluirMidiaPorUrl(urlPublica: string): Promise<void> {
+    return servicoEditorAparenciaCliente.excluirMidiaPorUrl(urlPublica);
+  }
+
   public publicarPagina(organizacaoId: string): Promise<ResultadoPublicacaoPagina> {
     return servicoEditorAparenciaCliente.publicarPagina(organizacaoId);
   }

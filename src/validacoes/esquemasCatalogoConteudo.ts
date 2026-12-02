@@ -1,10 +1,17 @@
 import { z } from "zod";
+import { DISPONIBILIDADES_ITEM_CATALOGO } from "@/dominio/editorial/disponibilidadeCatalogo";
 import type {
   ProdutoCatalogo,
   ProfissionalEquipe,
   ProjetoPortfolio,
   ServicoOrganizacao,
 } from "@/dominio/entidades/catalogoConteudo";
+
+export const esquemaConfiguracaoCtaAcervo = z.object({
+  tipoAcao: z.enum(["whatsapp", "microfluxo"]),
+  rotuloBotao: z.string().max(50).optional(),
+  microfluxoId: z.string().optional(),
+});
 
 export const LIMITE_CARACTERES_RESUMO_CATALOGO = 1000;
 
@@ -15,6 +22,9 @@ const esquemaCoordenadasPontoFocal = z.object({
 
 export const esquemaMidiaItemCatalogo = z.object({
   url: z.string().trim().min(1).max(600),
+  tipo: z.enum(["imagem", "video"]).optional(),
+  urlPoster: z.string().trim().max(600).optional(),
+  duracaoSegundos: z.number().int().min(0).max(600).optional(),
   textoAlternativo: z
     .string()
     .max(220, "A descrição alternativa pode ter no máximo 220 caracteres.")
@@ -52,6 +62,7 @@ export const esquemaServicoOrganizacao: z.ZodType<ServicoOrganizacao> = z.object
     .string()
     .max(80, "O prazo ou duração pode ter no máximo 80 caracteres.")
     .optional(),
+  disponibilidade: z.enum(DISPONIBILIDADES_ITEM_CATALOGO).optional(),
   urlImagemOpcional: z.string().max(600).optional(),
   pontoFocalImagem: esquemaCoordenadasPontoFocal.optional(),
   imagens: z.array(esquemaMidiaItemCatalogo).max(20).optional(),
@@ -82,7 +93,7 @@ export const esquemaProdutoCatalogo: z.ZodType<ProdutoCatalogo> = z.object({
     .min(2, "Informe a categoria.")
     .max(80, "A categoria pode ter no máximo 80 caracteres."),
   precoCentavos: z.number().int().min(0).max(999_999_999).optional(),
-  disponibilidade: z.enum(["disponivel", "sob_encomenda", "esgotado"]),
+  disponibilidade: z.enum(DISPONIBILIDADES_ITEM_CATALOGO),
   especificacoesCurtas: z.array(z.string().trim().min(1).max(100)).max(8),
   urlImagemPrincipal: z.string().max(600).optional(),
   textoAlternativoImagem: z.string().max(220).optional(),
@@ -106,10 +117,7 @@ export const esquemaProjetoPortfolio: z.ZodType<ProjetoPortfolio> = z.object({
     .trim()
     .min(2, "Informe a categoria ou série.")
     .max(90, "A categoria ou série pode ter no máximo 90 caracteres."),
-  anoOuLocal: z
-    .string()
-    .max(80, "O ano ou local pode ter no máximo 80 caracteres.")
-    .optional(),
+  anoOuLocal: z.string().max(80, "O ano ou local pode ter no máximo 80 caracteres.").optional(),
   resumoEditorial: z
     .string()
     .trim()

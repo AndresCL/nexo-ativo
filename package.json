@@ -35,6 +35,8 @@
     "atualizar:microfluxos-garage88": "vite-node --config vitest.config.ts scripts/atualizarMicrofluxosGarage88.ts"
   },
   "dependencies": {
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
     "@fontsource-variable/cormorant": "^5.2.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.2.0",
     "@hookform/resolvers": "^5.0.0",

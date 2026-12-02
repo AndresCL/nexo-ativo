@@ -51,9 +51,13 @@ const GavetaEditorialPublica = dynamic(
   { ssr: false },
 );
 const TelaCatalogoAcervoCompleta = dynamic(
+  () => import("./acervo/TelaCatalogoAcervoCompleta").then((mod) => mod.TelaCatalogoAcervoCompleta),
+  { ssr: false },
+);
+const VisualizadorAcervoImersivo = dynamic(
   () =>
-    import("./acervo/TelaCatalogoAcervoCompleta").then(
-      (mod) => mod.TelaCatalogoAcervoCompleta,
+    import("./acervo/imersivo/VisualizadorAcervoImersivo").then(
+      (mod) => mod.VisualizadorAcervoImersivo,
     ),
   { ssr: false },
 );
@@ -107,9 +111,11 @@ export function VitrinePublicaInterativa({
   );
   const [secaoAberta, setSecaoAberta] = useState<SecaoAcervoAberta>(null);
   const [tituloSecaoAberta, setTituloSecaoAberta] = useState<string | undefined>();
-  const [configuracaoCtaSecaoAberta, setConfiguracaoCtaSecaoAberta] = useState<
-    ConfiguracaoCtaAcervo | undefined
-  >();
+  const [acaoColecaoAberta, setAcaoColecaoAberta] = useState<ItemAcaoHome | null>(null);
+  const [itemDeeplinkId, setItemDeeplinkId] = useState<string | null>(null);
+  const [identificadorExperienciaColecao, setIdentificadorExperienciaColecao] = useState<
+    string | null
+  >(null);
   const [itemDetalhado, setItemDetalhado] = useState<{
     tipo: "produtos" | "servicos";
     item: ProdutoCatalogo | ServicoOrganizacao;
@@ -209,7 +215,7 @@ export function VitrinePublicaInterativa({
         ultimaEntradaDireta.current = null;
         setMicrofluxoAtivo(null);
         setAcaoAgendaAberta(null);
-        setConfiguracaoCtaSecaoAberta(undefined);
+        setAcaoColecaoAberta(null);
         setSecaoAberta(secao);
         return;
       }
@@ -242,9 +248,45 @@ export function VitrinePublicaInterativa({
         const chaveEntrada = `${pagina.organizacaoId}/${resolucaoFluxo.microfluxo.id}/${hashAtual}`;
         if (ultimaEntradaDireta.current === chaveEntrada) return;
         ultimaEntradaDireta.current = chaveEntrada;
+        const parametrosEntrada = new URLSearchParams(window.location.search);
+        const itemParam = parametrosEntrada.get("item")?.trim() || null;
+
+        if (
+          resolucaoFluxo.microfluxo.tipoAcao === "secao_produtos" ||
+          resolucaoFluxo.microfluxo.tipoAcao === "secao_servicos"
+        ) {
+          const tipoColecao =
+            resolucaoFluxo.microfluxo.tipoAcao === "secao_produtos" ? "produtos" : "servicos";
+          const modoColecao = resolucaoFluxo.microfluxo.modoExibicaoColecao;
+          setSecaoAberta(tipoColecao);
+          setItemDeeplinkId(itemParam);
+          setIdentificadorExperienciaColecao(resolucaoFluxo.microfluxo.id);
+          setAcaoColecaoAberta({
+            id: `acao-fluxo-${resolucaoFluxo.microfluxo.id}`,
+            rotulo: resolucaoFluxo.microfluxo.rotuloBotaoHome?.trim() || resolucaoFluxo.microfluxo.titulo,
+            tipoDestino: resolucaoFluxo.microfluxo.tipoAcao,
+            destino: hashAtual,
+            ...(modoColecao ? { modoExibicaoColecao: modoColecao } : {}),
+            ...(resolucaoFluxo.microfluxo.configuracaoCtaAcervo
+              ? { configuracaoCtaAcervo: resolucaoFluxo.microfluxo.configuracaoCtaAcervo }
+              : {}),
+          });
+          if (itemParam && modoColecao !== "imersivo_tela_cheia") {
+            const lista = tipoColecao === "produtos" ? acervo.produtos : acervo.servicos;
+            const encontrado = lista.find((i) => i.id === itemParam);
+            if (encontrado) {
+              setItemDetalhado({
+                tipo: tipoColecao,
+                item: encontrado,
+                configuracaoCta: resolucaoFluxo.microfluxo.configuracaoCtaAcervo,
+              });
+            }
+          }
+          return;
+        }
+
         setSecaoAberta(null);
         const origem = obterOuDetectarOrigemSessao(pagina.organizacaoId);
-        const parametrosEntrada = new URLSearchParams(window.location.search);
         const profissional = acervo.profissionais.find(
           (p) =>
             p.ativo &&
@@ -285,6 +327,8 @@ export function VitrinePublicaInterativa({
     microfluxosDisponiveis,
     pagina.organizacaoId,
     acervo.profissionais,
+    acervo.produtos,
+    acervo.servicos,
     sincronizarHistoricoNavegador,
     registrarEventoTelemetria,
   ]);
@@ -406,7 +450,7 @@ export function VitrinePublicaInterativa({
     if (acao.tipoDestino === "secao_produtos" || acao.destino === "#produtos") {
       setMicrofluxoAtivo(null);
       setTituloSecaoAberta(acao.tituloSecao);
-      setConfiguracaoCtaSecaoAberta(acao.configuracaoCtaAcervo);
+      setAcaoColecaoAberta(acao);
       setSecaoAberta("produtos");
       return;
     }
@@ -414,7 +458,7 @@ export function VitrinePublicaInterativa({
     if (acao.tipoDestino === "secao_servicos" || acao.destino === "#servicos") {
       setMicrofluxoAtivo(null);
       setTituloSecaoAberta(acao.tituloSecao);
-      setConfiguracaoCtaSecaoAberta(acao.configuracaoCtaAcervo);
+      setAcaoColecaoAberta(acao);
       setSecaoAberta("servicos");
       return;
     }
@@ -422,7 +466,7 @@ export function VitrinePublicaInterativa({
     if (acao.tipoDestino === "secao_portfolio" || acao.destino === "#portfolio") {
       setMicrofluxoAtivo(null);
       setTituloSecaoAberta(acao.tituloSecao);
-      setConfiguracaoCtaSecaoAberta(undefined);
+      setAcaoColecaoAberta(null);
       setSecaoAberta("portfolio");
       return;
     }
@@ -430,7 +474,7 @@ export function VitrinePublicaInterativa({
     if (acao.tipoDestino === "secao_equipe" || acao.destino === "#equipe") {
       setMicrofluxoAtivo(null);
       setTituloSecaoAberta(acao.tituloSecao);
-      setConfiguracaoCtaSecaoAberta(undefined);
+      setAcaoColecaoAberta(null);
       setSecaoAberta("equipe");
       return;
     }
@@ -574,12 +618,13 @@ export function VitrinePublicaInterativa({
   }, [pagina, microfluxosDisponiveis]);
 
   const configuracaoCtaGavetaEfetiva = useMemo(() => {
-    if (configuracaoCtaSecaoAberta) return configuracaoCtaSecaoAberta;
+    // Uma ação conhecida sem CTA personalizado deve usar o padrão, sem herdar outra seção.
+    if (acaoColecaoAberta) return acaoColecaoAberta.configuracaoCtaAcervo;
     if (secaoAberta !== "produtos" && secaoAberta !== "servicos") return undefined;
     const tipoAlvo = secaoAberta === "produtos" ? "secao_produtos" : "secao_servicos";
     return paginaComAcoesResolvidas.acoesPrincipais.find((a) => a.tipoDestino === tipoAlvo)
       ?.configuracaoCtaAcervo;
-  }, [configuracaoCtaSecaoAberta, secaoAberta, paginaComAcoesResolvidas.acoesPrincipais]);
+  }, [acaoColecaoAberta, secaoAberta, paginaComAcoesResolvidas.acoesPrincipais]);
 
   return (
     <>
@@ -605,11 +650,8 @@ export function VitrinePublicaInterativa({
           modoMobileForcado
           alturaContidaPrevia={alturaContidaPrevia}
           aoAcionarItem={aoAcionarItemHome}
-          aoSelecionarItemAcervo={(tipo, itemId) => {
-            const acaoCorrespondente = paginaComAcoesResolvidas.acoesPrincipais.find(
-              (a) => a.tipoDestino === (tipo === "produtos" ? "secao_produtos" : "secao_servicos"),
-            );
-            const configuracaoCta = acaoCorrespondente?.configuracaoCtaAcervo;
+          aoSelecionarItemAcervo={(tipo, itemId, acaoOrigem) => {
+            const configuracaoCta = acaoOrigem.configuracaoCtaAcervo;
 
             if (tipo === "produtos") {
               const prod = acervo.produtos.find((p) => p.id === itemId);
@@ -660,12 +702,10 @@ export function VitrinePublicaInterativa({
         aoAlterarAbertura={(aberta) => {
           if (!aberta) {
             setSecaoAberta(null);
-            setConfiguracaoCtaSecaoAberta(undefined);
+            setAcaoColecaoAberta(null);
           }
         }}
-        secaoAberta={
-          secaoAberta === "portfolio" || secaoAberta === "equipe" ? secaoAberta : null
-        }
+        secaoAberta={secaoAberta === "portfolio" || secaoAberta === "equipe" ? secaoAberta : null}
         tituloPersonalizado={tituloSecaoAberta}
         configuracaoCta={configuracaoCtaGavetaEfetiva}
         pagina={pagina}
@@ -675,7 +715,10 @@ export function VitrinePublicaInterativa({
       />
 
       <TelaCatalogoAcervoCompleta
-        aberto={secaoAberta === "produtos" || secaoAberta === "servicos"}
+        aberto={
+          (secaoAberta === "produtos" || secaoAberta === "servicos") &&
+          acaoColecaoAberta?.modoExibicaoColecao !== "imersivo_tela_cheia"
+        }
         tipo={secaoAberta === "servicos" ? "servicos" : "produtos"}
         tituloPersonalizado={tituloSecaoAberta}
         pagina={pagina}
@@ -683,17 +726,52 @@ export function VitrinePublicaInterativa({
         servicos={acervo.servicos}
         aoFechar={() => {
           setSecaoAberta(null);
-          setConfiguracaoCtaSecaoAberta(undefined);
+          setAcaoColecaoAberta(null);
+          setItemDeeplinkId(null);
         }}
         aoRetornarFoco={() => restaurarFocoAcaoVitrine(acionadorGaveta.current)}
         aoSelecionarItem={(tipo, itemId) => {
-          const configuracaoCta =
-            configuracaoCtaGavetaEfetiva ??
-            paginaComAcoesResolvidas.acoesPrincipais.find(
-              (a) => a.tipoDestino === (tipo === "produtos" ? "secao_produtos" : "secao_servicos"),
-            )?.configuracaoCtaAcervo;
+          const configuracaoCta = configuracaoCtaGavetaEfetiva;
 
           if (tipo === "produtos") {
+            const prod = acervo.produtos.find((p) => p.id === itemId);
+            if (prod) setItemDetalhado({ tipo: "produtos", item: prod, configuracaoCta });
+          } else {
+            const serv = acervo.servicos.find((s) => s.id === itemId);
+            if (serv) setItemDetalhado({ tipo: "servicos", item: serv, configuracaoCta });
+          }
+        }}
+      />
+
+      <VisualizadorAcervoImersivo
+        aberto={
+          (secaoAberta === "produtos" || secaoAberta === "servicos") &&
+          acaoColecaoAberta?.modoExibicaoColecao === "imersivo_tela_cheia"
+        }
+        tipo={secaoAberta === "servicos" ? "servicos" : "produtos"}
+        pagina={pagina}
+        produtos={acervo.produtos}
+        servicos={acervo.servicos}
+        itemInicialId={itemDeeplinkId}
+        identificadorExperiencia={
+          identificadorExperienciaColecao ??
+          (acaoColecaoAberta?.id?.startsWith("acao-fluxo-")
+            ? acaoColecaoAberta.id.replace("acao-fluxo-", "")
+            : null)
+        }
+        configuracaoCta={configuracaoCtaGavetaEfetiva}
+        detalhesAberto={itemDetalhado !== null}
+        aoFechar={() => {
+          setSecaoAberta(null);
+          setAcaoColecaoAberta(null);
+          setItemDeeplinkId(null);
+          if (sincronizarHistoricoNavegador && window.location.hash.startsWith("#experiencia=")) {
+            window.history.replaceState(null, "", window.location.pathname);
+          }
+        }}
+        aoAbrirDetalhesItem={(tipoItem, itemId) => {
+          const configuracaoCta = configuracaoCtaGavetaEfetiva;
+          if (tipoItem === "produtos") {
             const prod = acervo.produtos.find((p) => p.id === itemId);
             if (prod) setItemDetalhado({ tipo: "produtos", item: prod, configuracaoCta });
           } else {
@@ -729,8 +807,12 @@ export function VitrinePublicaInterativa({
           if (fluxo) {
             setSecaoAberta(null);
             setContextoMicrofluxo({
-              ...(contextoItem.produtoId ? { produtoPreSelecionadoId: contextoItem.produtoId } : {}),
-              ...(contextoItem.servicoId ? { servicoPreSelecionadoId: contextoItem.servicoId } : {}),
+              ...(contextoItem.produtoId
+                ? { produtoPreSelecionadoId: contextoItem.produtoId }
+                : {}),
+              ...(contextoItem.servicoId
+                ? { servicoPreSelecionadoId: contextoItem.servicoId }
+                : {}),
             });
             setMicrofluxoAtivo(fluxo);
           }

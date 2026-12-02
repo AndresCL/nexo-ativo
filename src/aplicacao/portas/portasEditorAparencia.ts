@@ -25,6 +25,7 @@ export interface PortaPersistenciaRascunhoCliente {
 
 export interface PortaUploadMidiaEditorial {
   enviarMidia(opcoes: OpcoesUploadMidiaEditorial): Promise<ResultadoUploadMidiaEditorial>;
+  excluirMidiaPorUrl?(urlPublica: string): Promise<void>;
 }
 
 export interface PortaPublicacaoPaginaCliente {

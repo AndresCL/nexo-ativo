@@ -1,3 +1,4 @@
+import type { ModoExibicaoItensVitrine } from "../editorial/modosColecaoAcervo";
 import type { ConfiguracaoAgendaVitrine } from "../agenda/tiposAgenda";
 import type { RegraCalculoComercialMicrofluxo } from "../comercial/tiposCalculoComercial";
 import type { PosicionamentoEquipeVitrine } from "../editorial/posicionamentoEquipeVitrine";
@@ -214,7 +215,7 @@ export interface DefinicaoMicrofluxo {
   readonly conclusao?: ConfiguracaoConclusaoMicrofluxo;
   readonly posicionamentoEquipe?: PosicionamentoEquipeVitrine;
   readonly limiteAvataresEquipe?: number | null;
-  readonly modoExibicaoColecao?: "modal_gaveta" | "carrossel" | "grade_2_colunas";
+  readonly modoExibicaoColecao?: ModoExibicaoItensVitrine;
   readonly configuracaoCtaAcervo?: {
     readonly tipoAcao: "whatsapp" | "microfluxo";
     readonly rotuloBotao?: string;

@@ -1,5 +1,7 @@
 "use client";
 
+import type { ManipuladorSelecaoItemAcervo } from "./ItemAcaoVitrine";
+
 import {
   obterAcoesPrincipaisVisiveis,
   type EspacamentoAcoesHome,
@@ -25,7 +27,7 @@ export interface PropriedadesNavegacaoAcoesHome {
   readonly espacamentoAcoes?: EspacamentoAcoesHome;
   readonly paletaId: IdentificadorPaletaEditorial;
   readonly aoAcionarItem?: ManipuladorAcaoHome;
-  readonly aoSelecionarItemAcervo?: (tipo: "produtos" | "servicos", itemId: string) => void;
+  readonly aoSelecionarItemAcervo?: ManipuladorSelecaoItemAcervo;
   readonly previaEquipe?: PreviaEquipeVitrine;
   readonly modoFundoEquipe?: ModoFundoEquipeEditorial;
   readonly videosYoutube?: readonly VideoYoutubeItem[];

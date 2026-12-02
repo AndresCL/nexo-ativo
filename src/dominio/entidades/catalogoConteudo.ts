@@ -1,3 +1,5 @@
+import type { DisponibilidadeItemCatalogo } from "../editorial/disponibilidadeCatalogo";
+import type { ModoExibicaoItensVitrine } from "../editorial/modosColecaoAcervo";
 import type { ResumoDireitosPlano } from "./autenticacaoEOrganizacao";
 import { CATALOGO_PLANOS_FLUXO } from "../assinaturas/tiposAssinaturaAsaas";
 import type { CoordenadasPontoFocal } from "./paginaPublicada";
@@ -9,14 +11,42 @@ import type { VideoYoutubeItem } from "../objetos-valor/videoYoutube";
 
 export type ModoExibicaoVideos = "carrossel" | "fila";
 
-export type ModoExibicaoItensVitrine = "modal_gaveta" | "carrossel" | "grade_2_colunas";
+export type { ModoExibicaoItensVitrine } from "../editorial/modosColecaoAcervo";
 
-export type DisponibilidadeProdutoCatalogo = "disponivel" | "sob_encomenda" | "esgotado";
+export type { DisponibilidadeItemCatalogo } from "../editorial/disponibilidadeCatalogo";
+export type DisponibilidadeProdutoCatalogo = DisponibilidadeItemCatalogo;
+
+export type TipoMidiaItemCatalogo = "imagem" | "video";
 
 export interface MidiaItemCatalogo {
   readonly url: string;
+  readonly tipo?: TipoMidiaItemCatalogo;
+  readonly urlPoster?: string;
+  readonly duracaoSegundos?: number;
   readonly textoAlternativo?: string;
   readonly pontoFocal?: CoordenadasPontoFocal;
+}
+
+function ehUrlVideoProvavel(url?: string): boolean {
+  if (!url) return false;
+  const limpa = url.toLowerCase();
+  return (
+    limpa.includes("/videos/") ||
+    /\.(mp4|webm|mov)(\?|$)/i.test(limpa)
+  );
+}
+
+/** Retorna a URL de imagem segura para miniaturas/capas (usa `urlPoster` quando a mídia é vídeo). */
+export function obterUrlCapaMidiaItem(
+  midia?: MidiaItemCatalogo | null,
+  fallback?: string,
+): string | undefined {
+  const fallbackSeguro = fallback && !ehUrlVideoProvavel(fallback) ? fallback.trim() : undefined;
+  if (!midia) return fallbackSeguro;
+  if (midia.tipo === "video" || ehUrlVideoProvavel(midia.url)) {
+    return midia.urlPoster?.trim() || fallbackSeguro;
+  }
+  return midia.url.trim() || fallbackSeguro;
 }
 
 export function obterListaImagensMidia(
@@ -38,6 +68,7 @@ export interface ServicoOrganizacao {
   readonly precoBaseCentavos?: number;
   readonly rotuloPrecoOpcional?: string;
   readonly prazoOuDuracao?: string;
+  readonly disponibilidade?: DisponibilidadeItemCatalogo;
   readonly urlImagemOpcional?: string;
   readonly pontoFocalImagem?: CoordenadasPontoFocal;
   readonly imagens?: readonly MidiaItemCatalogo[];

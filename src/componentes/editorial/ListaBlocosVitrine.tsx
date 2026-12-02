@@ -1,5 +1,7 @@
 "use client";
 
+import type { ManipuladorSelecaoItemAcervo } from "./ItemAcaoVitrine";
+
 import type { ReactNode } from "react";
 import {
   obterAcoesPrincipaisVisiveis,
@@ -38,7 +40,7 @@ export interface PropriedadesListaBlocosVitrine {
   readonly pagina: ConteudoPaginaPublicada;
   readonly complementoChamada?: ReactNode;
   readonly aoAcionarItem?: ManipuladorAcaoHome;
-  readonly aoSelecionarItemAcervo?: (tipo: "produtos" | "servicos", itemId: string) => void;
+  readonly aoSelecionarItemAcervo?: ManipuladorSelecaoItemAcervo;
   readonly previaEquipe?: PreviaEquipeVitrine;
   readonly videosYoutube?: readonly VideoYoutubeItem[];
   readonly modoExibicaoVideos?: ModoExibicaoVideos;

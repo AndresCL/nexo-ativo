@@ -1,3 +1,5 @@
+import { esquemaConfiguracaoCtaAcervo } from "./esquemasCatalogoConteudo";
+import { MODOS_EXIBICAO_ITENS_VITRINE } from "../dominio/editorial/modosColecaoAcervo";
 import { z } from "zod";
 import { esquemaConfiguracaoAgendaVitrine } from "./esquemasAgenda";
 import { esquemaPosicionamentoEquipeVitrine } from "./esquemaPosicionamentoEquipeVitrine";
@@ -301,14 +303,8 @@ export const esquemaDefinicaoMicrofluxo: z.ZodType<DefinicaoMicrofluxo, z.ZodTyp
     ordemHome: z.number().int().min(0).max(50).optional(),
     posicionamentoEquipe: esquemaPosicionamentoEquipeVitrine.optional(),
     limiteAvataresEquipe: esquemaLimiteAvataresEquipe,
-  modoExibicaoColecao: z.enum(["modal_gaveta", "carrossel", "grade_2_colunas"]).optional(),
-  configuracaoCtaAcervo: z
-    .object({
-      tipoAcao: z.enum(["whatsapp", "microfluxo"]),
-      rotuloBotao: z.string().max(50).optional(),
-      microfluxoId: z.string().optional(),
-    })
-    .optional(),
-  configuracaoPost: esquemaConfiguracaoPostVitrine.optional(),
-  configuracaoAgenda: esquemaConfiguracaoAgendaVitrine.optional(),
+    modoExibicaoColecao: z.enum(MODOS_EXIBICAO_ITENS_VITRINE).optional(),
+    configuracaoCtaAcervo: esquemaConfiguracaoCtaAcervo.optional(),
+    configuracaoPost: esquemaConfiguracaoPostVitrine.optional(),
+    configuracaoAgenda: esquemaConfiguracaoAgendaVitrine.optional(),
   });

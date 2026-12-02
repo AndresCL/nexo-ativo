@@ -1,3 +1,5 @@
+import { MODOS_EXIBICAO_ITENS_VITRINE } from "../dominio/editorial/modosColecaoAcervo";
+import { esquemaConfiguracaoCtaAcervo } from "./esquemasCatalogoConteudo";
 import { z } from "zod";
 import {
   FAIXAS_INICIO_EXPERIENCIAS,
@@ -117,6 +119,8 @@ export const esquemaRascunhoConfiguracaoPagina: z.ZodType<RascunhoConfiguracaoPa
       rotulo: z.string().trim().min(1, "Informe o rótulo da ação.").max(60),
       subtituloDiscreto: z.string().max(90).optional(),
       tituloSecao: z.string().trim().max(100).optional(),
+      modoExibicaoColecao: z.enum(MODOS_EXIBICAO_ITENS_VITRINE).optional(),
+      configuracaoCtaAcervo: esquemaConfiguracaoCtaAcervo.optional(),
       tipoDestino: z.enum([
         "microfluxo",
         "agenda",

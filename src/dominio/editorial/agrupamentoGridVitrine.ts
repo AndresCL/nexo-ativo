@@ -1,3 +1,7 @@
+import {
+  ehModoLayoutInlineAcervo,
+  type ModoExibicaoItensVitrine,
+} from "./modosColecaoAcervo";
 import type { ItemAcaoHome } from "../entidades/paginaPublicada";
 
 export const LARGURAS_CARD_VITRINE = ["inteiro", "metade"] as const;
@@ -24,15 +28,14 @@ export function resolverLarguraCardVitrine(
 /** Verifica se um tipo de ação suporta exibição em card compacto (1/2 largura). */
 export function tipoAcaoSuportaCardMetade(
   tipoAcao?: string,
-  modoExibicaoColecao?: "modal_gaveta" | "carrossel" | "grade_2_colunas",
+  modoExibicaoColecao?: ModoExibicaoItensVitrine,
 ): boolean {
   if (tipoAcao === "secao_videos" || tipoAcao === "secao_equipe") {
     return false;
   }
   if (
     (tipoAcao === "secao_produtos" || tipoAcao === "secao_servicos") &&
-    modoExibicaoColecao &&
-    modoExibicaoColecao !== "modal_gaveta"
+    ehModoLayoutInlineAcervo(modoExibicaoColecao)
   ) {
     return false;
   }

@@ -22,6 +22,7 @@ import {
   formatarApresentacaoPrecoItem,
   formatarCentavosParaCampoMoeda,
   obterListaImagensMidia,
+  obterUrlCapaMidiaItem,
   type MidiaItemCatalogo,
   type ServicoOrganizacao,
 } from "@/dominio/entidades/catalogoConteudo";
@@ -147,7 +148,9 @@ export function GerenciadorServicosPainel({
       nome: nomeServico.trim(),
       categoria: categoriaServico.trim(),
       resumo: resumoServico.trim(),
-      ...(imagemPrincipal?.url ? { urlImagemOpcional: imagemPrincipal.url } : {}),
+      ...(obterUrlCapaMidiaItem(imagemPrincipal)
+        ? { urlImagemOpcional: obterUrlCapaMidiaItem(imagemPrincipal) }
+        : {}),
       ...(imagemPrincipal?.pontoFocal
         ? { pontoFocalImagem: imagemPrincipal.pontoFocal }
         : existente?.pontoFocalImagem

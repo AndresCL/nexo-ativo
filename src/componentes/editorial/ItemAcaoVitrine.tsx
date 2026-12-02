@@ -25,6 +25,10 @@ import type { ProdutoCatalogo, ServicoOrganizacao } from "@/dominio/entidades/ca
 import { AcaoEquipeVitrine, type ManipuladorAcaoHome } from "./AcaoEquipeVitrine";
 import { CardAcaoVitrineCompacto } from "./CardAcaoVitrineCompacto";
 import { SecaoVideosYoutube } from "./SecaoVideosYoutube";
+import {
+  ehModoLayoutInlineAcervo,
+  MODO_EXIBICAO_COLECAO_PADRAO,
+} from "@/dominio/editorial/modosColecaoAcervo";
 import { SecaoColecaoAcervoHome } from "./acervo/SecaoColecaoAcervoHome";
 
 function ehDestinoExterno(destino: string): boolean {
@@ -121,13 +125,19 @@ export function renderizarIconeAcao(acao: ItemAcaoHome): ReactNode {
   return null;
 }
 
+export type ManipuladorSelecaoItemAcervo = (
+  tipo: "produtos" | "servicos",
+  itemId: string,
+  acaoOrigem: ItemAcaoHome,
+) => void;
+
 export interface PropriedadesItemAcaoVitrine {
   readonly acao: ItemAcaoHome;
   readonly ehDestaque: boolean;
   readonly nivelDestaque?: NivelDestaqueVitrine;
   readonly formatoCompacto?: boolean;
   readonly aoAcionarItem?: ManipuladorAcaoHome;
-  readonly aoSelecionarItemAcervo?: (tipo: "produtos" | "servicos", itemId: string) => void;
+  readonly aoSelecionarItemAcervo?: ManipuladorSelecaoItemAcervo;
   readonly previaEquipe?: PreviaEquipeVitrine;
   readonly modoFundoEquipe?: ModoFundoEquipeEditorial;
   readonly videosYoutube?: readonly VideoYoutubeItem[];
@@ -179,39 +189,19 @@ export function ItemAcaoVitrine({
     );
   }
 
-  if (acao.tipoDestino === "secao_produtos") {
-    const modo = acao.modoExibicaoColecao ?? "modal_gaveta";
-    if (modo !== "modal_gaveta") {
+  if (acao.tipoDestino === "secao_produtos" || acao.tipoDestino === "secao_servicos") {
+    const modo = acao.modoExibicaoColecao ?? MODO_EXIBICAO_COLECAO_PADRAO;
+    if (ehModoLayoutInlineAcervo(modo)) {
       return (
         <SecaoColecaoAcervoHome
-          tipo="produtos"
+          tipo={acao.tipoDestino === "secao_produtos" ? "produtos" : "servicos"}
           tituloSecao={acao.tituloSecao || acao.rotulo}
           modo={modo}
           produtos={produtos}
-          aoAbrirGavetaDetalhe={(tipoItem, itemId) => {
-            if (itemId && aoSelecionarItemAcervo) {
-              aoSelecionarItemAcervo(tipoItem, itemId);
-            } else {
-              aoAcionarItem?.(acao);
-            }
-          }}
-        />
-      );
-    }
-  }
-
-  if (acao.tipoDestino === "secao_servicos") {
-    const modo = acao.modoExibicaoColecao ?? "modal_gaveta";
-    if (modo !== "modal_gaveta") {
-      return (
-        <SecaoColecaoAcervoHome
-          tipo="servicos"
-          tituloSecao={acao.tituloSecao || acao.rotulo}
-          modo={modo}
           servicos={servicos}
           aoAbrirGavetaDetalhe={(tipoItem, itemId) => {
             if (itemId && aoSelecionarItemAcervo) {
-              aoSelecionarItemAcervo(tipoItem, itemId);
+              aoSelecionarItemAcervo(tipoItem, itemId, acao);
             } else {
               aoAcionarItem?.(acao);
             }
@@ -351,4 +341,3 @@ export function ItemAcaoVitrine({
 
   return <div className="w-full">{elementoBotao}</div>;
 }
-

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LeitorPaginaPublicadaFirestore } from "@/infraestrutura/vitrine/leitorPaginaPublicadaFirestore";
 import { CATALOGO_DEMONSTRACOES_EDITORIAIS } from "../../fixtures/dadosExemploVitrine";
 import { criarMicrofluxoPadraoParaTestes } from "../../fixtures/geradoresMicrofluxoTeste";
+import { resolverAcoesVitrineComMicrofluxos } from "@/dominio/entidades/paginaPublicada";
 const { documentos } = vi.hoisted(() => ({ documentos: new Map<string, unknown>() }));
 vi.mock("@/infraestrutura/firebase/adminFirebase", () => {
   function colecao(caminho: string) {
@@ -49,6 +50,33 @@ beforeEach(() => {
   });
 });
 describe("Leitura pública de experiências", () => {
+  it.each([undefined, "modal_gaveta", "carrossel", "grade_2_colunas"] as const)(
+    "recarrega uma coleção publicada preservando modo %s e CTA",
+    async (modo) => {
+      const configuracaoCtaAcervo = {
+        tipoAcao: "whatsapp",
+        rotuloBotao: "Quero saber mais",
+      } as const;
+      documentos.set(
+        `paginasPublicadas/${pagina.organizacaoId}/microfluxosPublicados/${fluxo.id}`,
+        {
+          ...fluxo,
+          tipoAcao: "secao_produtos",
+          configuracaoCtaAcervo,
+          ...(modo ? { modoExibicaoColecao: modo } : {}),
+        },
+      );
+      const pacote =
+        await new LeitorPaginaPublicadaFirestore().buscarVitrineCompletaPorIdentificador(
+          pagina.identificadorPublico,
+        );
+      expect(pacote).not.toBeNull();
+      const acao = resolverAcoesVitrineComMicrofluxos([], pacote!.acervo.microfluxos!)[0]!;
+      expect(acao.modoExibicaoColecao).toBe(modo);
+      expect(acao.configuracaoCtaAcervo).toEqual(configuracaoCtaAcervo);
+    },
+  );
+
   it("lê somente experiências publicadas sem vazar rascunhos", async () => {
     const pacote = await new LeitorPaginaPublicadaFirestore().buscarVitrineCompletaPorIdentificador(
       pagina.identificadorPublico,

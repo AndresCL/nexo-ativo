@@ -1,3 +1,4 @@
+import type { ManipuladorSelecaoItemAcervo } from "./ItemAcaoVitrine";
 import type { CSSProperties, ReactNode } from "react";
 import {
   gerarVariaveisCssPaletaEditorial,
@@ -29,7 +30,7 @@ export interface PropriedadesComposicaoEditorial {
   readonly pagina: ConteudoPaginaPublicada;
   readonly modoMobileForcado?: boolean;
   readonly aoAcionarItem?: ManipuladorAcaoHome;
-  readonly aoSelecionarItemAcervo?: (tipo: "produtos" | "servicos", itemId: string) => void;
+  readonly aoSelecionarItemAcervo?: ManipuladorSelecaoItemAcervo;
   readonly previaEquipe?: PreviaEquipeVitrine;
   readonly videosYoutube?: readonly VideoYoutubeItem[];
   readonly modoExibicaoVideos?: ModoExibicaoVideos;

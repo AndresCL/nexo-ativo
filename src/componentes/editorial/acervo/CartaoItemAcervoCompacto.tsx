@@ -37,7 +37,7 @@ export function CartaoItemAcervoCompacto({
       aria-roledescription={modo === "carrossel" ? "slide" : undefined}
       aria-label={`${item.nome} (${indice + 1})`}
       className={combinarClasses(
-        "group flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--editorial-card-acervo-borda,transparent)] bg-[var(--editorial-card-acervo-fundo,var(--editorial-superficie))] p-0 text-left shadow-xs transition-all duration-300 hover:shadow-md select-none",
+        "group flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--editorial-card-acervo-borda,transparent)] bg-[var(--editorial-card-acervo-fundo,var(--editorial-superficie))] p-0 text-left shadow-xs transition-shadow duration-300 hover:shadow-md select-none [content-visibility:auto] [contain-intrinsic-size:auto_260px]",
         modo === "carrossel" ? "w-[72%] sm:w-[75%] shrink-0 snap-start" : "w-full",
       )}
     >
@@ -55,6 +55,8 @@ export function CartaoItemAcervoCompacto({
               fill
               sizes="(max-width: 640px) 70vw, 300px"
               unoptimized
+              loading="lazy"
+              decoding="async"
               className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
@@ -64,7 +66,7 @@ export function CartaoItemAcervoCompacto({
           )}
 
           {item.categoria ? (
-            <span className="absolute top-2.5 left-2.5 rounded-full bg-black/65 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
+            <span className="absolute top-2.5 left-2.5 rounded-full bg-black/75 px-2.5 py-0.5 text-[10px] font-semibold text-white">
               {item.categoria}
             </span>
           ) : null}

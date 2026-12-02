@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, LayoutGrid, List } from "lucide-react";
 import type { ProdutoCatalogo, ServicoOrganizacao } from "@/dominio/entidades/catalogoConteudo";
 import {
@@ -49,6 +49,20 @@ export function TelaCatalogoAcervoCompleta({
   const [categoriaSelecionada, setCategoriaSelecionada] = useState<string | null>(null);
   const [ordenacao, setOrdenacao] = useState<OrdenacaoCatalogoAcervo>("destaque");
   const [modoVisualizacao, setModoVisualizacao] = useState<ModoVisualizacaoCatalogo>("grade");
+  const [limiteRenderizado, setLimiteRenderizado] = useState(12);
+
+  useEffect(() => {
+    if (!aberto) {
+      setLimiteRenderizado(12);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      startTransition(() => {
+        setLimiteRenderizado(Number.MAX_SAFE_INTEGER);
+      });
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [aberto, tipo, categoriaSelecionada, ordenacao]);
 
   const tipografia = obterDescritorTipografiaEditorial(pagina.tipografiaId);
 
@@ -220,7 +234,7 @@ export function TelaCatalogoAcervoCompleta({
             </div>
           ) : modoVisualizacao === "grade" ? (
             <div className="grid grid-cols-2 gap-3">
-              {itensFiltrados.map((item, indice) => (
+              {itensFiltrados.slice(0, limiteRenderizado).map((item, indice) => (
                 <CartaoItemAcervoCompacto
                   key={item.id}
                   item={item}
@@ -232,7 +246,7 @@ export function TelaCatalogoAcervoCompleta({
             </div>
           ) : (
             <div className="flex flex-col gap-2.5">
-              {itensFiltrados.map((item) => (
+              {itensFiltrados.slice(0, limiteRenderizado).map((item) => (
                 <CartaoItemAcervoListaCompacta
                   key={item.id}
                   item={item}

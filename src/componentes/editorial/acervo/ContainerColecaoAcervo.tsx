@@ -1,7 +1,8 @@
+import type { ModoLayoutAcervo } from "@/dominio/editorial/modosColecaoAcervo";
 import type { ReactNode } from "react";
 import { combinarClasses } from "@/utilitarios/combinarClasses";
 
-export type ModoLayoutAcervo = "carrossel" | "grade_2_colunas";
+export type { ModoLayoutAcervo } from "@/dominio/editorial/modosColecaoAcervo";
 
 interface PropriedadesContainerColecaoAcervo<T> {
   readonly itens: readonly T[];
@@ -51,4 +52,3 @@ export function ContainerColecaoAcervo<T>({
     </div>
   );
 }
-

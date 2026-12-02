@@ -1,5 +1,7 @@
 "use client";
 
+import type { ModoExibicaoItensVitrine } from "@/dominio/editorial/modosColecaoAcervo";
+
 import {
   resolverLarguraCardVitrine,
   tipoAcaoSuportaCardMetade,
@@ -9,7 +11,7 @@ import { combinarClasses } from "@/utilitarios/combinarClasses";
 
 export interface PropriedadesSeletorLarguraCardVitrine {
   readonly tipoAcao?: string;
-  readonly modoExibicaoColecao?: "modal_gaveta" | "carrossel" | "grade_2_colunas";
+  readonly modoExibicaoColecao?: ModoExibicaoItensVitrine;
   readonly ehDestaque?: boolean;
   readonly valor?: LarguraCardVitrine;
   readonly disabled?: boolean;

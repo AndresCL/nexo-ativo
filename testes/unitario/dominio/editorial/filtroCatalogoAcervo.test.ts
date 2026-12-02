@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   extrairCategoriasCatalogo,
+  adaptarProdutosParaColecao,
+  adaptarProdutosParaCatalogo,
+  adaptarServicosParaColecao,
+  adaptarServicosParaCatalogo,
   fatiarColecaoParaHome,
   filtrarEOrdenarCatalogo,
   LIMITE_CARROSSEL_HOME,
@@ -8,6 +12,7 @@ import {
   normalizarTextoBusca,
   type ItemCatalogoFiltravel,
 } from "@/dominio/editorial/filtroCatalogoAcervo";
+import { CATALOGO_ACERVOS_DEMONSTRACAO } from "../../../fixtures/dadosExemploVitrine";
 
 const ITENS_EXEMPLO: readonly ItemCatalogoFiltravel[] = [
   {
@@ -39,6 +44,65 @@ const ITENS_EXEMPLO: readonly ItemCatalogoFiltravel[] = [
 ];
 
 describe("filtroCatalogoAcervo", () => {
+  it("preserva imagem, categoria original, preços e ordem dos produtos e serviços ativos", () => {
+    const acervo = Object.values(CATALOGO_ACERVOS_DEMONSTRACAO);
+    const produtos = acervo.flatMap((a) => a.produtos);
+    const servicos = acervo.flatMap((a) => a.servicos);
+    expect(produtos.length).toBeGreaterThan(0);
+    expect(servicos.length).toBeGreaterThan(0);
+    const itensProdutos = adaptarProdutosParaColecao(produtos);
+    expect(itensProdutos.map((p) => p.id)).toEqual(
+      produtos.filter((p) => p.ativo).map((p) => p.id),
+    );
+    produtos
+      .filter((p) => p.ativo)
+      .forEach((p, i) => {
+        expect(itensProdutos[i]).toMatchObject({
+          nome: p.nome,
+          categoria: p.categoria,
+          urlImagem: p.imagens?.[0]?.url || p.urlImagemPrincipal,
+          precoCentavos: p.precoCentavos,
+          rotuloPrecoOpcional: p.rotuloPrecoOpcional,
+        });
+      });
+    const itensServicos = adaptarServicosParaColecao(servicos);
+    expect(itensServicos.map((s) => s.id)).toEqual(
+      servicos.filter((s) => s.ativo).map((s) => s.id),
+    );
+    servicos
+      .filter((s) => s.ativo)
+      .forEach((s, i) => {
+        expect(itensServicos[i]).toMatchObject({
+          nome: s.nome,
+          categoria: s.categoria,
+          urlImagem: s.imagens?.[0]?.url || s.urlImagemOpcional,
+          precoCentavos: s.precoBaseCentavos,
+          prazoOuDuracao: s.prazoOuDuracao,
+        });
+      });
+    const p = { ...produtos[0]!, categoria: " Categoria original " };
+    const s = { ...servicos[0]!, categoria: " Categoria original " };
+    expect(adaptarProdutosParaColecao([p])[0]?.categoria).toBe(" Categoria original ");
+    expect(adaptarProdutosParaCatalogo([p])[0]?.categoria).toBe("Categoria original");
+    expect(adaptarServicosParaColecao([s])[0]?.categoria).toBe(" Categoria original ");
+    expect(adaptarServicosParaCatalogo([s])[0]?.categoria).toBe("Categoria original");
+  });
+
+  it.each([
+    ["carrossel", 8, 8, 0],
+    ["carrossel", 9, 9, 0],
+    ["carrossel", 10, 8, 2],
+    ["grade_2_colunas", 6, 6, 0],
+    ["grade_2_colunas", 7, 6, 1],
+  ] as const)("mantém o limite de %s com %s itens", (modo, total, visiveis, restantes) => {
+    const itens = Array.from({ length: total }, (_, i) => i);
+    expect(fatiarColecaoParaHome(itens, modo)).toEqual({
+      itensVisiveis: itens.slice(0, visiveis),
+      quantidadeRestante: restantes,
+      total,
+    });
+  });
+
   it("normaliza acentos e maiúsculas corretamente", () => {
     expect(normalizarTextoBusca("  Café Especial — Torra Média ")).toBe(
       "cafe especial — torra media",
@@ -123,4 +187,3 @@ describe("filtroCatalogoAcervo", () => {
     });
   });
 });
-

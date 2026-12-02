@@ -1,4 +1,9 @@
-import type { ProdutoCatalogo, ServicoOrganizacao } from "@/dominio/entidades/catalogoConteudo";
+import type { ModoLayoutAcervo } from "./modosColecaoAcervo";
+import {
+  obterUrlCapaMidiaItem,
+  type ProdutoCatalogo,
+  type ServicoOrganizacao,
+} from "@/dominio/entidades/catalogoConteudo";
 
 export const LIMITE_CARROSSEL_HOME = 8;
 export const LIMITE_GRADE_HOME = 6;
@@ -11,7 +16,7 @@ export interface ResultadoFatiamentoColecaoHome<T> {
 
 export function fatiarColecaoParaHome<T>(
   itens: readonly T[],
-  modo: "carrossel" | "grade_2_colunas",
+  modo: ModoLayoutAcervo,
 ): ResultadoFatiamentoColecaoHome<T> {
   const total = itens.length;
 
@@ -72,7 +77,7 @@ export function normalizarTextoBusca(texto: string): string {
     .trim();
 }
 
-export function adaptarProdutosParaCatalogo(
+export function adaptarProdutosParaColecao(
   produtos: readonly ProdutoCatalogo[],
 ): readonly ItemCatalogoFiltravel[] {
   return produtos
@@ -81,8 +86,8 @@ export function adaptarProdutosParaCatalogo(
       id: produto.id,
       nome: produto.nome,
       resumo: produto.resumo,
-      categoria: produto.categoria?.trim() || undefined,
-      urlImagem: produto.imagens?.[0]?.url || produto.urlImagemPrincipal,
+      categoria: produto.categoria,
+      urlImagem: obterUrlCapaMidiaItem(produto.imagens?.[0], produto.urlImagemPrincipal),
       precoCentavos: produto.precoCentavos,
       rotuloPrecoOpcional: produto.rotuloPrecoOpcional,
       especificacoes: produto.especificacoesCurtas,
@@ -90,7 +95,7 @@ export function adaptarProdutosParaCatalogo(
     }));
 }
 
-export function adaptarServicosParaCatalogo(
+export function adaptarServicosParaColecao(
   servicos: readonly ServicoOrganizacao[],
 ): readonly ItemCatalogoFiltravel[] {
   return servicos
@@ -99,13 +104,30 @@ export function adaptarServicosParaCatalogo(
       id: servico.id,
       nome: servico.nome,
       resumo: servico.resumo,
-      categoria: servico.categoria?.trim() || undefined,
-      urlImagem: servico.imagens?.[0]?.url || servico.urlImagemOpcional,
+      categoria: servico.categoria,
+      urlImagem: obterUrlCapaMidiaItem(servico.imagens?.[0], servico.urlImagemOpcional),
       precoCentavos: servico.precoBaseCentavos,
       rotuloPrecoOpcional: servico.rotuloPrecoOpcional,
       prazoOuDuracao: servico.prazoOuDuracao,
       ordemOriginal: indice,
     }));
+}
+
+// A Home preserva a categoria original; os filtros do catálogo usam o nome normalizado.
+export function adaptarProdutosParaCatalogo(
+  produtos: readonly ProdutoCatalogo[],
+): readonly ItemCatalogoFiltravel[] {
+  return adaptarProdutosParaColecao(produtos).map(normalizarCategoriaCatalogo);
+}
+
+export function adaptarServicosParaCatalogo(
+  servicos: readonly ServicoOrganizacao[],
+): readonly ItemCatalogoFiltravel[] {
+  return adaptarServicosParaColecao(servicos).map(normalizarCategoriaCatalogo);
+}
+
+function normalizarCategoriaCatalogo(item: ItemCatalogoFiltravel): ItemCatalogoFiltravel {
+  return { ...item, categoria: item.categoria?.trim() || undefined };
 }
 
 export function extrairCategoriasCatalogo(
@@ -136,9 +158,7 @@ function correspondeAoTermo(item: ItemCatalogoFiltravel, termoNormalizado: strin
     ...(item.especificacoes ?? []),
   ];
 
-  return camposPesquisaveis.some((campo) =>
-    normalizarTextoBusca(campo).includes(termoNormalizado),
-  );
+  return camposPesquisaveis.some((campo) => normalizarTextoBusca(campo).includes(termoNormalizado));
 }
 
 export function filtrarEOrdenarCatalogo(
@@ -148,10 +168,7 @@ export function filtrarEOrdenarCatalogo(
   const termoNormalizado = normalizarTextoBusca(criterios.termoBusca);
 
   const filtrados = itens.filter((item) => {
-    if (
-      criterios.categoriaSelecionada &&
-      item.categoria !== criterios.categoriaSelecionada
-    ) {
+    if (criterios.categoriaSelecionada && item.categoria !== criterios.categoriaSelecionada) {
       return false;
     }
     return correspondeAoTermo(item, termoNormalizado);
@@ -182,4 +199,3 @@ export function filtrarEOrdenarCatalogo(
     return precoB - precoA || a.ordemOriginal - b.ordemOriginal;
   });
 }
-

@@ -129,6 +129,42 @@ describe("Caso de Uso Transacional: publicarPaginaEditorial e Sincronização de
     provedoresConectados: ["password"],
   };
 
+  it.each([undefined, "modal_gaveta", "carrossel", "grade_2_colunas"] as const)(
+    "publica a coleção existente com modo %s sem mudar seu CTA",
+    async (modo) => {
+      const configuracaoCtaAcervo = {
+        tipoAcao: "whatsapp",
+        rotuloBotao: "Conversar sobre o item",
+      } as const;
+      const fluxo = {
+        ...criarMicrofluxoPadraoParaTestes({
+          organizacaoId: organizacaoBase.id,
+          nomeOrganizacao: organizacaoBase.nome,
+          modelo: "catalogo",
+        }),
+        tipoAcao: "secao_produtos" as const,
+        configuracaoCtaAcervo,
+        ...(modo ? { modoExibicaoColecao: modo } : {}),
+      };
+      const { bancoDados, documentos } = criarBancoFirestoreEmMemoria({
+        "organizacoes/org-monte-claro": { ...organizacaoBase },
+        "organizacoes/org-monte-claro/membros/usr-prop": { ...membroProprietario },
+        [`organizacoes/org-monte-claro/microfluxos/${fluxo.id}`]: { ...fluxo },
+      });
+      await executarPublicacaoPaginaEditorial(bancoDados, usuarioVerificado, {
+        organizacaoId: organizacaoBase.id,
+      });
+      const publicado = documentos.get(
+        `paginasPublicadas/org-monte-claro/microfluxosPublicados/${fluxo.id}`,
+      )!;
+      const validado = esquemaDefinicaoMicrofluxo.parse(publicado);
+      const acao = resolverAcoesVitrineComMicrofluxos([], [validado])[0]!;
+      expect(acao.modoExibicaoColecao).toBe(modo);
+      expect(acao.configuracaoCtaAcervo).toEqual(configuracaoCtaAcervo);
+      if (!modo) expect(publicado).not.toHaveProperty("modoExibicaoColecao");
+    },
+  );
+
   it("deve publicar versões incrementais (v1 -> v2) sincronizando serviços e desativando itens ocultos", async () => {
     const rascunho = {
       ...criarRascunhoConfiguracaoPaginaPadrao({
@@ -504,11 +540,12 @@ describe("Caso de Uso Transacional: publicarPaginaEditorial e Sincronização de
     const { bancoDados, documentos } = criarBancoFirestoreEmMemoria({
       "organizacoes/org-monte-claro": orgInicial,
       "organizacoes/org-monte-claro/membros/usr-prop": { ...membroProprietario },
-      "organizacoes/org-monte-claro/configuracaoPagina/rascunho": criarRascunhoConfiguracaoPaginaPadrao({
-        organizacaoId: orgInicial.id,
-        nomeOrganizacao: orgInicial.nome,
-        agoraIso: "2026-11-08T10:00:00.000Z",
-      }),
+      "organizacoes/org-monte-claro/configuracaoPagina/rascunho":
+        criarRascunhoConfiguracaoPaginaPadrao({
+          organizacaoId: orgInicial.id,
+          nomeOrganizacao: orgInicial.nome,
+          agoraIso: "2026-11-08T10:00:00.000Z",
+        }),
     });
 
     await expect(

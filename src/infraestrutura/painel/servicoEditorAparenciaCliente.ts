@@ -2,7 +2,7 @@
 
 import { doc, setDoc } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
-import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
+import { deleteObject, getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
 import type {
   OpcoesUploadMidiaEditorial,
   ResultadoPublicacaoPagina,
@@ -128,6 +128,17 @@ export class ServicoEditorAparenciaFirebaseCliente implements ServicoEditorApare
         },
       );
     });
+  }
+
+  public async excluirMidiaPorUrl(urlPublica: string): Promise<void> {
+    const limpa = urlPublica.trim();
+    if (!limpa || !limpa.includes("organizacoes")) return;
+    try {
+      const { armazenamento } = obterServicosClienteFirebase();
+      await deleteObject(ref(armazenamento, limpa));
+    } catch {
+      // Ignora arquivos externos ou já removidos do Storage
+    }
   }
 
   public async publicarPagina(organizacaoId: string): Promise<ResultadoPublicacaoPagina> {

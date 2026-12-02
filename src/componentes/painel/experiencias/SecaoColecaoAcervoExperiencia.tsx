@@ -1,13 +1,46 @@
 "use client";
 
+import {
+  MODO_EXIBICAO_COLECAO_PADRAO,
+  type ModoExibicaoItensVitrine,
+} from "@/dominio/editorial/modosColecaoAcervo";
 import type { DefinicaoMicrofluxo } from "@/dominio/microfluxos/tiposMicrofluxo";
 import { combinarClasses } from "@/utilitarios/combinarClasses";
+
+const OPCOES_MODO_EXIBICAO = [
+  {
+    id: "carrossel",
+    rotulo: "Carrossel Swipe",
+    desc: "Deslize horizontal moderno com evidência",
+  },
+  {
+    id: "grade_2_colunas",
+    rotulo: "2 por Linha (Grid)",
+    desc: "Grade de 2 colunas direto na Home",
+  },
+  {
+    id: "modal_gaveta",
+    rotulo: "Gaveta / Modal",
+    desc: "Botão na Home abrindo painel completo",
+  },
+  {
+    id: "imersivo_tela_cheia",
+    rotulo: "Imersivo Tela Cheia",
+    desc: "Fotos e vídeos em tela cheia com swipe",
+  },
+] as const satisfies readonly {
+  id: ModoExibicaoItensVitrine;
+  rotulo: string;
+  desc: string;
+}[];
 
 export interface PropriedadesSecaoColecaoAcervoExperiencia {
   readonly fluxoAtual: DefinicaoMicrofluxo;
   readonly microfluxos: readonly DefinicaoMicrofluxo[];
   readonly podeAlterar: boolean;
-  readonly aoAtualizarFluxo: (atualizador: (atual: DefinicaoMicrofluxo) => DefinicaoMicrofluxo) => void;
+  readonly aoAtualizarFluxo: (
+    atualizador: (atual: DefinicaoMicrofluxo) => DefinicaoMicrofluxo,
+  ) => void;
 }
 
 export function SecaoColecaoAcervoExperiencia({
@@ -22,25 +55,10 @@ export function SecaoColecaoAcervoExperiencia({
         <label className="block text-[11px] font-semibold tracking-wider text-mineral-700 uppercase">
           Modo de Exibição na Vitrine
         </label>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {[
-            {
-              id: "carrossel",
-              rotulo: "Carrossel Swipe",
-              desc: "Deslize horizontal moderno com evidência",
-            },
-            {
-              id: "grade_2_colunas",
-              rotulo: "2 por Linha (Grid)",
-              desc: "Grade de 2 colunas direto na Home",
-            },
-            {
-              id: "modal_gaveta",
-              rotulo: "Gaveta / Modal",
-              desc: "Botão na Home abrindo painel completo",
-            },
-          ].map((opcao) => {
-            const selecionado = (fluxoAtual.modoExibicaoColecao ?? "modal_gaveta") === opcao.id;
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {OPCOES_MODO_EXIBICAO.map((opcao) => {
+            const selecionado =
+              (fluxoAtual.modoExibicaoColecao ?? MODO_EXIBICAO_COLECAO_PADRAO) === opcao.id;
             return (
               <button
                 key={opcao.id}
@@ -49,10 +67,7 @@ export function SecaoColecaoAcervoExperiencia({
                 onClick={() =>
                   aoAtualizarFluxo((atual) => ({
                     ...atual,
-                    modoExibicaoColecao: opcao.id as
-                      | "modal_gaveta"
-                      | "carrossel"
-                      | "grade_2_colunas",
+                    modoExibicaoColecao: opcao.id,
                   }))
                 }
                 className={combinarClasses(
@@ -199,4 +214,3 @@ export function SecaoColecaoAcervoExperiencia({
     </>
   );
 }
-

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ServicoCatalogoConteudoPorta } from "@/aplicacao/portas/portasCatalogoConteudo";
 import { criarResumoDireitosPlanoInicial } from "@/dominio/entidades/autenticacaoEOrganizacao";
 import {
@@ -13,6 +13,10 @@ import { GerenciadorEquipePainel } from "@/componentes/painel/catalogo/Gerenciad
 vi.mock("@/ganchos/usarPreferenciaMovimentoReduzido", () => ({
   usePreferenciaMovimentoReduzido: () => false,
 }));
+
+beforeEach(() => {
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+});
 
 describe("Vitrine com Gavetas Editoriais, Cartão Digital Individual e Painel de Equipe", () => {
   it("abre a equipe pelo convite e devolve foco ao acionador ao fechar com Escape", async () => {
@@ -32,13 +36,13 @@ describe("Vitrine com Gavetas Editoriais, Cartão Digital Individual e Painel de
     const convite = screen.getByRole("button", { name: "Converse com nossa equipe" });
     vi.spyOn(convite, "getClientRects").mockReturnValue([{}] as unknown as DOMRectList);
     fireEvent.click(convite);
-    expect(screen.getByRole("heading", { name: "Nossa Equipe" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Nossa Equipe" })).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await waitFor(() => expect(convite).toHaveFocus());
   });
 
-  it("deve abrir as gavetas editoriais (#servicos, #portfolio, #equipe) a partir das ações da Home", () => {
+  it("deve abrir as gavetas editoriais (#servicos, #portfolio, #equipe) a partir das ações da Home", async () => {
     const paginaHelena = CATALOGO_DEMONSTRACOES_EDITORIAIS["vasconcelos-advocacia-empresarial"]!;
     const acervoHelena = CATALOGO_ACERVOS_DEMONSTRACAO["vasconcelos-advocacia-empresarial"]!;
 
@@ -46,7 +50,7 @@ describe("Vitrine com Gavetas Editoriais, Cartão Digital Individual e Painel de
 
     fireEvent.click(screen.getByRole("button", { name: /Áreas de atuação corporativa/i }));
 
-    expect(screen.getByRole("heading", { name: "Serviços" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Serviços" })).toBeInTheDocument();
     expect(
       screen.getByText("Assessoria Jurídica em Fusões & Aquisições (M&A)"),
     ).toBeInTheDocument();
@@ -76,7 +80,7 @@ describe("Vitrine com Gavetas Editoriais, Cartão Digital Individual e Painel de
 
     // Abre gaveta de equipe
     fireEvent.click(screen.getAllByRole("button", { name: /Conhecer nossa equipe/i })[0]!);
-    expect(screen.getByRole("heading", { name: "Nossa Equipe" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Nossa Equipe" })).toBeInTheDocument();
 
     // Clica no botão Ver perfil
     const botoesCartao = screen.getAllByRole("button", { name: /Ver perfil/i });
@@ -84,7 +88,7 @@ describe("Vitrine com Gavetas Editoriais, Cartão Digital Individual e Painel de
     fireEvent.click(botoesCartao[0]!);
 
     // O Cartão Digital abre in-place na tela
-    expect(screen.getByTestId("cartao-digital-profissional")).toBeInTheDocument();
+    expect(await screen.findByTestId("cartao-digital-profissional")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Bruno Silva" })).toBeInTheDocument();
 
     // Clica no botão de voltar para a vitrine
@@ -217,7 +221,8 @@ describe("Vitrine com Gavetas Editoriais, Cartão Digital Individual e Painel de
       />,
     );
 
-    fireEvent.change(screen.getByLabelText(/Nome completo/i), {
+    fireEvent.click(await screen.findByRole("button", { name: "Novo profissional" }));
+    fireEvent.change(await screen.findByLabelText(/Nome completo/i), {
       target: { value: "Dr. Rafael Nogueira" },
     });
 
@@ -236,12 +241,12 @@ describe("Vitrine com Gavetas Editoriais, Cartão Digital Individual e Painel de
       expect(salvarProfissional).toHaveBeenCalledTimes(1);
     });
 
-    expect(screen.getByTestId("indicador-cota-equipe")).toHaveTextContent(
-      "Perfis ativos: 1 de 1 incluídos no plano atual",
-    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByText("Dr. Rafael Nogueira")).toBeInTheDocument();
 
     // Tentar cadastrar um 2º profissional ativo com limite 1 deve exibir alerta de plano
-    fireEvent.change(screen.getByLabelText(/Nome completo/i), {
+    fireEvent.click(await screen.findByRole("button", { name: "Novo profissional" }));
+    fireEvent.change(await screen.findByLabelText(/Nome completo/i), {
       target: { value: "Dra. Camila Torres" },
     });
     fireEvent.change(screen.getByLabelText(/Cargo ou especialidade/i), {
@@ -253,7 +258,10 @@ describe("Vitrine com Gavetas Editoriais, Cartão Digital Individual e Painel de
 
     fireEvent.click(screen.getByRole("button", { name: /Cadastrar profissional/i }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(/Plano Equipe/i);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /contempla 1 perfil profissional ativo/i,
+    );
+    expect(salvarProfissional).toHaveBeenCalledTimes(1);
   });
 
   it("deve resolver ações no Cartão Digital a partir dos microfluxos do acervo mesmo se acoesPrincipais da página vier vazia", () => {
@@ -355,7 +363,7 @@ describe("Vitrine com Gavetas Editoriais, Cartão Digital Individual e Painel de
     // Clicar no botão de lixeira abre a confirmação inline
     fireEvent.click(screen.getByRole("button", { name: /Excluir Marcos Mendes/i }));
 
-    expect(screen.getByText(/Deseja realmente excluir/i)).toBeInTheDocument();
+    expect(screen.getByText(/e seu cartão digital\?/i)).toBeInTheDocument();
 
     // Clicar em "Sim, excluir" executa a exclusão via serviço
     fireEvent.click(screen.getByRole("button", { name: /Sim, excluir/i }));
@@ -369,8 +377,6 @@ describe("Vitrine com Gavetas Editoriais, Cartão Digital Individual e Painel de
       expect(screen.queryByText("Marcos Mendes")).not.toBeInTheDocument();
     });
 
-    expect(
-      screen.getByText(/foram excluídos\. Clique em 'Publicar página'/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/foram excluídos\. Clique em 'Publicar página'/i)).toBeInTheDocument();
   });
 });

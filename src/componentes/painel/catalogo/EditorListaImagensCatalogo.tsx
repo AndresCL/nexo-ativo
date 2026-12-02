@@ -1,14 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { ChevronDown, Sparkles, Star, Trash2 } from "lucide-react";
-import type { MidiaItemCatalogo } from "@/dominio/entidades/catalogoConteudo";
+import { useRef, useState } from "react";
+import { ChevronDown, Film, Loader2, Sparkles, Star, Trash2 } from "lucide-react";
+import {
+  obterUrlCapaMidiaItem,
+  type MidiaItemCatalogo,
+} from "@/dominio/entidades/catalogoConteudo";
 import { deveIgnorarOtimizadorImagem } from "@/dominio/entidades/paginaPublicada";
 import type { ServicoCatalogoConteudoPorta } from "@/aplicacao/portas/portasCatalogoConteudo";
 import { Botao } from "@/componentes/interface/Botao";
 import { CampoUploadMidiaStorage } from "@/componentes/painel/editor/CampoUploadMidiaStorage";
 import { SeletorPontoFocalMidia } from "@/componentes/painel/editor/SeletorPontoFocalMidia";
+import { prepararVideoCatalogoParaUpload } from "@/utilitarios/otimizarMidiaCatalogo";
 
 const IMAGENS_TESTE_PADRAO: readonly MidiaItemCatalogo[] = [
   {
@@ -38,10 +42,11 @@ export interface PropriedadesEditorListaImagensCatalogo {
   readonly obrigatorio?: boolean;
   readonly tituloFallback?: string;
   readonly limiteImagens?: number;
+  readonly permitirVideos?: boolean;
 }
 
 /**
- * Editor reutilizável para gerenciar múltiplas imagens de serviços e portfólio.
+ * Editor reutilizável para gerenciar múltiplas fotos e vídeos de produtos, serviços e portfólio.
  */
 export function EditorListaImagensCatalogo({
   organizacaoId,
@@ -53,9 +58,61 @@ export function EditorListaImagensCatalogo({
   obrigatorio = false,
   tituloFallback = "Imagem do catálogo",
   limiteImagens = 12,
+  permitirVideos = true,
 }: PropriedadesEditorListaImagensCatalogo) {
   const [urlNovaImagem, setUrlNovaImagem] = useState("");
+  const [statusVideo, setStatusVideo] = useState<string | null>(null);
+  const [erroVideo, setErroVideo] = useState<string | null>(null);
+  const inputVideoRef = useRef<HTMLInputElement | null>(null);
   const imagemPrincipal = imagens[0];
+  const urlCapaPrincipal = obterUrlCapaMidiaItem(imagemPrincipal);
+
+  const aoSelecionarVideo = async (evento: React.ChangeEvent<HTMLInputElement>) => {
+    const arquivo = evento.target.files?.[0];
+    evento.target.value = "";
+    if (!arquivo || imagens.length >= limiteImagens) return;
+
+    setErroVideo(null);
+    setStatusVideo("Validando vídeo...");
+    try {
+      const { arquivoVideo, posterArquivo, duracaoSegundos } =
+        await prepararVideoCatalogoParaUpload(arquivo, setStatusVideo);
+
+      setStatusVideo("Enviando vídeo otimizado...");
+      const [resultadoVideo, resultadoPoster] = await Promise.all([
+        servicoUpload.enviarMidia({
+          organizacaoId,
+          arquivo: arquivoVideo,
+          categoria: "video",
+          aoAtualizarProgresso: (pct) => setStatusVideo(`Enviando vídeo (${pct}%)...`),
+        }),
+        posterArquivo
+          ? servicoUpload.enviarMidia({
+              organizacaoId,
+              arquivo: posterArquivo,
+              categoria: "imagem",
+            })
+          : Promise.resolve(null),
+      ]);
+
+      aoAlterarImagens([
+        ...imagens,
+        {
+          url: resultadoVideo.urlPublica,
+          tipo: "video",
+          ...(resultadoPoster?.urlPublica ? { urlPoster: resultadoPoster.urlPublica } : {}),
+          ...(duracaoSegundos > 0 ? { duracaoSegundos } : {}),
+          pontoFocal: { xPercentual: 50, yPercentual: 50 },
+        },
+      ]);
+    } catch (erro) {
+      setErroVideo(
+        erro instanceof Error ? erro.message : "Não foi possível enviar o vídeo.",
+      );
+    } finally {
+      setStatusVideo(null);
+    }
+  };
 
   const adicionarImagem = (url: string) => {
     if (imagens.length >= limiteImagens) return;
@@ -76,7 +133,14 @@ export function EditorListaImagensCatalogo({
   };
 
   const removerImagem = (indice: number) => {
+    const removida = imagens[indice];
     aoAlterarImagens(imagens.filter((_, idx) => idx !== indice));
+    if (removida && servicoUpload.excluirMidiaPorUrl) {
+      void servicoUpload.excluirMidiaPorUrl(removida.url);
+      if (removida.urlPoster) {
+        void servicoUpload.excluirMidiaPorUrl(removida.urlPoster);
+      }
+    }
   };
 
   const definirComoPrincipal = (indice: number) => {
@@ -118,7 +182,7 @@ export function EditorListaImagensCatalogo({
         organizacaoId={organizacaoId}
         rotulo="Adicionar foto"
         categoria="imagem"
-        desabilitado={desabilitado || imagens.length >= limiteImagens}
+        desabilitado={desabilitado || Boolean(statusVideo) || imagens.length >= limiteImagens}
         valorUrl={urlNovaImagem}
         servicoUpload={servicoUpload}
         aoAlterarUrl={(novaUrl) => {
@@ -129,6 +193,44 @@ export function EditorListaImagensCatalogo({
         }}
       />
 
+      {permitirVideos ? (
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={inputVideoRef}
+              type="file"
+              accept="video/mp4,video/webm,video/quicktime,.mov"
+              className="hidden"
+              disabled={desabilitado || Boolean(statusVideo) || imagens.length >= limiteImagens}
+              onChange={aoSelecionarVideo}
+            />
+            <Botao
+              type="button"
+              variante="operacional_secundario"
+              tamanho="compacto"
+              disabled={desabilitado || Boolean(statusVideo) || imagens.length >= limiteImagens}
+              onClick={() => inputVideoRef.current?.click()}
+              className="text-xs"
+            >
+              {statusVideo ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Film className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {statusVideo ?? "Adicionar vídeo (MP4, WebM ou MOV)"}
+            </Botao>
+            <span className="text-[11px] text-mineral-500">
+              Até 10 MB · máx. 30s (MOV é convertido automaticamente para MP4)
+            </span>
+          </div>
+          {erroVideo ? (
+            <p role="alert" className="text-xs font-medium text-red-700">
+              {erroVideo}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       {imagens.length > 0 ? (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {imagens.map((item, idx) => (
@@ -136,15 +238,27 @@ export function EditorListaImagensCatalogo({
               key={`${item.url}-${idx}`}
               className="group relative overflow-hidden rounded-lg border border-marfim-200 bg-white"
             >
-              <div className="relative aspect-[4/3] w-full">
-                <Image
-                  src={item.url}
-                  alt={item.textoAlternativo || `${tituloFallback} ${idx + 1}`}
-                  fill
-                  sizes="120px"
-                  unoptimized={deveIgnorarOtimizadorImagem(item.url)}
-                  className="object-cover"
-                />
+              <div className="relative aspect-[4/3] w-full bg-mineral-100">
+                {obterUrlCapaMidiaItem(item) ? (
+                  <Image
+                    src={obterUrlCapaMidiaItem(item)!}
+                    alt={item.textoAlternativo || `${tituloFallback} ${idx + 1}`}
+                    fill
+                    sizes="120px"
+                    unoptimized={deveIgnorarOtimizadorImagem(obterUrlCapaMidiaItem(item)!)}
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-mineral-500">
+                    <Film className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                )}
+                {item.tipo === "video" ? (
+                  <span className="absolute top-1 left-1 inline-flex items-center gap-0.5 rounded bg-black/75 px-1.5 py-0.5 text-[9px] font-semibold text-white">
+                    <Film className="h-2.5 w-2.5" aria-hidden="true" />
+                    {item.duracaoSegundos ? `${item.duracaoSegundos}s` : "Vídeo"}
+                  </span>
+                ) : null}
               </div>
               <div className="flex items-center justify-between gap-1 px-1.5 py-1">
                 <button
@@ -175,10 +289,10 @@ export function EditorListaImagensCatalogo({
         </div>
       ) : null}
 
-      {imagemPrincipal ? (
+      {imagemPrincipal && urlCapaPrincipal ? (
         <details className="group overflow-hidden rounded-xl border border-marfim-200 bg-white">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold text-mineral-700">
-            Ajustar enquadramento da imagem principal
+            Ajustar enquadramento da mídia principal
             <ChevronDown
               className="h-4 w-4 transition-transform group-open:rotate-180"
               aria-hidden="true"
@@ -186,7 +300,7 @@ export function EditorListaImagensCatalogo({
           </summary>
           <div className="border-t border-marfim-100 p-3">
             <SeletorPontoFocalMidia
-              urlImagemVisualizacao={imagemPrincipal.url}
+              urlImagemVisualizacao={urlCapaPrincipal}
               textoAlternativo={imagemPrincipal.textoAlternativo || tituloFallback}
               pontoFocalDesktop={imagemPrincipal.pontoFocal ?? { xPercentual: 50, yPercentual: 50 }}
               desabilitado={desabilitado}

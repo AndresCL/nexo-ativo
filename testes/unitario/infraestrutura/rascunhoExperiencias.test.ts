@@ -43,6 +43,33 @@ const experiencia: DefinicaoMicrofluxo = {
 };
 
 describe("Persistência do rascunho de experiências", () => {
+  it.each([undefined, "modal_gaveta", "carrossel", "grade_2_colunas"] as const)(
+    "preserva modo %s e CTA de uma coleção existente no lote",
+    async (modo) => {
+      const configuracaoCtaAcervo = {
+        tipoAcao: "microfluxo",
+        microfluxoId: "fluxo-existente",
+        rotuloBotao: "Solicitar",
+      } as const;
+      await new ServicoCatalogoConteudoFirebaseCliente().salvarRascunhoExperiencias(
+        "org-teste",
+        [
+          {
+            ...experiencia,
+            tipoAcao: "secao_produtos",
+            configuracaoCtaAcervo,
+            ...(modo ? { modoExibicaoColecao: modo } : {}),
+          },
+        ],
+        [],
+      );
+      const dados = simulacoes.set.mock.calls[0]![1];
+      expect(dados.configuracaoCtaAcervo).toEqual(configuracaoCtaAcervo);
+      expect(dados.modoExibicaoColecao).toBe(modo);
+      if (!modo) expect(dados).not.toHaveProperty("modoExibicaoColecao");
+    },
+  );
+
   it.each([3, null])(
     "persiste o limite %s inclusive ao remover um limite já salvo",
     async (limiteAvataresEquipe) => {
