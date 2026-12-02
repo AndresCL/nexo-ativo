@@ -11,6 +11,7 @@ import {
   Edit3,
   Eye,
   EyeOff,
+  GripVertical,
   Plus,
   Save,
   Search,
@@ -31,6 +32,8 @@ import { Botao } from "@/componentes/interface/Botao";
 import { CampoFormulario } from "@/componentes/interface/CampoFormulario";
 import { GaleriaImagensComThumbs } from "@/componentes/interface/GaleriaImagensComThumbs";
 import { EditorListaImagensCatalogo } from "./EditorListaImagensCatalogo";
+import { SeletorCategoriaCatalogo } from "./SeletorCategoriaCatalogo";
+import { useReordenacaoGridCatalogo } from "./usarReordenacaoGridCatalogo";
 import { CartaoSuperficie } from "@/componentes/interface/CartaoSuperficie";
 import { combinarClasses } from "@/utilitarios/combinarClasses";
 import { AvisoRecursoRestrito } from "@/componentes/painel/AvisosPublicidade";
@@ -95,6 +98,29 @@ export function GerenciadorServicosPainel({
   const [imagensServico, setImagensServico] = useState<readonly MidiaItemCatalogo[]>([]);
 
   const [salvando, setSalvando] = useState(false);
+
+  const categoriasExistentes = servicos
+    .map((servico) => servico.categoria)
+    .filter((categoria): categoria is string => Boolean(categoria?.trim()));
+
+  const reordenacao = useReordenacaoGridCatalogo({
+    itens: servicos,
+    habilitado:
+      podeEditarConteudo &&
+      !salvando &&
+      alterandoVisibilidadeId === null &&
+      !busca.trim() &&
+      filtroVisibilidade === "todos",
+    aoAplicarOtimista: (novaLista) => setServicos([...novaLista]),
+    aoPersistirAlterados: async (alterados) => {
+      for (const item of alterados) {
+        await servicoCatalogo.salvarServico(item);
+      }
+    },
+    aoErro: () => {
+      notificar.erro("Não foi possível salvar a nova ordem dos serviços.");
+    },
+  });
 
   const servicoEmEdicao = idServicoEdicao
     ? servicos.find((item) => item.id === idServicoEdicao) ?? null
@@ -291,15 +317,20 @@ export function GerenciadorServicosPainel({
               placeholder="Ex.: Consultoria em Fusões & Aquisições ou Estética Automotiva"
             />
 
-            <CampoFormulario
-              className="rounded-lg border-marfim-200 focus:border-indigo-400 focus:ring-indigo-100"
-              rotulo="Categoria ou área"
-              required
-              disabled={!podeEditarConteudo || publicacao.publicando || salvando}
-              value={categoriaServico}
-              onChange={(e) => setCategoriaServico(e.target.value)}
-              placeholder="Ex.: Consultoria, Blindagem, Detailing, Manutenção"
-            />
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="categoria-servico" className="text-sm font-medium text-mineral-900">
+                Categoria ou área *
+              </label>
+              <SeletorCategoriaCatalogo
+                id="categoria-servico"
+                required
+                disabled={!podeEditarConteudo || publicacao.publicando || salvando}
+                valor={categoriaServico}
+                aoAlterar={setCategoriaServico}
+                opcoesExistentes={categoriasExistentes}
+                placeholder="Ex.: Consultoria, Blindagem, Detailing, Manutenção"
+              />
+            </div>
 
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-2">
@@ -491,17 +522,44 @@ export function GerenciadorServicosPainel({
               ) : null}
             </CartaoSuperficie>
           ) : (
-            <ul aria-label="Lista de serviços" className="space-y-3">
-              {servicosFiltrados.map((servico) => (
-                <li key={servico.id}>
-                  <CartaoSuperficie
+            <div className="@container">
+              <ul
+                aria-label="Lista de serviços"
+                className="grid grid-cols-1 gap-3 @lg:grid-cols-2 @3xl:grid-cols-3"
+              >
+                {servicosFiltrados.map((servico) => (
+                  <li
+                    key={servico.id}
+                    draggable={reordenacao.podeArrastar}
+                    onDragStart={(e) => reordenacao.aoIniciarArrasto(servico.id, e)}
+                    onDragOver={(e) => reordenacao.aoArrastarSobre(servico.id, e)}
+                    onDrop={(e) => void reordenacao.aoSoltar(servico.id, e)}
+                    onDragEnd={reordenacao.aoFinalizarArrasto}
                     className={combinarClasses(
-                      "overflow-hidden rounded-2xl p-0 shadow-xs transition-shadow hover:shadow-sm",
-                      idServicoEdicao === servico.id
-                        ? "border-indigo-300 ring-1 ring-indigo-100"
-                        : "border-marfim-200",
+                      "flex transition-opacity",
+                      reordenacao.idArrastado === servico.id && "opacity-45",
                     )}
                   >
+                    <CartaoSuperficie
+                      className={combinarClasses(
+                        "relative flex w-full flex-col overflow-hidden rounded-2xl p-0 shadow-xs transition-all hover:shadow-sm",
+                        reordenacao.podeArrastar && "cursor-grab active:cursor-grabbing",
+                        reordenacao.idSobreposto === servico.id
+                          ? "border-indigo-400 ring-2 ring-indigo-200"
+                          : idServicoEdicao === servico.id
+                            ? "border-indigo-300 ring-1 ring-indigo-100"
+                            : "border-marfim-200",
+                      )}
+                    >
+                      <span
+                        title={reordenacao.podeArrastar ? "Posição na vitrine — arraste para reordenar" : "Posição na vitrine"}
+                        className="absolute top-2 right-2 z-10 inline-flex h-7 items-center gap-1 rounded-lg bg-black/60 px-2 text-[11px] font-semibold tabular-nums text-white backdrop-blur-xs"
+                      >
+                        <span>#{servicos.indexOf(servico) + 1}</span>
+                        {reordenacao.podeArrastar ? (
+                          <GripVertical className="h-3.5 w-3.5 text-white/80" aria-hidden="true" />
+                        ) : null}
+                      </span>
                     <GaleriaImagensComThumbs
                       imagens={obterListaImagensMidia(
                         servico.urlImagemOpcional
@@ -625,7 +683,8 @@ export function GerenciadorServicosPainel({
                   </CartaoSuperficie>
                 </li>
               ))}
-            </ul>
+              </ul>
+            </div>
           )}
         </section>
     </LayoutGerenciadorAcervo>

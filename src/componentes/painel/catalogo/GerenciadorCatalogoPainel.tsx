@@ -8,7 +8,7 @@ import { LIMITE_CARACTERES_RESUMO_CATALOGO } from "@/validacoes/esquemasCatalogo
 import { notificar } from "@/componentes/interface/notificacoes/notificar";
 
 import { useRef, useState, type FormEvent } from "react";
-import { Edit3, Eye, EyeOff, Package, Plus, Save, Search } from "lucide-react";
+import { Edit3, Eye, EyeOff, GripVertical, Package, Plus, Save, Search } from "lucide-react";
 import type { ServicoCatalogoConteudoPorta } from "@/aplicacao/portas/portasCatalogoConteudo";
 import {
   converterTextoMoedaParaCentavos,
@@ -24,6 +24,8 @@ import { servicoCatalogoConteudoCliente } from "@/infraestrutura/painel/servicoC
 import { Botao } from "@/componentes/interface/Botao";
 import { CampoFormulario } from "@/componentes/interface/CampoFormulario";
 import { EditorListaImagensCatalogo } from "./EditorListaImagensCatalogo";
+import { SeletorCategoriaCatalogo } from "./SeletorCategoriaCatalogo";
+import { useReordenacaoGridCatalogo } from "./usarReordenacaoGridCatalogo";
 import { CartaoSuperficie } from "@/componentes/interface/CartaoSuperficie";
 import { combinarClasses } from "@/utilitarios/combinarClasses";
 import { AvisoRecursoRestrito } from "@/componentes/painel/AvisosPublicidade";
@@ -109,6 +111,30 @@ export function GerenciadorCatalogoPainel({
   });
 
   const [formularioAberto, setFormularioAberto] = useState(false);
+
+  const categoriasExistentes = produtos
+    .map((produto) => produto.categoria)
+    .filter((categoria): categoria is string => Boolean(categoria?.trim()));
+
+  const reordenacao = useReordenacaoGridCatalogo({
+    itens: produtos,
+    habilitado:
+      podeEditarConteudo &&
+      !publicacao.publicando &&
+      !salvando &&
+      alterandoVisibilidadeId === null &&
+      !busca.trim() &&
+      filtro === "todos",
+    aoAplicarOtimista: (novaLista) => setProdutos([...novaLista]),
+    aoPersistirAlterados: async (alterados) => {
+      for (const item of alterados) {
+        await servicoCatalogo.salvarProduto(item);
+      }
+    },
+    aoErro: () => {
+      notificar.erro("Não foi possível salvar a nova ordem dos produtos.");
+    },
+  });
 
   function limparFormularioProduto() {
     setIdProdutoEdicao(null);
@@ -270,15 +296,20 @@ export function GerenciadorCatalogoPainel({
               placeholder="Ex.: Relógio Chrono Titanium ou Café Especial Mogiana"
             />
 
-            <CampoFormulario
-              className="rounded-lg border-marfim-200 focus:border-indigo-400 focus:ring-indigo-100"
-              rotulo="Categoria ou linha"
-              required
-              disabled={!podeEditarConteudo || publicacao.publicando || salvando}
-              value={categoriaProduto}
-              onChange={(e) => setCategoriaProduto(e.target.value)}
-              placeholder="Ex.: Linha Clássica, Edição Limitada"
-            />
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="categoria-produto" className="text-sm font-medium text-mineral-900">
+                Categoria ou linha *
+              </label>
+              <SeletorCategoriaCatalogo
+                id="categoria-produto"
+                required
+                disabled={!podeEditarConteudo || publicacao.publicando || salvando}
+                valor={categoriaProduto}
+                aoAlterar={setCategoriaProduto}
+                opcoesExistentes={categoriasExistentes}
+                placeholder="Ex.: Linha Clássica, Edição Limitada"
+              />
+            </div>
 
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-2">
@@ -494,23 +525,52 @@ export function GerenciadorCatalogoPainel({
               ) : null}
             </CartaoSuperficie>
           ) : (
-            <ul aria-label="Itens do catálogo" className="space-y-3">
-              {produtosFiltrados.map((produto) => (
-                <li key={produto.id}>
-                  <CartaoSuperficie
+            <div className="@container">
+              <ul
+                aria-label="Itens do catálogo"
+                className="grid grid-cols-1 gap-3 @lg:grid-cols-2 @3xl:grid-cols-3"
+              >
+                {produtosFiltrados.map((produto) => (
+                  <li
+                    key={produto.id}
+                    draggable={reordenacao.podeArrastar}
+                    onDragStart={(e) => reordenacao.aoIniciarArrasto(produto.id, e)}
+                    onDragOver={(e) => reordenacao.aoArrastarSobre(produto.id, e)}
+                    onDrop={(e) => void reordenacao.aoSoltar(produto.id, e)}
+                    onDragEnd={reordenacao.aoFinalizarArrasto}
                     className={combinarClasses(
-                      "overflow-hidden rounded-2xl p-0 shadow-xs transition-shadow hover:shadow-sm",
-                      idProdutoEdicao === produto.id
-                        ? "border-indigo-300 ring-1 ring-indigo-100"
-                        : "border-marfim-200",
+                      "flex transition-opacity",
+                      reordenacao.idArrastado === produto.id && "opacity-45",
                     )}
                   >
-                    <div className="flex flex-col sm:flex-row">
-                      <FotoProduto
-                        key={produto.urlImagemPrincipal ?? produto.id}
-                        produto={produto}
-                      />
-                      <div className="min-w-0 flex-1 p-4">
+                    <CartaoSuperficie
+                      className={combinarClasses(
+                        "flex w-full flex-col overflow-hidden rounded-2xl p-0 shadow-xs transition-all hover:shadow-sm",
+                        reordenacao.podeArrastar && "cursor-grab active:cursor-grabbing",
+                        reordenacao.idSobreposto === produto.id
+                          ? "border-indigo-400 ring-2 ring-indigo-200"
+                          : idProdutoEdicao === produto.id
+                            ? "border-indigo-300 ring-1 ring-indigo-100"
+                            : "border-marfim-200",
+                      )}
+                    >
+                      <div className="flex flex-1 flex-col">
+                        <div className="relative">
+                          <FotoProduto
+                            key={produto.urlImagemPrincipal ?? produto.id}
+                            produto={produto}
+                          />
+                          <span
+                            title={reordenacao.podeArrastar ? "Posição na vitrine — arraste para reordenar" : "Posição na vitrine"}
+                            className="absolute top-2 right-2 inline-flex h-7 items-center gap-1 rounded-lg bg-black/60 px-2 text-[11px] font-semibold tabular-nums text-white backdrop-blur-xs"
+                          >
+                            <span>#{produtos.indexOf(produto) + 1}</span>
+                            {reordenacao.podeArrastar ? (
+                              <GripVertical className="h-3.5 w-3.5 text-white/80" aria-hidden="true" />
+                            ) : null}
+                          </span>
+                        </div>
+                        <div className="flex min-w-0 flex-1 flex-col p-4">
                         <div className="mb-2 flex flex-wrap items-center gap-1.5">
                           <span
                             className={combinarClasses(
@@ -594,7 +654,8 @@ export function GerenciadorCatalogoPainel({
                   </CartaoSuperficie>
                 </li>
               ))}
-            </ul>
+              </ul>
+            </div>
           )}
         </section>
     </LayoutGerenciadorAcervo>
@@ -608,7 +669,7 @@ function FotoProduto({ produto }: { readonly produto: ProdutoCatalogo }) {
   const urlCapa = obterUrlCapaMidiaItem(primeiraMidia, produto.urlImagemPrincipal);
 
   return (
-    <div className="relative flex h-44 shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-50 via-marfim-50 to-white sm:h-auto sm:min-h-44 sm:w-32 2xl:w-44">
+    <div className="relative flex aspect-4/3 w-full shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-50 via-marfim-50 to-white">
       {urlCapa && !falhou ? (
         <Imagem
           src={urlCapa}

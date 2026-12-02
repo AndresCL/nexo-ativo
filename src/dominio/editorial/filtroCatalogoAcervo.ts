@@ -133,18 +133,58 @@ function normalizarCategoriaCatalogo(item: ItemCatalogoFiltravel): ItemCatalogoF
 export function extrairCategoriasCatalogo(
   itens: readonly ItemCatalogoFiltravel[],
 ): readonly CategoriaCatalogoResumo[] {
-  const contagemPorCategoria = new Map<string, number>();
+  const porChaveNormalizada = new Map<string, { nome: string; quantidade: number }>();
 
   for (const item of itens) {
     const categoria = item.categoria?.trim();
     if (!categoria) continue;
-    contagemPorCategoria.set(categoria, (contagemPorCategoria.get(categoria) ?? 0) + 1);
+    const chave = normalizarTextoBusca(categoria);
+    const existente = porChaveNormalizada.get(chave);
+    if (existente) {
+      existente.quantidade += 1;
+    } else {
+      porChaveNormalizada.set(chave, { nome: categoria, quantidade: 1 });
+    }
   }
 
-  return Array.from(contagemPorCategoria.entries()).map(([nome, quantidade]) => ({
-    nome,
-    quantidade,
-  }));
+  return Array.from(porChaveNormalizada.values());
+}
+
+export interface ResultadoReordenacaoDrag<T> {
+  readonly listaAtualizada: readonly T[];
+  readonly itensAlterados: readonly T[];
+}
+
+export function reordenarItensPorDrag<
+  T extends { readonly id: string; readonly ordemExibicao: number },
+>(
+  itens: readonly T[],
+  idOrigem: string,
+  idDestino: string,
+): ResultadoReordenacaoDrag<T> | null {
+  if (idOrigem === idDestino) return null;
+  const indiceOrigem = itens.findIndex((item) => item.id === idOrigem);
+  const indiceDestino = itens.findIndex((item) => item.id === idDestino);
+  if (indiceOrigem < 0 || indiceDestino < 0) return null;
+
+  const copia = [...itens];
+  const [movido] = copia.splice(indiceOrigem, 1);
+  if (!movido) return null;
+  copia.splice(indiceDestino, 0, movido);
+
+  const itensAlterados: T[] = [];
+  const listaAtualizada = copia.map((item, indice) => {
+    const novaOrdem = indice + 1;
+    if (item.ordemExibicao === novaOrdem) {
+      return item;
+    }
+    const atualizado = { ...item, ordemExibicao: novaOrdem };
+    itensAlterados.push(atualizado);
+    return atualizado;
+  });
+
+  if (itensAlterados.length === 0) return null;
+  return { listaAtualizada, itensAlterados };
 }
 
 function correspondeAoTermo(item: ItemCatalogoFiltravel, termoNormalizado: string): boolean {
@@ -167,8 +207,15 @@ export function filtrarEOrdenarCatalogo(
 ): readonly ItemCatalogoFiltravel[] {
   const termoNormalizado = normalizarTextoBusca(criterios.termoBusca);
 
+  const categoriaSelecionadaNormalizada = criterios.categoriaSelecionada
+    ? normalizarTextoBusca(criterios.categoriaSelecionada)
+    : null;
+
   const filtrados = itens.filter((item) => {
-    if (criterios.categoriaSelecionada && item.categoria !== criterios.categoriaSelecionada) {
+    if (
+      categoriaSelecionadaNormalizada &&
+      normalizarTextoBusca(item.categoria ?? "") !== categoriaSelecionadaNormalizada
+    ) {
       return false;
     }
     return correspondeAoTermo(item, termoNormalizado);

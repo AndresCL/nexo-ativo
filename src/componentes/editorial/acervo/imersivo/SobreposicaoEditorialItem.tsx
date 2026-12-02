@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Check, ChevronDown, Heart, Send } from "lucide-react";
 import { motion } from "motion/react";
 import { obterRotuloDisponibilidade } from "@/dominio/editorial/disponibilidadeCatalogo";
@@ -32,6 +33,7 @@ export interface PropriedadesSobreposicaoEditorialItem {
   readonly aoAbrirDetalhes: () => void;
   readonly temProximoItem?: boolean;
   readonly aoIrParaProximoItem?: () => void;
+  readonly barraCategorias?: ReactNode;
 }
 
 export function SobreposicaoEditorialItem({
@@ -51,6 +53,7 @@ export function SobreposicaoEditorialItem({
   aoAbrirDetalhes,
   temProximoItem = false,
   aoIrParaProximoItem,
+  barraCategorias,
 }: PropriedadesSobreposicaoEditorialItem) {
   const ehProduto = "especificacoesCurtas" in item;
   const precoCentavos = ehProduto ? item.precoCentavos : item.precoBaseCentavos;
@@ -108,7 +111,12 @@ export function SobreposicaoEditorialItem({
       </div>
 
       {/* Coluna lateral direita: Curtir + Compartilhar */}
-      <div className="absolute right-3 bottom-28 z-20 flex flex-col items-center gap-4">
+      <div
+        className={combinarClasses(
+          "absolute right-3 z-20 flex flex-col items-center gap-4",
+          barraCategorias ? "bottom-[184px]" : "bottom-[152px]",
+        )}
+      >
         <button
           type="button"
           onClick={aoAlternarCurtida}
@@ -151,8 +159,12 @@ export function SobreposicaoEditorialItem({
         </button>
       </div>
 
-      {/* Rodapé comercial: Preço (20px) + CTA compacto */}
+      {/* Rodapé comercial: Categorias (opcional) + Preço (20px) + CTA compacto */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-5 pt-16 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        {barraCategorias ? (
+          <div className="pointer-events-auto mb-[22px]">{barraCategorias}</div>
+        ) : null}
+
         <div className="pointer-events-auto flex items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xl font-semibold tracking-tight text-white tabular-nums">

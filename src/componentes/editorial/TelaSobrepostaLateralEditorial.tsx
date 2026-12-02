@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import {
   gerarVariaveisCssCatalogoEditorial,
@@ -75,7 +76,7 @@ export function TelaSobrepostaLateralEditorial({
     aoRetornarFoco();
   }, [aberto, aoRetornarFoco]);
 
-  return (
+  const conteudo = (
     <AnimatePresence>
       {aberto ? (
         <motion.div
@@ -104,5 +105,7 @@ export function TelaSobrepostaLateralEditorial({
       ) : null}
     </AnimatePresence>
   );
+
+  return containerPortal ? createPortal(conteudo, containerPortal) : conteudo;
 }
 

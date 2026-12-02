@@ -104,7 +104,7 @@ export function BottomSheetEditorialBase({
     }
   }
 
-  const { containerPortal } = useAmbienteVitrine();
+  const { containerPortal, modoPrevia } = useAmbienteVitrine();
   const estaContido = containerPortal !== null;
 
   const tipografia = obterDescritorTipografiaEditorial(pagina.tipografiaId);
@@ -122,7 +122,7 @@ export function BottomSheetEditorialBase({
   return (
     <DialogoPrimitivo.Root
       open={aberto}
-      modal={!estaContido}
+      modal={!modoPrevia}
       onOpenChange={(abrir) => !abrir && aoFechar()}
     >
       <DialogoPrimitivo.Portal container={containerPortal ?? undefined}>
@@ -148,9 +148,9 @@ export function BottomSheetEditorialBase({
           style={variaveisPaleta}
           aria-describedby={ariaDescribedBy}
           data-testid={dataTestId}
-          onInteractOutside={estaContido ? (evento) => evento.preventDefault() : undefined}
+          onInteractOutside={modoPrevia ? (evento) => evento.preventDefault() : undefined}
           onEscapeKeyDown={
-            estaContido
+            modoPrevia
               ? (evento) => {
                   if (!containerPortal?.contains(document.activeElement)) {
                     evento.preventDefault();
