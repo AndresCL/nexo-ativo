@@ -1,11 +1,15 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, MessageSquare } from "lucide-react";
 import { Botao } from "@/componentes/interface/Botao";
 import { CartaoSuperficie } from "@/componentes/interface/CartaoSuperficie";
-import { CATALOGO_PLANOS_FLUXO } from "@/dominio/assinaturas/tiposAssinaturaAsaas";
+import {
+  CATALOGO_PLANOS_FLUXO,
+  obterOfertaComercialPlano,
+  type CicloCobrancaContratacao,
+} from "@/dominio/assinaturas/tiposAssinaturaAsaas";
 import { ValorMonetarioCentavos } from "@/dominio/objetos-valor/valorMonetarioCentavos";
 import { RevelacaoScroll } from "./RevelacaoScroll";
 
@@ -17,12 +21,21 @@ const ESTILO_BRILHO_CTA_ESCURO = {
  * Seção de planos alimentada diretamente por CATALOGO_PLANOS_FLUXO.
  */
 export function SecaoPlanos() {
+  const [cicloSelecionado, setCicloSelecionado] = useState<CicloCobrancaContratacao>("anual");
+
   const planoPro = CATALOGO_PLANOS_FLUXO.pro;
   const planoEmpresarial = CATALOGO_PLANOS_FLUXO.personalizado;
 
-  const valorProMensal = ValorMonetarioCentavos.deCentavos(
-    planoPro.mensalidadeCentavos,
+  const ofertaParcelada = obterOfertaComercialPlano("pro", cicloSelecionado, "parcelado");
+  const ofertaAVista = obterOfertaComercialPlano("pro", cicloSelecionado, "a_vista");
+
+  const valorParcela = ValorMonetarioCentavos.deCentavos(
+    ofertaParcelada?.valorParcelaCentavos ?? planoPro.mensalidadeCentavos,
   ).formatarMoedaBrasileira();
+  const valorAVista = ValorMonetarioCentavos.deCentavos(
+    ofertaAVista?.valorTotalCentavos ?? planoPro.mensalidadeCentavos * 12,
+  ).formatarMoedaBrasileira();
+  const qtdParcelas = ofertaParcelada?.quantidadeParcelas ?? 12;
 
   function abrirChatCrisp() {
     if (typeof window !== "undefined") {
@@ -61,18 +74,49 @@ export function SecaoPlanos() {
                     Plano {planoPro.nome}
                   </h3>
                   <span className="rounded-full bg-mineral-950 px-3 py-1 text-[11px] font-semibold text-white">
-                    Até {planoPro.limiteProfissionaisAtivos} profissionais
+                    Recomendado
                   </span>
                 </div>
 
-                <div className="mt-5 flex items-baseline gap-1.5">
-                  <span className="text-4xl font-bold tracking-tight text-mineral-950">
-                    {valorProMensal}
-                  </span>
-                  <span className="text-sm font-medium text-neutral-500">/mês</span>
+                <div className="mt-5 inline-flex rounded-xl border border-neutral-200 bg-neutral-100/80 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setCicloSelecionado("anual")}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      cicloSelecionado === "anual"
+                        ? "bg-mineral-950 text-white"
+                        : "text-neutral-600 hover:text-mineral-950"
+                    }`}
+                  >
+                    Anual · Economize R$ 240
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCicloSelecionado("semestral")}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      cicloSelecionado === "semestral"
+                        ? "bg-mineral-950 text-white"
+                        : "text-neutral-600 hover:text-mineral-950"
+                    }`}
+                  >
+                    Semestral
+                  </button>
                 </div>
-                <p className="mt-1 text-xs text-neutral-500">
-                  Cancele quando quiser · Prévia privada gratuita antes de pagar
+
+                <div className="mt-4 flex flex-wrap items-baseline gap-2">
+                  <span className="text-base font-semibold text-neutral-500">
+                    {qtdParcelas}x de
+                  </span>
+                  <span className="text-4xl font-bold tracking-tight text-mineral-950">
+                    {valorParcela}
+                  </span>
+                  <span className="self-center rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-700">
+                    sem juros
+                  </span>
+                </div>
+                <p className="mt-1.5 text-xs text-neutral-600">
+                  ou <strong className="text-mineral-950">{valorAVista} à vista no Pix</strong> (+5%
+                  off)
                 </p>
 
                 <ul className="mt-6 space-y-2.5">

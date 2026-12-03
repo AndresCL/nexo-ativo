@@ -76,13 +76,24 @@ export async function executarRestabelecimentoAssinaturaAsaas(
   }
 
   const planoDefinicao = CATALOGO_PLANOS_FLUXO[resumo.planoCodigo] ?? CATALOGO_PLANOS_FLUXO.pro;
+  const assinaturaAnterior = docAssinatura.exists
+    ? (docAssinatura.data() as Partial<RegistroAssinaturaAsaas>)
+    : null;
+
+  // Preserva o valor mensal originalmente contratado (ex.: legados R$ 67 ou R$ 87) para não reajustar clientes antigos
+  const valorMensalPreservadoCentavos =
+    typeof assinaturaAnterior?.valorMensalCentavos === "number" &&
+    Number.isFinite(assinaturaAnterior.valorMensalCentavos) &&
+    assinaturaAnterior.valorMensalCentavos > 0
+      ? Math.round(assinaturaAnterior.valorMensalCentavos)
+      : planoDefinicao.mensalidadeCentavos;
 
   // Cria a nova assinatura no Asaas com nextDueDate agendado para o término da vigência paga
   const resultadoAssinatura = await provedorAsaas.criarAssinatura({
     organizacaoId,
     clienteAsaasId: cliente.clienteAsaasId,
-    valorMensalReais: planoDefinicao.mensalidadeCentavos / 100,
-    descricao: `Assinatura Fluxo Editorial — Plano ${planoDefinicao.nome}`,
+    valorMensalReais: valorMensalPreservadoCentavos / 100,
+    descricao: `Assinatura Nexo Ativo — Plano ${planoDefinicao.nome}`,
     dataPrimeiroVencimentoIso: vigenciaAteIso.slice(0, 10),
   });
 
@@ -93,10 +104,13 @@ export async function executarRestabelecimentoAssinaturaAsaas(
     organizacaoId,
     assinaturaAsaasId: resultadoAssinatura.assinaturaAsaasId,
     planoCodigo: resumo.planoCodigo,
-    valorMensalCentavos: planoDefinicao.mensalidadeCentavos,
+    cicloCobranca: assinaturaAnterior?.cicloCobranca ?? "mensal",
+    modalidadePagamento: assinaturaAnterior?.modalidadePagamento ?? "recorrente",
+    valorMensalCentavos: valorMensalPreservadoCentavos,
     situacaoAsaas: "ACTIVE",
     situacaoInterna: "ativa",
     proximoVencimentoIso: vigenciaAteIso.slice(0, 10),
+    vigenciaAteIso: vigenciaAteIso.slice(0, 10),
     contratouImplantacaoAssistida: false,
     criadoEmIso: docAssinatura.exists ? (docAssinatura.data()?.criadoEmIso ?? agoraIso) : agoraIso,
     atualizadoEmIso: agoraIso,

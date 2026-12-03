@@ -1,6 +1,8 @@
 import type { Firestore } from "firebase-admin/firestore";
 import {
   CATALOGO_PLANOS_FLUXO,
+  obterOfertaComercialPlano,
+  podeRenovarContratoAtual,
   type CobrancaHistoricoAsaas,
   type RegistroAssinaturaAsaas,
   type RegistroClienteAsaas,
@@ -36,13 +38,26 @@ export async function executarCriacaoAssinaturaAsaas(
     throw new ErroValidacaoDominio(mensagem, "DADOS_ASSINATURA_INVALIDOS");
   }
 
-  const { organizacaoId, planoCodigo, contratarImplantacaoAssistida, dadosFiscais } =
-    validacao.data;
+  const {
+    organizacaoId,
+    planoCodigo,
+    cicloCobranca,
+    modalidadePagamento,
+    quantidadeParcelas: quantidadeParcelasSolicitadas,
+    contratarImplantacaoAssistida,
+    dadosFiscais,
+  } = validacao.data;
 
   const refOrg = bancoDados.collection("organizacoes").doc(organizacaoId);
   const refMembro = refOrg.collection("membros").doc(usuario.uid);
+  const refAssinaturaGlobal = bancoDados.collection("assinaturas").doc(organizacaoId);
+  const refClienteGlobal = bancoDados.collection("clientesAsaas").doc(organizacaoId);
 
-  const [docOrg, docMembro] = await Promise.all([refOrg.get(), refMembro.get()]);
+  const [docOrg, docMembro, docAssinaturaAtual] = await Promise.all([
+    refOrg.get(),
+    refMembro.get(),
+    refAssinaturaGlobal.get(),
+  ]);
 
   if (!docOrg.exists) {
     throw new ErroValidacaoDominio(
@@ -53,19 +68,37 @@ export async function executarCriacaoAssinaturaAsaas(
 
   const organizacao = docOrg.data() as Organizacao;
   const membro = docMembro.exists ? (docMembro.data() as MembroOrganizacao) : null;
+  const assinaturaAtual = docAssinaturaAtual.exists
+    ? (docAssinaturaAtual.data() as RegistroAssinaturaAsaas)
+    : null;
 
   exigirPermissaoOrganizacao(usuario, organizacao, membro, "gerenciar_assinatura");
 
   const definicaoPlano = CATALOGO_PLANOS_FLUXO[planoCodigo];
-  if (!definicaoPlano) {
-    throw new ErroValidacaoDominio("Plano selecionado inválido.", "PLANO_INVALIDO");
+  const oferta = obterOfertaComercialPlano(planoCodigo, cicloCobranca, modalidadePagamento);
+  if (!definicaoPlano || !oferta) {
+    throw new ErroValidacaoDominio("Plano ou oferta selecionada inválida.", "PLANO_INVALIDO");
   }
 
-  // Se a organização já possui assinatura pagante ativa e regular, não permite duplicar contratos.
-  // Organizações em cortesia podem contratar uma assinatura recorrente normalmente.
+  const agora = new Date();
+  const agoraIso = agora.toISOString();
+  const dataHojeIso = agoraIso.slice(0, 10);
+
+  const ehRenovacaoAntecipada =
+    (organizacao.resumoDireitosPlano.situacaoAssinatura === "ativa" ||
+      organizacao.resumoDireitosPlano.situacaoAssinatura === "em_carencia") &&
+    organizacao.resumoDireitosPlano.origemAssinatura === "gateway" &&
+    podeRenovarContratoAtual(
+      assinaturaAtual,
+      organizacao.resumoDireitosPlano.vigenciaAteIso,
+      agora,
+    );
+
+  // Se a organização já possui assinatura pagante ativa e fora da janela de renovação, bloqueia duplicação.
   if (
     organizacao.resumoDireitosPlano.situacaoAssinatura === "ativa" &&
-    organizacao.resumoDireitosPlano.origemAssinatura !== "cortesia"
+    organizacao.resumoDireitosPlano.origemAssinatura !== "cortesia" &&
+    !ehRenovacaoAntecipada
   ) {
     throw new ErroValidacaoDominio(
       "A organização já possui uma assinatura ativa e regular.",
@@ -73,19 +106,26 @@ export async function executarCriacaoAssinaturaAsaas(
     );
   }
 
-  // Se a organização está cancelada, mas ainda possui período de vigência restante já pago,
-  // impede criar nova cobrança antecipada duplicando o ciclo em curso
+  // Se a organização está cancelada, mas ainda possui período de vigência restante já pago
+  // fora da janela de renovação, impede criar cobrança antecipada desnecessária.
   const vigenciaAtualIso = organizacao.resumoDireitosPlano.vigenciaAteIso;
-  const hojeIso = new Date().toISOString().slice(0, 10);
   if (
     organizacao.resumoDireitosPlano.situacaoAssinatura === "cancelada" &&
     vigenciaAtualIso &&
-    vigenciaAtualIso.slice(0, 10) >= hojeIso
+    vigenciaAtualIso.slice(0, 10) >= dataHojeIso &&
+    !podeRenovarContratoAtual(assinaturaAtual, vigenciaAtualIso, agora)
   ) {
     throw new ErroValidacaoDominio(
-      `A organização já possui acesso ativo garantido até ${vigenciaAtualIso.slice(0, 10)}. Não é necessário contratar um novo plano até o término do ciclo.`,
+      `A organização já possui acesso ativo garantido até ${vigenciaAtualIso.slice(0, 10)}. Não é necessário contratar um novo plano até próximo ao término do ciclo.`,
       "VIGENCIA_PAGA_ATIVA",
     );
+  }
+
+  // Remove cobrança/parcelamento PENDING anterior para evitar faturas duplicadas no Asaas
+  if (assinaturaAtual?.parcelamentoPendenteId) {
+    await provedorAsaas.removerParcelamento(assinaturaAtual.parcelamentoPendenteId);
+  } else if (assinaturaAtual?.cobrancaPendenteId) {
+    await provedorAsaas.removerCobranca(assinaturaAtual.cobrancaPendenteId);
   }
 
   // Obter ou criar o cliente no Asaas
@@ -94,16 +134,30 @@ export async function executarCriacaoAssinaturaAsaas(
     dadosFiscais,
   });
 
-  const agora = new Date();
-  const agoraIso = agora.toISOString();
-  const dataHojeIso = agoraIso.slice(0, 10);
+  const rotuloCiclo = oferta.ciclo === "anual" ? "Anual" : "Semestral";
+  const formaPagamentoCobranca = oferta.modalidade === "a_vista" ? "PIX" : "CREDIT_CARD";
+  const parcelasEfetivas =
+    oferta.modalidade === "a_vista"
+      ? 1
+      : Math.min(
+          Math.max(1, quantidadeParcelasSolicitadas ?? oferta.quantidadeParcelas),
+          oferta.mesesCobertura,
+        );
+  const valorParcelaEfetivoCentavos = Math.round(oferta.valorTotalCentavos / parcelasEfetivas);
+  const rotuloModalidade =
+    oferta.modalidade === "a_vista"
+      ? "à vista no Pix"
+      : parcelasEfetivas === 1
+        ? "1x no cartão"
+        : `${parcelasEfetivas}x no cartão`;
 
-  // Criar assinatura recorrente
-  const resultadoAssinatura = await provedorAsaas.criarAssinatura({
+  const resultadoCobranca = await provedorAsaas.criarCobrancaCartao({
     organizacaoId,
     clienteAsaasId,
-    valorMensalReais: definicaoPlano.mensalidadeCentavos / 100,
-    descricao: `Assinatura Fluxo Editorial — Plano ${definicaoPlano.nome}`,
+    valorTotalReais: oferta.valorTotalCentavos / 100,
+    quantidadeParcelas: parcelasEfetivas,
+    formaPagamento: formaPagamentoCobranca,
+    descricao: `Plano ${definicaoPlano.nome} ${rotuloCiclo} (${rotuloModalidade}) — Nexo Ativo`,
   });
 
   let urlFaturaImplantacao: string | undefined;
@@ -117,8 +171,8 @@ export async function executarCriacaoAssinaturaAsaas(
     urlFaturaImplantacao = resultadoImplantacao.urlFaturaOuCheckout;
   }
 
-  const refAssinaturaGlobal = bancoDados.collection("assinaturas").doc(organizacaoId);
-  const refClienteGlobal = bancoDados.collection("clientesAsaas").doc(organizacaoId);
+  const identificadorContrato =
+    resultadoCobranca.parcelamentoAsaasId ?? resultadoCobranca.cobrancaAsaasId;
 
   await bancoDados.runTransaction(async (transacao) => {
     const registroCliente: RegistroClienteAsaas = {
@@ -133,67 +187,87 @@ export async function executarCriacaoAssinaturaAsaas(
     const registroAssinatura: RegistroAssinaturaAsaas = {
       id: organizacaoId,
       organizacaoId,
-      assinaturaAsaasId: resultadoAssinatura.assinaturaAsaasId,
+      cobrancaAsaasId: resultadoCobranca.cobrancaAsaasId,
+      ...(resultadoCobranca.parcelamentoAsaasId
+        ? { parcelamentoAsaasId: resultadoCobranca.parcelamentoAsaasId }
+        : {}),
+      cobrancaPendenteId: resultadoCobranca.cobrancaAsaasId,
+      ...(resultadoCobranca.parcelamentoAsaasId
+        ? { parcelamentoPendenteId: resultadoCobranca.parcelamentoAsaasId }
+        : {}),
+      ...(assinaturaAtual?.ultimoContratoAtivadoId
+        ? { ultimoContratoAtivadoId: assinaturaAtual.ultimoContratoAtivadoId }
+        : {}),
       planoCodigo,
-      valorMensalCentavos: definicaoPlano.mensalidadeCentavos,
-      situacaoAsaas: resultadoAssinatura.situacao,
-      situacaoInterna: "pendente_contratacao",
-      ...(resultadoAssinatura.urlFaturaOuCheckout
-        ? { urlFaturaOuCheckout: resultadoAssinatura.urlFaturaOuCheckout }
+      cicloCobranca: oferta.ciclo,
+      modalidadePagamento: oferta.modalidade,
+      quantidadeParcelas: parcelasEfetivas,
+      valorTotalCicloCentavos: oferta.valorTotalCentavos,
+      valorMensalCentavos: oferta.valorMensalEquivalenteCentavos,
+      situacaoAsaas: resultadoCobranca.situacao,
+      situacaoInterna: ehRenovacaoAntecipada
+        ? organizacao.resumoDireitosPlano.situacaoAssinatura
+        : "pendente_contratacao",
+      ...(resultadoCobranca.urlFaturaOuCheckout
+        ? { urlFaturaOuCheckout: resultadoCobranca.urlFaturaOuCheckout }
         : {}),
       contratouImplantacaoAssistida: contratarImplantacaoAssistida,
       ...(definicaoPlano.valorImplantacaoAssistidaCentavos
         ? { valorImplantacaoCentavos: definicaoPlano.valorImplantacaoAssistidaCentavos }
         : {}),
-      ...(resultadoAssinatura.proximoVencimento
-        ? { proximoVencimentoIso: resultadoAssinatura.proximoVencimento }
+      ...(resultadoCobranca.dataVencimento
+        ? { proximoVencimentoIso: resultadoCobranca.dataVencimento }
         : {}),
-      criadoEmIso: agoraIso,
+      ...(assinaturaAtual?.vigenciaAteIso ? { vigenciaAteIso: assinaturaAtual.vigenciaAteIso } : {}),
+      criadoEmIso: assinaturaAtual?.criadoEmIso ?? agoraIso,
       atualizadoEmIso: agoraIso,
     };
 
     transacao.set(refClienteGlobal, registroCliente, { merge: true });
     transacao.set(refAssinaturaGlobal, registroAssinatura, { merge: true });
 
-    // Uma nova assinatura criada em estado pendente não libera publicação pública
-    // até que o primeiro pagamento seja confirmado/compensado no Asaas.
-    transacao.update(refOrg, {
-      "resumoDireitosPlano.planoCodigo": planoCodigo,
-      "resumoDireitosPlano.situacaoAssinatura": "pendente_contratacao",
-      "resumoDireitosPlano.origemAssinatura": "gateway",
-      "resumoDireitosPlano.limiteProfissionaisAtivos": definicaoPlano.limiteProfissionaisAtivos,
-      "resumoDireitosPlano.limiteEnviosEmailMensal": definicaoPlano.limiteEnviosEmailMensal,
-      "resumoDireitosPlano.permitePublicacaoPublica": false,
-      atualizadoEmIso: agoraIso,
-    });
-
-    if (resultadoAssinatura.cobrancaInicialId) {
-      const refCobrancaInicial = refOrg
-        .collection("cobrancasAsaas")
-        .doc(resultadoAssinatura.cobrancaInicialId);
-      const cobrancaParaSalvar: CobrancaHistoricoAsaas = {
-        id: resultadoAssinatura.cobrancaInicialId,
-        organizacaoId,
-        cobrancaAsaasId: resultadoAssinatura.cobrancaInicialId,
-        assinaturaAsaasId: resultadoAssinatura.assinaturaAsaasId,
-        valorCentavos: definicaoPlano.mensalidadeCentavos,
-        formaPagamento: "UNDEFINED",
-        situacao: "PENDING",
-        dataVencimentoIso: resultadoAssinatura.proximoVencimento ?? dataHojeIso,
-        ...(resultadoAssinatura.urlFaturaOuCheckout
-          ? { urlFaturaOuComprovante: resultadoAssinatura.urlFaturaOuCheckout }
-          : {}),
-        criadoEmIso: agoraIso,
+    // Na renovação antecipada, preserva a situação ativa e a vitrine no ar até a confirmação do pagamento.
+    if (!ehRenovacaoAntecipada) {
+      transacao.update(refOrg, {
+        "resumoDireitosPlano.planoCodigo": planoCodigo,
+        "resumoDireitosPlano.situacaoAssinatura": "pendente_contratacao",
+        "resumoDireitosPlano.origemAssinatura": "gateway",
+        "resumoDireitosPlano.limiteProfissionaisAtivos": definicaoPlano.limiteProfissionaisAtivos,
+        "resumoDireitosPlano.limiteEnviosEmailMensal": definicaoPlano.limiteEnviosEmailMensal,
+        "resumoDireitosPlano.permitePublicacaoPublica": false,
         atualizadoEmIso: agoraIso,
-      };
-      transacao.set(refCobrancaInicial, cobrancaParaSalvar, { merge: true });
+      });
     }
+
+    const refCobrancaInicial = refOrg
+      .collection("cobrancasAsaas")
+      .doc(resultadoCobranca.cobrancaAsaasId);
+    const cobrancaParaSalvar: CobrancaHistoricoAsaas = {
+      id: resultadoCobranca.cobrancaAsaasId,
+      organizacaoId,
+      cobrancaAsaasId: resultadoCobranca.cobrancaAsaasId,
+      ...(resultadoCobranca.parcelamentoAsaasId
+        ? { parcelamentoAsaasId: resultadoCobranca.parcelamentoAsaasId }
+        : {}),
+      numeroParcela: 1,
+      mesesCobertura: parcelasEfetivas === 1 ? oferta.mesesCobertura : 1,
+      valorCentavos: valorParcelaEfetivoCentavos,
+      formaPagamento: formaPagamentoCobranca,
+      situacao: "PENDING",
+      dataVencimentoIso: resultadoCobranca.dataVencimento ?? dataHojeIso,
+      ...(resultadoCobranca.urlFaturaOuCheckout
+        ? { urlFaturaOuComprovante: resultadoCobranca.urlFaturaOuCheckout }
+        : {}),
+      criadoEmIso: agoraIso,
+      atualizadoEmIso: agoraIso,
+    };
+    transacao.set(refCobrancaInicial, cobrancaParaSalvar, { merge: true });
   });
 
   return {
-    assinaturaId: resultadoAssinatura.assinaturaAsaasId,
-    urlCheckoutOuFatura: resultadoAssinatura.urlFaturaOuCheckout,
+    assinaturaId: identificadorContrato,
+    urlCheckoutOuFatura: resultadoCobranca.urlFaturaOuCheckout,
     ...(urlFaturaImplantacao ? { urlFaturaImplantacao } : {}),
-    situacao: resultadoAssinatura.situacao,
+    situacao: resultadoCobranca.situacao,
   };
 }

@@ -1,10 +1,14 @@
 import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import {
+  adicionarMesesDataIso,
   CATALOGO_PLANOS_FLUXO,
   converterReaisParaCentavosInteiros,
   mapearSituacaoCobrancaParaAssinatura,
+  obterMesesCoberturaCiclo,
+  type CicloCobrancaPlano,
   type CobrancaHistoricoAsaas,
   type FormaPagamentoAsaas,
+  type RegistroAssinaturaAsaas,
   type SituacaoCobrancaAsaas,
 } from "../../../src/dominio/assinaturas/tiposAssinaturaAsaas";
 import type {
@@ -113,35 +117,104 @@ export async function executarProcessamentoWebhookAsaasTransacional(
     }
 
     const organizacao = docOrg.data() as Organizacao;
-    const dadosAssinatura = docAssinatura.exists ? docAssinatura.data() : null;
+    const dadosAssinatura = docAssinatura.exists
+      ? (docAssinatura.data() as Partial<RegistroAssinaturaAsaas>)
+      : null;
+
+    const dataHoje = agoraIso.split("T")[0] ?? agoraIso;
+    const vigenciaExistenteIso =
+      dadosAssinatura?.vigenciaAteIso || organizacao.resumoDireitosPlano.vigenciaAteIso;
+    const temVigenciaExistenteFutura = Boolean(
+      vigenciaExistenteIso && vigenciaExistenteIso.slice(0, 10) >= dataHoje,
+    );
+
+    const pagamentoPertenceContratoPlano = Boolean(
+      pagamento &&
+        (pagamento.subscription ||
+          (dadosAssinatura &&
+            (pagamento.id === dadosAssinatura.cobrancaAsaasId ||
+              pagamento.id === dadosAssinatura.cobrancaPendenteId ||
+              (pagamento.installment &&
+                (pagamento.installment === dadosAssinatura.parcelamentoAsaasId ||
+                  pagamento.installment === dadosAssinatura.parcelamentoPendenteId))))),
+    );
+
+    const cicloAssinatura: CicloCobrancaPlano = dadosAssinatura?.cicloCobranca ?? "mensal";
+    const mesesDoCiclo = obterMesesCoberturaCiclo(cicloAssinatura);
+    const ehCobrancaAVistaLongoPrazo =
+      !pagamento?.subscription &&
+      !pagamento?.installment &&
+      dadosAssinatura?.modalidadePagamento === "a_vista" &&
+      mesesDoCiclo > 1;
 
     let novaSituacaoAssinatura = organizacao.resumoDireitosPlano.situacaoAssinatura;
+    let proximaVigenciaAteIso = vigenciaExistenteIso;
+    let ultimoContratoAtivadoId = dadosAssinatura?.ultimoContratoAtivadoId;
 
     if (pagamento) {
       const situacaoCobranca = pagamento.status as SituacaoCobrancaAsaas;
-      if (situacaoCobranca === "PENDING") {
-        if (
-          organizacao.resumoDireitosPlano.situacaoAssinatura === "ativa" ||
-          dadosAssinatura?.situacaoInterna === "ativa"
-        ) {
-          // Se a assinatura já está ativa, faturas pendentes do próximo ciclo de renovação
-          // não rebaixam a situação da assinatura. Ela permanece ativa.
+      const ehEstornoOuChargeback =
+        situacaoCobranca === "REFUNDED" ||
+        situacaoCobranca === "CHARGEBACK_REQUESTED" ||
+        situacaoCobranca === "CHARGEBACK_DISPUTE";
+      const ehPagamentoConfirmado =
+        situacaoCobranca === "CONFIRMED" || situacaoCobranca === "RECEIVED";
+      const ehFalhaOuExpiracaoFatura =
+        situacaoCobranca === "OVERDUE" ||
+        eventoTipo === "PAYMENT_DELETED" ||
+        eventoTipo === "PAYMENT_REPROVED_BY_RISK_ANALYSIS" ||
+        eventoTipo === "PAYMENT_CREDIT_CARD_CAPTURE_REFUSED";
+
+      if (pagamentoPertenceContratoPlano) {
+        if (ehEstornoOuChargeback) {
+          // Estorno ou chargeback invalida imediatamente a vigência e revoga o acesso
+          novaSituacaoAssinatura = situacaoCobranca === "REFUNDED" ? "cancelada" : "inadimplente";
+          proximaVigenciaAteIso = undefined;
+        } else if (ehPagamentoConfirmado) {
           novaSituacaoAssinatura = "ativa";
-        } else if (dadosAssinatura?.situacaoInterna === "pendente_contratacao") {
-          novaSituacaoAssinatura = "pendente_contratacao";
+
+          // Para contratos semestrais/anuais (POST /payments), estende a vigência UMA única vez por contrato/parcelamento
+          if (!pagamento.subscription) {
+            const identificadorContrato = pagamento.installment || pagamento.id;
+            if (ultimoContratoAtivadoId !== identificadorContrato) {
+              const dataBaseVigencia =
+                temVigenciaExistenteFutura && vigenciaExistenteIso
+                  ? vigenciaExistenteIso.slice(0, 10)
+                  : dataHoje;
+              proximaVigenciaAteIso = adicionarMesesDataIso(dataBaseVigencia, mesesDoCiclo);
+              ultimoContratoAtivadoId = identificadorContrato;
+            }
+          }
+        } else if (situacaoCobranca === "PENDING" || situacaoCobranca === "AWAITING_RISK_ANALYSIS") {
+          if (
+            organizacao.resumoDireitosPlano.situacaoAssinatura === "ativa" ||
+            dadosAssinatura?.situacaoInterna === "ativa"
+          ) {
+            novaSituacaoAssinatura = "ativa";
+          } else if (dadosAssinatura?.situacaoInterna === "pendente_contratacao") {
+            novaSituacaoAssinatura = "pendente_contratacao";
+          } else if (
+            organizacao.resumoDireitosPlano.situacaoAssinatura === "cancelada" ||
+            organizacao.resumoDireitosPlano.situacaoAssinatura === "inadimplente" ||
+            organizacao.resumoDireitosPlano.situacaoAssinatura === "suspensa"
+          ) {
+            novaSituacaoAssinatura = organizacao.resumoDireitosPlano.situacaoAssinatura;
+          } else {
+            novaSituacaoAssinatura = "pendente_contratacao";
+          }
         } else if (
-          organizacao.resumoDireitosPlano.situacaoAssinatura === "cancelada" ||
-          organizacao.resumoDireitosPlano.situacaoAssinatura === "inadimplente" ||
-          organizacao.resumoDireitosPlano.situacaoAssinatura === "suspensa"
+          ehFalhaOuExpiracaoFatura &&
+          !pagamento.subscription &&
+          temVigenciaExistenteFutura &&
+          organizacao.resumoDireitosPlano.situacaoAssinatura === "ativa"
         ) {
-          novaSituacaoAssinatura = organizacao.resumoDireitosPlano.situacaoAssinatura;
+          // Fatura de renovação antecipada não paga/recusada não derruba a vigência atual já paga
+          novaSituacaoAssinatura = "ativa";
         } else {
-          novaSituacaoAssinatura = "pendente_contratacao";
+          novaSituacaoAssinatura = mapearSituacaoCobrancaParaAssinatura(situacaoCobranca);
         }
-      } else {
-        novaSituacaoAssinatura = mapearSituacaoCobrancaParaAssinatura(situacaoCobranca);
+        situacaoFinalCalculada = novaSituacaoAssinatura;
       }
-      situacaoFinalCalculada = novaSituacaoAssinatura;
 
       if (eventoTipo === "PAYMENT_DELETED") {
         if (refCobrancaHistorico) {
@@ -160,6 +233,13 @@ export async function executarProcessamentoWebhookAsaasTransacional(
           organizacaoId,
           cobrancaAsaasId: pagamento.id,
           ...(pagamento.subscription ? { assinaturaAsaasId: pagamento.subscription } : {}),
+          ...(pagamento.installment ? { parcelamentoAsaasId: pagamento.installment } : {}),
+          ...(typeof pagamento.installmentNumber === "number"
+            ? { numeroParcela: pagamento.installmentNumber }
+            : {}),
+          ...(pagamentoPertenceContratoPlano
+            ? { mesesCobertura: ehCobrancaAVistaLongoPrazo ? mesesDoCiclo : 1 }
+            : {}),
           valorCentavos: converterReaisParaCentavosInteiros(pagamento.value),
           ...(valorLiquidoCentavos !== undefined ? { valorLiquidoCentavos } : {}),
           formaPagamento: (pagamento.billingType as FormaPagamentoAsaas) || "UNDEFINED",
@@ -185,8 +265,8 @@ export async function executarProcessamentoWebhookAsaasTransacional(
       (dadosAssinatura?.planoCodigo as CodigoPlanoAssinatura | undefined) ||
       organizacao.resumoDireitosPlano.planoCodigo;
 
-    // Se a organização estava em avaliação inicial e recebemos pagamento ou evento de assinatura:
-    if (pagamento?.subscription || assinatura?.id) {
+    // Se a organização estava em avaliação inicial e recebemos pagamento de plano ou evento de assinatura:
+    if (pagamentoPertenceContratoPlano || assinatura?.id) {
       if (planoCodigo === "avaliacao_inicial") {
         planoCodigo = "pro";
       }
@@ -204,11 +284,9 @@ export async function executarProcessamentoWebhookAsaasTransacional(
       : undefined;
 
     const vigenciaAteIso =
-      dadosAssinatura?.vigenciaAteIso ||
-      dadosAssinatura?.proximoVencimentoIso ||
-      organizacao.resumoDireitosPlano.vigenciaAteIso;
+      proximaVigenciaAteIso ||
+      (pagamento?.subscription ? dadosAssinatura?.proximoVencimentoIso : undefined);
 
-    const dataHoje = agoraIso.split("T")[0] ?? agoraIso;
     const temVigenciaFutura = Boolean(
       vigenciaAteIso &&
         new Date(vigenciaAteIso).getTime() >= new Date(dataHoje).getTime(),
@@ -219,24 +297,26 @@ export async function executarProcessamentoWebhookAsaasTransacional(
       novaSituacaoAssinatura === "em_carencia" ||
       (novaSituacaoAssinatura === "cancelada" && temVigenciaFutura);
 
-    const novoResumoDireitosPlano: ResumoDireitosPlano = {
-      planoCodigo,
-      situacaoAssinatura: novaSituacaoAssinatura,
-      origemAssinatura: "gateway",
-      limiteProfissionaisAtivos: planoDefinicao.limiteProfissionaisAtivos,
-      limiteEnviosEmailMensal: planoDefinicao.limiteEnviosEmailMensal,
-      permitePublicacaoPublica: permitePublicacao,
-      ...(proximoInadimplenteDesde ? { inadimplenteDesde: proximoInadimplenteDesde } : {}),
-      ...(vigenciaAteIso ? { vigenciaAteIso } : {}),
-    };
+    if (pagamentoPertenceContratoPlano || assinatura?.id || !pagamento) {
+      const novoResumoDireitosPlano: ResumoDireitosPlano = {
+        planoCodigo,
+        situacaoAssinatura: novaSituacaoAssinatura,
+        origemAssinatura: "gateway",
+        limiteProfissionaisAtivos: planoDefinicao.limiteProfissionaisAtivos,
+        limiteEnviosEmailMensal: planoDefinicao.limiteEnviosEmailMensal,
+        permitePublicacaoPublica: permitePublicacao,
+        ...(proximoInadimplenteDesde ? { inadimplenteDesde: proximoInadimplenteDesde } : {}),
+        ...(vigenciaAteIso ? { vigenciaAteIso } : {}),
+      };
 
-    transacao.update(refOrg, {
-      resumoDireitosPlano: novoResumoDireitosPlano,
-      atualizadoEmIso: agoraIso,
-    });
+      transacao.update(refOrg, {
+        resumoDireitosPlano: novoResumoDireitosPlano,
+        atualizadoEmIso: agoraIso,
+      });
+    }
 
-    if (pagamento?.subscription) {
-      const valorCentavos = converterReaisParaCentavosInteiros(pagamento.value);
+    if (pagamento && pagamentoPertenceContratoPlano) {
+      const valorEventoCentavos = converterReaisParaCentavosInteiros(pagamento.value);
       const valorLiquidoEvento =
         typeof pagamento.netValue === "number" &&
         Number.isFinite(pagamento.netValue) &&
@@ -252,22 +332,57 @@ export async function executarProcessamentoWebhookAsaasTransacional(
           ? dadosAssinatura.valorLiquidoMensalCentavos
           : undefined;
 
-      // Prioriza o netValue definitivo de eventos RECEIVED/CONFIRMED; caso ainda não exista, usa o disponível
+      // Normaliza o valor líquido mensal equivalente (divide por mesesDoCiclo apenas no pagamento à vista longo prazo)
+      const valorLiquidoMensalEvento =
+        valorLiquidoEvento !== undefined
+          ? ehCobrancaAVistaLongoPrazo
+            ? Math.round(valorLiquidoEvento / mesesDoCiclo)
+            : valorLiquidoEvento
+          : undefined;
+
       const valorLiquidoMensalCentavos =
-        valorLiquidoEvento !== undefined && (pagamentoLiquidado || valorLiquidoExistente === undefined)
-          ? valorLiquidoEvento
+        valorLiquidoMensalEvento !== undefined &&
+        (pagamentoLiquidado || valorLiquidoExistente === undefined)
+          ? valorLiquidoMensalEvento
           : valorLiquidoExistente;
 
-      const registroAssinaturaParaSalvar = {
+      const valorMensalCalculado = pagamento.subscription
+        ? valorEventoCentavos > 0
+          ? valorEventoCentavos
+          : (dadosAssinatura?.valorMensalCentavos ?? 0)
+        : (dadosAssinatura?.valorMensalCentavos ??
+          (ehCobrancaAVistaLongoPrazo
+            ? Math.round(valorEventoCentavos / mesesDoCiclo)
+            : valorEventoCentavos));
+
+      const registroAssinaturaParaSalvar: Record<string, unknown> = {
         id: organizacaoId,
         organizacaoId,
-        assinaturaAsaasId: pagamento.subscription,
+        ...(pagamento.subscription ? { assinaturaAsaasId: pagamento.subscription } : {}),
+        ...(pagamento.installment ? { parcelamentoAsaasId: pagamento.installment } : {}),
+        cobrancaAsaasId: pagamento.id,
         planoCodigo,
-        valorMensalCentavos: valorCentavos > 0 ? valorCentavos : (dadosAssinatura?.valorMensalCentavos ?? 0),
+        cicloCobranca: cicloAssinatura,
+        ...(dadosAssinatura?.modalidadePagamento
+          ? { modalidadePagamento: dadosAssinatura.modalidadePagamento }
+          : pagamento.subscription
+            ? { modalidadePagamento: "recorrente" }
+            : {}),
+        valorMensalCentavos: valorMensalCalculado,
         ...(valorLiquidoMensalCentavos !== undefined ? { valorLiquidoMensalCentavos } : {}),
-        situacaoAsaas: "ACTIVE",
+        situacaoAsaas: pagamentoLiquidado ? "ACTIVE" : pagamento.status,
         situacaoInterna: novaSituacaoAssinatura,
         contratouImplantacaoAssistida: dadosAssinatura?.contratouImplantacaoAssistida ?? false,
+        ...(ultimoContratoAtivadoId ? { ultimoContratoAtivadoId } : {}),
+        ...(vigenciaAteIso
+          ? { vigenciaAteIso }
+          : { vigenciaAteIso: FieldValue.delete() }),
+        ...(pagamentoLiquidado
+          ? {
+              cobrancaPendenteId: FieldValue.delete(),
+              parcelamentoPendenteId: FieldValue.delete(),
+            }
+          : {}),
         ...(pagamento.dueDate ? { proximoVencimentoIso: pagamento.dueDate } : {}),
         ...(pagamento.invoiceUrl ? { urlFaturaOuCheckout: pagamento.invoiceUrl } : {}),
         criadoEmIso: dadosAssinatura?.criadoEmIso ?? agoraIso,

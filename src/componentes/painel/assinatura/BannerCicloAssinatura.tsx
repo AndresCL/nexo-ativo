@@ -96,7 +96,7 @@ export function BannerCicloAssinatura({
             </h2>
           </div>
           <p className="text-xs text-amber-900/80 max-w-2xl leading-relaxed">
-            Sua cobrança do Plano Pro já foi emitida. Assim que o pagamento for identificado (Pix é imediato, boleto em até 1 dia útil), sua vitrine será ativada automaticamente.
+            Sua cobrança do Plano Pro já foi emitida. Assim que o pagamento for aprovado (Pix é imediato), sua vitrine será ativada automaticamente.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -145,7 +145,7 @@ export function BannerCicloAssinatura({
           disabled={!podeGerenciar || processando}
           onClick={aoSolicitarReativacao}
         >
-          Contratar Plano Pro (R$ 87/mês) →
+          Contratar Plano Pro →
         </Botao>
       </div>
     );

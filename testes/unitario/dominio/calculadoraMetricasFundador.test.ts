@@ -119,7 +119,7 @@ describe("calculadoraMetricasFundador", () => {
     const resultado = calcularMetricasAssinaturaFundador(organizacoes, assinaturasAtivas);
 
     expect(resultado.assinaturasAtivas).toBe(1);
-    expect(resultado.receitaMensalRecorrenteCentavos).toBe(8700);
+    expect(resultado.receitaMensalRecorrenteCentavos).toBe(13700);
   });
 
   it("resolve origem efetiva e formata rótulo corretamente", () => {

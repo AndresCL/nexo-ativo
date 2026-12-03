@@ -1,3 +1,9 @@
+import {
+  calcularDiasRestantesVigencia,
+  DIAS_CARENCIA_APOS_VIGENCIA,
+  formatarRotuloContratoAssinatura,
+  type RegistroAssinaturaAsaas,
+} from "@/dominio/assinaturas/tiposAssinaturaAsaas";
 import { obterPoliticaPublicidade } from "@/dominio/publicidade/registroPoliticasPublicidade";
 import { extrairAnoMesReferenciaIso } from "@/dominio/email/tiposEmailTransacional";
 import type {
@@ -119,13 +125,30 @@ export async function carregarContextoPainelFundadorServidor(
   ]);
 
   const assinaturasAtivasPorOrg = new Map<string, AssinaturaRecorrenteAtiva>();
+  const rotuloContratoPorOrg = new Map<string, string>();
   const orgsSemLiquidoNaAssinatura = new Set<string>();
+  const agora = new Date();
   for (const docAssinatura of snapAssinaturasAtivas.docs) {
     const bruto = docAssinatura.data() as Record<string, unknown>;
     const organizacaoId =
       typeof bruto.organizacaoId === "string" && bruto.organizacaoId.trim()
         ? bruto.organizacaoId
         : docAssinatura.id;
+
+    // Para contratos semestrais/anuais (sem assinaturaAsaasId mensal), exclui do MRR ativo após expiração + carência
+    const ehMensalLegado =
+      typeof bruto.assinaturaAsaasId === "string" &&
+      bruto.assinaturaAsaasId.trim().length > 0 &&
+      (!bruto.cicloCobranca || bruto.cicloCobranca === "mensal");
+    const vigenciaAteIso =
+      typeof bruto.vigenciaAteIso === "string" ? bruto.vigenciaAteIso : undefined;
+    if (!ehMensalLegado && vigenciaAteIso) {
+      const diasRestantes = calcularDiasRestantesVigencia(vigenciaAteIso, agora);
+      if (diasRestantes !== null && diasRestantes < -DIAS_CARENCIA_APOS_VIGENCIA) {
+        continue;
+      }
+    }
+
     const valorBruto = Number(bruto.valorMensalCentavos ?? 0);
     const valorMensalCentavos =
       Number.isFinite(valorBruto) && valorBruto > 0 ? Math.round(valorBruto) : 0;
@@ -138,6 +161,24 @@ export async function carregarContextoPainelFundadorServidor(
     if (valorLiquidoMensalCentavos === undefined) {
       orgsSemLiquidoNaAssinatura.add(organizacaoId);
     }
+
+    rotuloContratoPorOrg.set(
+      organizacaoId,
+      formatarRotuloContratoAssinatura({
+        cicloCobranca: bruto.cicloCobranca as RegistroAssinaturaAsaas["cicloCobranca"],
+        modalidadePagamento:
+          bruto.modalidadePagamento as RegistroAssinaturaAsaas["modalidadePagamento"],
+        quantidadeParcelas:
+          typeof bruto.quantidadeParcelas === "number" ? bruto.quantidadeParcelas : undefined,
+        valorMensalCentavos,
+        valorTotalCicloCentavos:
+          typeof bruto.valorTotalCicloCentavos === "number"
+            ? bruto.valorTotalCicloCentavos
+            : undefined,
+        assinaturaAsaasId:
+          typeof bruto.assinaturaAsaasId === "string" ? bruto.assinaturaAsaasId : undefined,
+      }),
+    );
 
     assinaturasAtivasPorOrg.set(organizacaoId, {
       organizacaoId,
@@ -274,6 +315,12 @@ export async function carregarContextoPainelFundadorServidor(
       perfilPublicidade: obterPoliticaPublicidade(dados.perfilPublicidade).codigo,
       situacao: situacaoOrg,
       planoCodigo: planoCodigo ?? "avaliacao_inicial",
+      ...(rotuloContratoPorOrg.get(orgId) || rotuloContratoPorOrg.get(doc.id)
+        ? {
+            rotuloContratoAssinatura:
+              rotuloContratoPorOrg.get(orgId) ?? rotuloContratoPorOrg.get(doc.id),
+          }
+        : {}),
       situacaoAssinatura: situacaoAssinatura ?? "pendente_contratacao",
       ...(origemAssinaturaEfetiva ? { origemAssinatura: origemAssinaturaEfetiva } : {}),
       limiteProfissionaisAtivos: dados.resumoDireitosPlano?.limiteProfissionaisAtivos ?? 10,

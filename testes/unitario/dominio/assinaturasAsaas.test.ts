@@ -10,15 +10,16 @@ describe("Domínio de Assinaturas e Cobrança Asaas", () => {
     const planoPro = CATALOGO_PLANOS_FLUXO.pro;
     const planoEmpresarial = CATALOGO_PLANOS_FLUXO.personalizado;
 
-    expect(planoPro.mensalidadeCentavos).toBe(8700); // R$ 87/mês
+    expect(planoPro.mensalidadeCentavos).toBe(13700); // R$ 137/mês (ref. anual parcelado)
+    expect(planoPro.ofertas).toHaveLength(4);
     expect(planoPro.limiteProfissionaisAtivos).toBe(10);
-    expect(planoPro.limiteEnviosEmailMensal).toBe(300);
+    expect(planoPro.limiteEnviosEmailMensal).toBe(5000);
     expect(planoPro.valorImplantacaoAssistidaCentavos).toBe(29700); // R$ 297
 
     expect(planoEmpresarial.nome).toBe("Empresarial");
     expect(planoEmpresarial.mensalidadeCentavos).toBe(0);
     expect(planoEmpresarial.limiteProfissionaisAtivos).toBe(999);
-    expect(planoEmpresarial.limiteEnviosEmailMensal).toBe(1000);
+    expect(planoEmpresarial.limiteEnviosEmailMensal).toBe(10000);
   });
 
   it("deve converter valores decimais em reais para centavos inteiros determinísticos", () => {

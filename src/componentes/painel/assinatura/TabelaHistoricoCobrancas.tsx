@@ -10,6 +10,8 @@ import { combinarClasses } from "@/utilitarios/combinarClasses";
 export interface PropriedadesTabelaHistoricoCobrancas {
   readonly cobrancas: readonly CobrancaHistoricoAsaas[];
   readonly situacaoAssinatura?: SituacaoResumoAssinatura;
+  readonly quantidadeParcelasContrato?: number;
+  readonly valorTotalCicloCentavos?: number;
 }
 
 function formatarData(dataIso: string): string {
@@ -66,6 +68,14 @@ function obterDescritorSituacao(
     };
   }
 
+  if (cob.situacao === "REFUNDED") {
+    return {
+      rotulo: "Estornada",
+      classe: "border-slate-200 bg-slate-100 text-mineral-600",
+      podeVisualizar: Boolean(cob.urlFaturaOuComprovante),
+    };
+  }
+
   if (cob.situacao === "PENDING") {
     return {
       rotulo: "Pendente",
@@ -84,6 +94,8 @@ function obterDescritorSituacao(
 export function TabelaHistoricoCobrancas({
   cobrancas,
   situacaoAssinatura,
+  quantidadeParcelasContrato,
+  valorTotalCicloCentavos,
 }: PropriedadesTabelaHistoricoCobrancas) {
   const hojeIso = new Date().toISOString().slice(0, 10);
   const cobrancasReais = cobrancas.filter(
@@ -123,7 +135,22 @@ export function TabelaHistoricoCobrancas({
                       {formatarData(cob.dataVencimentoIso)}
                     </td>
                     <td className="px-4 py-3 font-semibold text-mineral-950">
-                      {ValorMonetarioCentavos.deCentavos(cob.valorCentavos).formatarMoedaBrasileira()}
+                      <span>
+                        {ValorMonetarioCentavos.deCentavos(
+                          cob.valorCentavos,
+                        ).formatarMoedaBrasileira()}
+                      </span>
+                      {cob.parcelamentoAsaasId ? (
+                        <span className="block text-[10px] font-normal text-mineral-500">
+                          Parcela {cob.numeroParcela ?? 1}
+                          {quantidadeParcelasContrato && quantidadeParcelasContrato > 1
+                            ? ` de ${quantidadeParcelasContrato}`
+                            : ""}
+                          {valorTotalCicloCentavos
+                            ? ` · Total ${ValorMonetarioCentavos.deCentavos(valorTotalCicloCentavos).formatarMoedaBrasileira()}`
+                            : ""}
+                        </span>
+                      ) : null}
                     </td>
                     <td className="px-4 py-3 text-mineral-700">
                       {ROTULOS_FORMA_PAGAMENTO[cob.formaPagamento] ?? cob.formaPagamento}

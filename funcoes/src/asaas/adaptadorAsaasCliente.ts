@@ -34,16 +34,45 @@ export interface RespostaCriacaoCobrancaAvulsaAsaas {
   readonly situacao: string;
 }
 
+export interface SplitCobrancaAsaas {
+  readonly walletId: string;
+  readonly fixedValue?: number;
+  readonly percentualValue?: number;
+}
+
+export interface ParametrosCriarCobrancaCartaoAsaas {
+  readonly organizacaoId: string;
+  readonly clienteAsaasId: string;
+  readonly valorTotalReais: number;
+  readonly quantidadeParcelas: number;
+  readonly formaPagamento?: "CREDIT_CARD" | "PIX" | "UNDEFINED";
+  readonly descricao: string;
+  readonly dataVencimentoIso?: string;
+  readonly splits?: readonly SplitCobrancaAsaas[];
+}
+
+export interface RespostaCriacaoCobrancaCartaoAsaas {
+  readonly cobrancaAsaasId: string;
+  readonly parcelamentoAsaasId?: string;
+  readonly urlFaturaOuCheckout?: string;
+  readonly dataVencimento?: string;
+  readonly situacao: string;
+}
+
 export interface PortaProvedorAsaas {
   obterOuCriarCliente(parametros: ParametrosCriarClienteAsaas): Promise<string>;
   criarAssinatura(
     parametros: ParametrosCriarAssinaturaAsaas,
   ): Promise<RespostaCriacaoAssinaturaAsaas>;
+  criarCobrancaCartao(
+    parametros: ParametrosCriarCobrancaCartaoAsaas,
+  ): Promise<RespostaCriacaoCobrancaCartaoAsaas>;
   criarCobrancaAvulsaImplantacao(
     parametros: ParametrosCriarCobrancaImplantacaoAsaas,
   ): Promise<RespostaCriacaoCobrancaAvulsaAsaas>;
   cancelarAssinatura(assinaturaAsaasId: string): Promise<void>;
   removerCobranca(cobrancaAsaasId: string): Promise<void>;
+  removerParcelamento(parcelamentoAsaasId: string): Promise<void>;
 }
 
 export interface OpcoesAdaptadorAsaasHttp {
@@ -247,6 +276,73 @@ export class AdaptadorAsaasHttp implements PortaProvedorAsaas {
     };
   }
 
+  public async criarCobrancaCartao(
+    parametros: ParametrosCriarCobrancaCartaoAsaas,
+  ): Promise<RespostaCriacaoCobrancaCartaoAsaas> {
+    const amanha = new Date(Date.now() + 86400000).toISOString().split("T")[0];
+    const dataVencimento = parametros.dataVencimentoIso || amanha;
+
+    const payload: Record<string, unknown> = {
+      customer: parametros.clienteAsaasId,
+      billingType: parametros.formaPagamento ?? "CREDIT_CARD",
+      dueDate: dataVencimento,
+      description: parametros.descricao,
+      externalReference: parametros.organizacaoId,
+    };
+
+    if (parametros.quantidadeParcelas > 1) {
+      payload.installmentCount = parametros.quantidadeParcelas;
+      payload.totalValue = parametros.valorTotalReais;
+    } else {
+      payload.value = parametros.valorTotalReais;
+    }
+
+    if (parametros.splits && parametros.splits.length > 0) {
+      payload.split = parametros.splits;
+    }
+
+    const resposta = await this.funcaoFetch(`${this.urlBase}/payments`, {
+      method: "POST",
+      headers: {
+        access_token: this.chaveApi,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!resposta.ok) {
+      const detalhe = await resposta.text();
+      let mensagemErro = detalhe;
+      try {
+        const jsonErro = JSON.parse(detalhe) as { errors?: { description: string }[] };
+        if (jsonErro.errors && jsonErro.errors.length > 0) {
+          mensagemErro = jsonErro.errors.map((e) => e.description).join("; ");
+        }
+      } catch {
+        if (detalhe.includes("<!DOCTYPE") || detalhe.includes("<html")) {
+          mensagemErro = `Servidor Asaas retornou HTTP ${resposta.status} (${resposta.statusText})`;
+        }
+      }
+      throw new Error(`Falha ao criar cobrança no cartão no Asaas: ${mensagemErro}`);
+    }
+
+    const dados = (await resposta.json()) as {
+      id: string;
+      status: string;
+      invoiceUrl?: string;
+      dueDate?: string;
+      installment?: string;
+    };
+
+    return {
+      cobrancaAsaasId: dados.id,
+      ...(dados.installment ? { parcelamentoAsaasId: dados.installment } : {}),
+      urlFaturaOuCheckout: dados.invoiceUrl,
+      dataVencimento: dados.dueDate ?? dataVencimento,
+      situacao: dados.status,
+    };
+  }
+
   public async criarCobrancaAvulsaImplantacao(
     parametros: ParametrosCriarCobrancaImplantacaoAsaas,
   ): Promise<RespostaCriacaoCobrancaAvulsaAsaas> {
@@ -315,6 +411,32 @@ export class AdaptadorAsaasHttp implements PortaProvedorAsaas {
       console.warn(`Erro de conexão ao remover cobrança ${cobrancaAsaasId} no Asaas:`, erro);
     }
   }
+
+  public async removerParcelamento(parcelamentoAsaasId: string): Promise<void> {
+    try {
+      const resposta = await this.funcaoFetch(
+        `${this.urlBase}/installments/${parcelamentoAsaasId}`,
+        {
+          method: "DELETE",
+          headers: {
+            access_token: this.chaveApi,
+          },
+        },
+      );
+
+      if (!resposta.ok) {
+        const detalhe = await resposta.text();
+        console.warn(
+          `Aviso ao remover parcelamento pendente ${parcelamentoAsaasId} no Asaas: ${detalhe}`,
+        );
+      }
+    } catch (erro) {
+      console.warn(
+        `Erro de conexão ao remover parcelamento ${parcelamentoAsaasId} no Asaas:`,
+        erro,
+      );
+    }
+  }
 }
 
 /**
@@ -336,6 +458,21 @@ export class AdaptadorAsaasSimulado implements PortaProvedorAsaas {
     };
   }
 
+  public async criarCobrancaCartao(
+    parametros: ParametrosCriarCobrancaCartaoAsaas,
+  ): Promise<RespostaCriacaoCobrancaCartaoAsaas> {
+    const amanha = new Date(Date.now() + 86400000).toISOString().split("T")[0];
+    return {
+      cobrancaAsaasId: `pay_cartao_simulado_${parametros.organizacaoId}`,
+      ...(parametros.quantidadeParcelas > 1
+        ? { parcelamentoAsaasId: `inst_simulado_${parametros.organizacaoId}` }
+        : {}),
+      urlFaturaOuCheckout: `https://sandbox.asaas.com/i/cartao-${parametros.organizacaoId}`,
+      dataVencimento: parametros.dataVencimentoIso || amanha,
+      situacao: "PENDING",
+    };
+  }
+
   public async criarCobrancaAvulsaImplantacao(
     parametros: ParametrosCriarCobrancaImplantacaoAsaas,
   ): Promise<RespostaCriacaoCobrancaAvulsaAsaas> {
@@ -351,6 +488,10 @@ export class AdaptadorAsaasSimulado implements PortaProvedorAsaas {
   }
 
   public async removerCobranca(_cobrancaAsaasId: string): Promise<void> {
+    // Sem efeito colateral externo no modo simulado
+  }
+
+  public async removerParcelamento(_parcelamentoAsaasId: string): Promise<void> {
     // Sem efeito colateral externo no modo simulado
   }
 }

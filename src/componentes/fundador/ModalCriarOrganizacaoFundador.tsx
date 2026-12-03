@@ -166,7 +166,7 @@ export function ModalCriarOrganizacaoFundador({
                 onChange={(e) => setPlanoCodigo(e.target.value as CodigoPlanoAssinatura)}
                 className="mt-1 w-full rounded-lg border border-marfim-300 bg-white p-2 text-xs text-mineral-900"
               >
-                <option value="pro">Pro (R$ 87/mês · 10 profissionais)</option>
+                <option value="pro">Pro (Semestral / Anual · 10 profissionais)</option>
                 <option value="personalizado">Empresarial (Sob medida)</option>
                 <option value="avaliacao_inicial">Avaliação Inicial</option>
               </select>

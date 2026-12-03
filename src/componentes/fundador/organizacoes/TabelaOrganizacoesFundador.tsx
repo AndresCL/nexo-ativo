@@ -147,8 +147,13 @@ export function TabelaOrganizacoesFundador({
                 <td className="px-4 py-3 text-mineral-800">
                   {obterPoliticaPublicidade(org.perfilPublicidade).rotulo}
                 </td>
-                <td className="px-4 py-3 font-medium uppercase text-mineral-800">
-                  {org.planoCodigo}
+                <td className="px-4 py-3 font-medium text-mineral-800">
+                  <span className="uppercase">{org.planoCodigo}</span>
+                  {org.rotuloContratoAssinatura ? (
+                    <span className="block text-[10px] font-normal text-mineral-500">
+                      {org.rotuloContratoAssinatura}
+                    </span>
+                  ) : null}
                 </td>
                 <td className="px-4 py-3 text-mineral-700">
                   {formatarRotuloSituacaoAssinatura(org.situacaoAssinatura, org.origemAssinatura)}

@@ -388,6 +388,6 @@ export const PERGUNTAS_FREQUENTES: readonly PerguntaFrequente[] = [
     id: "equipe-e-qrcodes",
     pergunta: "Minha equipe pode ter cartões e QR Codes individuais?",
     resposta:
-      "Sim. O plano Pro (R$ 87/mês) já inclui até 10 profissionais com cartão digital, vCard e QR Code próprio.",
+      "Sim. O plano Pro (12x de R$ 137 no anual ou a partir de R$ 130/mês à vista) já inclui até 10 profissionais com cartão digital, vCard e QR Code próprio.",
   },
 ] as const;

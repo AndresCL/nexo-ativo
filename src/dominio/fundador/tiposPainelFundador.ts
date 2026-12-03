@@ -93,6 +93,7 @@ export interface ItemVisaoGeralOrganizacaoFundador {
   readonly perfilPublicidade: CodigoPerfilPublicidade;
   readonly situacao: SituacaoOrganizacao;
   readonly planoCodigo: CodigoPlanoAssinatura;
+  readonly rotuloContratoAssinatura?: string;
   readonly situacaoAssinatura: SituacaoResumoAssinatura;
   readonly origemAssinatura?: OrigemAssinatura;
   readonly limiteProfissionaisAtivos?: number;

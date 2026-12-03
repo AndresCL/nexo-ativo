@@ -140,11 +140,21 @@ describe("Integração Asaas: Criação de Assinatura e Webhooks Idempotentes", 
         proximoVencimento: "2026-12-08",
         situacao: "ACTIVE",
       }),
+      criarCobrancaCartao: async () => ({
+        cobrancaAsaasId: "pay_cartao_123",
+        parcelamentoAsaasId: "inst_mock_123",
+        urlFaturaOuCheckout: "https://sandbox.asaas.com/i/cartao123",
+        dataVencimento: "2026-12-08",
+        situacao: "PENDING",
+      }),
       criarCobrancaAvulsaImplantacao: async () => ({
         cobrancaAsaasId: "pay_implantacao_123",
         urlFaturaOuCheckout: "https://sandbox.asaas.com/i/imp123",
         situacao: "PENDING",
       }),
+      cancelarAssinatura: async () => {},
+      removerCobranca: async () => {},
+      removerParcelamento: async () => {},
     };
 
     const resultado = await executarCriacaoAssinaturaAsaas(
@@ -153,6 +163,8 @@ describe("Integração Asaas: Criação de Assinatura e Webhooks Idempotentes", 
       {
         organizacaoId: "org-atelier",
         planoCodigo: "pro",
+        cicloCobranca: "anual",
+        modalidadePagamento: "parcelado",
         contratarImplantacaoAssistida: true,
         dadosFiscais: {
           nomeOuRazaoSocial: "Atelier Monte Claro Ltda",
@@ -164,8 +176,8 @@ describe("Integração Asaas: Criação de Assinatura e Webhooks Idempotentes", 
       provedorAsaasFalso,
     );
 
-    expect(resultado.assinaturaId).toBe("sub_mock_123");
-    expect(resultado.urlCheckoutOuFatura).toBe("https://sandbox.asaas.com/i/sub123");
+    expect(resultado.assinaturaId).toBe("inst_mock_123");
+    expect(resultado.urlCheckoutOuFatura).toBe("https://sandbox.asaas.com/i/cartao123");
     expect(resultado.urlFaturaImplantacao).toBe("https://sandbox.asaas.com/i/imp123");
 
     const assinaturaSalva = documentos.get("assinaturas/org-atelier");

@@ -123,7 +123,7 @@ export function SecaoPlanosDisponiveis({
                   Plano Pro em vigência regular
                 </p>
                 <p className="mt-0.5 text-[11px] text-emerald-700">
-                  Renovação automática ativa. Nenhuma ação pendente.
+                  Acesso regular garantido durante o período contratado. Nenhuma ação pendente.
                 </p>
               </div>
             ) : temVigenciaRestante ? (

@@ -4,6 +4,11 @@ import * as Dialogo from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { useState } from "react";
 import { Botao } from "@/componentes/interface/Botao";
+import {
+  obterOfertaComercialPlano,
+  type CicloCobrancaContratacao,
+  type ModalidadePagamentoPlano,
+} from "@/dominio/assinaturas/tiposAssinaturaAsaas";
 import { ValorMonetarioCentavos } from "@/dominio/objetos-valor/valorMonetarioCentavos";
 
 export interface DadosSubmissaoContratacao {
@@ -12,6 +17,9 @@ export interface DadosSubmissaoContratacao {
   readonly emailCobranca: string;
   readonly telefone: string;
   readonly incluirImplantacao: boolean;
+  readonly cicloCobranca: CicloCobrancaContratacao;
+  readonly modalidadePagamento: ModalidadePagamentoPlano;
+  readonly quantidadeParcelas: number;
 }
 
 export interface PropriedadesDialogoContratacaoAssinatura {
@@ -39,10 +47,24 @@ export function DialogoContratacaoAssinatura({
   processando,
   aoSubmeter,
 }: PropriedadesDialogoContratacaoAssinatura) {
+  const [cicloCobranca, setCicloCobranca] = useState<CicloCobrancaContratacao>("anual");
+  const [modalidadePagamento, setModalidadePagamento] =
+    useState<ModalidadePagamentoPlano>("parcelado");
+  const [quantidadeParcelas, setQuantidadeParcelas] = useState<number>(12);
   const [cpfOuCnpj, setCpfOuCnpj] = useState("");
   const [nomeRazaoSocial, setNomeRazaoSocial] = useState(nomePadrao);
   const [emailCobranca, setEmailCobranca] = useState(emailPadrao);
   const [telefone, setTelefone] = useState("");
+
+  const ofertaAnual = obterOfertaComercialPlano("pro", "anual", modalidadePagamento);
+  const ofertaSemestral = obterOfertaComercialPlano("pro", "semestral", modalidadePagamento);
+  const maxParcelasCiclo = cicloCobranca === "anual" ? 12 : 6;
+  const ofertaAtualCartao = cicloCobranca === "anual" ? ofertaAnual : ofertaSemestral;
+
+  function selecionarCiclo(novoCiclo: CicloCobrancaContratacao) {
+    setCicloCobranca(novoCiclo);
+    setQuantidadeParcelas(novoCiclo === "anual" ? 12 : 6);
+  }
 
   async function manipularSubmissao(e: React.FormEvent) {
     e.preventDefault();
@@ -53,6 +75,9 @@ export function DialogoContratacaoAssinatura({
       emailCobranca,
       telefone,
       incluirImplantacao: false,
+      cicloCobranca,
+      modalidadePagamento,
+      quantidadeParcelas: modalidadePagamento === "a_vista" ? 1 : quantidadeParcelas,
     });
   }
 
@@ -88,7 +113,7 @@ export function DialogoContratacaoAssinatura({
                   : `Contratar Plano ${definicaoPlano.nome}`}
               </Dialogo.Title>
               <Dialogo.Description className="mt-1 text-xs text-mineral-500">
-                A cobrança recorrente será gerada em ambiente seguro com criptografia de ponta a ponta.
+                Pagamento via cartão de crédito (parcelado) ou Pix (à vista com 5% off) no checkout seguro Asaas.
               </Dialogo.Description>
             </div>
             <Dialogo.Close
@@ -110,18 +135,141 @@ export function DialogoContratacaoAssinatura({
           ) : null}
 
           <form onSubmit={manipularSubmissao} className="mt-4 space-y-4">
-            <div
-              aria-label="Resumo da contratação"
-              className="space-y-2 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 text-xs text-mineral-700"
-            >
-              <p className="flex items-center justify-between gap-2">
-                <span>Mensalidade · Plano {definicaoPlano.nome}</span>
-                <strong className="text-indigo-950">
-                  {ValorMonetarioCentavos.deCentavos(
-                    definicaoPlano.mensalidadeCentavos,
-                  ).formatarMoedaBrasileira()}
-                  /mês
-                </strong>
+            <div aria-label="Resumo da contratação" className="space-y-2.5">
+              <div className="grid grid-cols-2 gap-2.5">
+                {[
+                  {
+                    ciclo: "anual" as const,
+                    titulo: "Anual",
+                    subtitulo: "12 meses",
+                    badge: "Mais econômico",
+                    oferta: ofertaAnual,
+                  },
+                  {
+                    ciclo: "semestral" as const,
+                    titulo: "Semestral",
+                    subtitulo: "6 meses",
+                    badge: null,
+                    oferta: ofertaSemestral,
+                  },
+                ].map(({ ciclo, titulo, subtitulo, badge, oferta }) => {
+                  const selecionado = cicloCobranca === ciclo;
+                  const mensalFormatado = ValorMonetarioCentavos.deCentavos(
+                    oferta?.valorMensalEquivalenteCentavos ?? definicaoPlano.mensalidadeCentavos,
+                  ).formatarMoedaBrasileira();
+                  const totalFormatado = ValorMonetarioCentavos.deCentavos(
+                    oferta?.valorTotalCentavos ?? definicaoPlano.mensalidadeCentavos,
+                  ).formatarMoedaBrasileira();
+
+                  return (
+                    <button
+                      key={ciclo}
+                      type="button"
+                      disabled={processando}
+                      onClick={() => selecionarCiclo(ciclo)}
+                      className={`flex flex-col justify-between rounded-xl border p-3 text-left transition-colors ${
+                        selecionado
+                          ? "border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600"
+                          : "border-marfim-200 bg-white hover:bg-marfim-50"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-xs font-semibold text-mineral-950">
+                          {titulo}{" "}
+                          <span className="font-normal text-mineral-500">· {subtitulo}</span>
+                        </span>
+                        {badge ? (
+                          <span className="rounded-full bg-indigo-600 px-1.5 py-0.5 text-[9px] font-semibold text-white">
+                            {badge}
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="mt-2">
+                        {modalidadePagamento === "parcelado" && selecionado ? (
+                          <>
+                            <p className="text-base font-bold tracking-tight text-indigo-950">
+                              <span className="text-xs font-semibold text-mineral-500">
+                                {quantidadeParcelas}x de{" "}
+                              </span>
+                              {ValorMonetarioCentavos.deCentavos(
+                                Math.round(
+                                  (oferta?.valorTotalCentavos ?? definicaoPlano.mensalidadeCentavos) /
+                                    quantidadeParcelas,
+                                ),
+                              ).formatarMoedaBrasileira()}
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-mineral-600">
+                              Total {totalFormatado}
+                              {quantidadeParcelas !== (oferta?.mesesCobertura ?? 12)
+                                ? ` (${mensalFormatado}/mês)`
+                                : " sem juros"}
+                            </p>
+                          </>
+                        ) : (
+                          <>
+                            <p className="text-base font-bold tracking-tight text-indigo-950">
+                              {mensalFormatado}
+                              <span className="text-[11px] font-medium text-mineral-500">/mês</span>
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-mineral-600">
+                              {modalidadePagamento === "parcelado"
+                                ? `Total ${totalFormatado}`
+                                : `Total ${totalFormatado} no Pix`}
+                            </p>
+                          </>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {modalidadePagamento === "parcelado" ? (
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-marfim-200 bg-white px-3 py-2 text-xs">
+                  <label htmlFor="select-parcelas" className="font-medium text-mineral-700">
+                    Parcelas no cartão (sem juros)
+                  </label>
+                  <select
+                    id="select-parcelas"
+                    disabled={processando}
+                    value={quantidadeParcelas}
+                    onChange={(e) => setQuantidadeParcelas(Number(e.target.value))}
+                    className="rounded-lg border border-marfim-200 bg-marfim-50/70 px-2.5 py-1 text-xs font-semibold text-mineral-900 focus:border-indigo-500 focus:outline-none"
+                  >
+                    {Array.from({ length: maxParcelasCiclo }, (_, idx) => idx + 1).map((n) => {
+                      const valorParcela = ValorMonetarioCentavos.deCentavos(
+                        Math.round((ofertaAtualCartao?.valorTotalCentavos ?? 0) / n),
+                      ).formatarMoedaBrasileira();
+                      return (
+                        <option key={n} value={n}>
+                          {n}x de {valorParcela}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+              ) : null}
+
+              <label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-marfim-200 bg-marfim-50/60 px-3 py-2 text-xs text-mineral-800">
+                <span className="inline-flex items-center gap-2 font-medium">
+                  <input
+                    type="checkbox"
+                    disabled={processando}
+                    checked={modalidadePagamento === "a_vista"}
+                    onChange={(e) =>
+                      setModalidadePagamento(e.target.checked ? "a_vista" : "parcelado")
+                    }
+                    className="h-4 w-4 rounded border-marfim-300 text-indigo-600 focus:ring-indigo-500"
+                  />
+                  Pagar à vista no Pix
+                </span>
+                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                  5% off
+                </span>
+              </label>
+
+              <p className="text-[11px] text-mineral-500">
+                Cartão de crédito (parcelado) ou Pix (à vista) · Sem renovação automática · 7 dias de garantia (CDC).
               </p>
             </div>
 

@@ -3,6 +3,8 @@ import type { PontoHistoricoMrrMensal } from "./tiposPainelFundador";
 
 export interface CobrancaParaHistoricoMrr {
   readonly assinaturaAsaasId?: string;
+  readonly parcelamentoAsaasId?: string;
+  readonly mesesCobertura?: number;
   readonly valorCentavos: number;
   readonly valorLiquidoCentavos?: number;
   readonly situacao: SituacaoCobrancaAsaas | string;
@@ -70,10 +72,19 @@ function gerarListaUltimosMeses(dataReferencia: Date, quantidadeMeses: number): 
   return meses;
 }
 
+function avancarAnoMes(anoMes: string, deslocamentoMeses: number): string {
+  const [anoStr, mesStr] = anoMes.split("-");
+  const ano = Number(anoStr);
+  const mes = Number(mesStr);
+  if (!Number.isFinite(ano) || !Number.isFinite(mes)) return anoMes;
+  const data = new Date(Date.UTC(ano, mes - 1 + deslocamentoMeses, 1));
+  return `${data.getUTCFullYear()}-${String(data.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
 /**
  * Consolida a série histórica mensal de MRR (líquido e bruto) dos últimos N meses.
- * - Considera apenas cobranças recorrentes (`assinaturaAsaasId` presente) e pagas (`RECEIVED` ou `CONFIRMED`).
- * - Agrupa por competência (`dataVencimentoIso`, com fallback para `dataPagamentoIso`).
+ * - Considera cobranças recorrentes (`assinaturaAsaasId`), parceladas (`parcelamentoAsaasId`) ou de plano (`mesesCobertura >= 1`) pagas (`RECEIVED` ou `CONFIRMED`).
+ * - Rateia cobranças à vista de 6/12 meses pelos meses de cobertura para evitar picos falsos no gráfico.
  * - No mês atual, garante piso igual ao MRR recorrente ativo para evitar falsa queda no início do mês.
  */
 export function calcularSerieHistoricaMrrMensal(
@@ -93,36 +104,53 @@ export function calcularSerieHistoricaMrrMensal(
   }
 
   for (const cobranca of parametros.cobrancas) {
-    if (!cobranca.assinaturaAsaasId || !SITUACOES_PAGAS.has(cobranca.situacao)) {
+    const ehCobrancaPlano = Boolean(
+      cobranca.assinaturaAsaasId ||
+        cobranca.parcelamentoAsaasId ||
+        (typeof cobranca.mesesCobertura === "number" && cobranca.mesesCobertura >= 1),
+    );
+    if (!ehCobrancaPlano || !SITUACOES_PAGAS.has(cobranca.situacao)) {
       continue;
     }
 
-    const anoMes =
+    const anoMesInicial =
       extrairAnoMesCompetencia(cobranca.dataVencimentoIso) ??
       extrairAnoMesCompetencia(cobranca.dataPagamentoIso);
-    if (!anoMes) {
+    if (!anoMesInicial) {
       continue;
     }
 
-    const balde = acumuladoPorMes.get(anoMes);
-    if (!balde) {
-      continue;
-    }
+    const mesesCobertura =
+      typeof cobranca.mesesCobertura === "number" &&
+      Number.isFinite(cobranca.mesesCobertura) &&
+      cobranca.mesesCobertura > 1
+        ? Math.round(cobranca.mesesCobertura)
+        : 1;
 
-    const bruto =
+    const brutoTotal =
       Number.isFinite(cobranca.valorCentavos) && cobranca.valorCentavos > 0
         ? Math.round(cobranca.valorCentavos)
         : 0;
-    const liquido =
+    const liquidoTotal =
       typeof cobranca.valorLiquidoCentavos === "number" &&
       Number.isFinite(cobranca.valorLiquidoCentavos) &&
       cobranca.valorLiquidoCentavos > 0
         ? Math.round(cobranca.valorLiquidoCentavos)
-        : bruto;
+        : brutoTotal;
 
-    balde.bruto += bruto;
-    balde.liquido += liquido;
-    balde.quantidade += 1;
+    const brutoMensal = Math.round(brutoTotal / mesesCobertura);
+    const liquidoMensal = Math.round(liquidoTotal / mesesCobertura);
+
+    for (let i = 0; i < mesesCobertura; i += 1) {
+      const anoMesAlvo = i === 0 ? anoMesInicial : avancarAnoMes(anoMesInicial, i);
+      const balde = acumuladoPorMes.get(anoMesAlvo);
+      if (!balde) {
+        continue;
+      }
+      balde.bruto += brutoMensal;
+      balde.liquido += liquidoMensal;
+      balde.quantidade += 1;
+    }
   }
 
   return meses.map((anoMes) => {

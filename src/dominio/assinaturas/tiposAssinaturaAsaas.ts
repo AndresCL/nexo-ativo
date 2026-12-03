@@ -3,7 +3,27 @@ import type {
   SituacaoResumoAssinatura,
 } from "../entidades/autenticacaoEOrganizacao";
 
-export type CicloCobrancaPlano = "mensal" | "anual";
+export type CicloCobrancaPlano = "mensal" | "semestral" | "anual";
+
+export type CicloCobrancaContratacao = "semestral" | "anual";
+
+export type ModalidadePagamentoPlano = "a_vista" | "parcelado";
+
+export type ModalidadeContratoAssinatura = ModalidadePagamentoPlano | "recorrente";
+
+export interface OfertaComercialPlano {
+  readonly ciclo: CicloCobrancaContratacao;
+  readonly modalidade: ModalidadePagamentoPlano;
+  readonly mesesCobertura: 6 | 12;
+  readonly quantidadeParcelas: 1 | 6 | 12;
+  readonly valorTotalCentavos: number;
+  readonly valorParcelaCentavos: number;
+  readonly valorMensalEquivalenteCentavos: number;
+  readonly percentualDescontoAVista: number;
+}
+
+export const DIAS_JANELA_RENOVACAO_ANTECIPADA = 30;
+export const DIAS_CARENCIA_APOS_VIGENCIA = 7;
 
 export type FormaPagamentoAsaas = "BOLETO" | "CREDIT_CARD" | "PIX" | "UNDEFINED";
 
@@ -57,11 +77,55 @@ export interface DefinicaoPlanoComercial {
   readonly nome: string;
   readonly descricao: string;
   readonly mensalidadeCentavos: number;
+  readonly ofertas?: readonly OfertaComercialPlano[];
   readonly limiteProfissionaisAtivos: number;
   readonly limiteEnviosEmailMensal: number;
   readonly valorImplantacaoAssistidaCentavos?: number;
   readonly destaques: readonly string[];
 }
+
+export const OFERTAS_PLANO_PRO: readonly OfertaComercialPlano[] = [
+  {
+    ciclo: "semestral",
+    modalidade: "parcelado",
+    mesesCobertura: 6,
+    quantidadeParcelas: 6,
+    valorTotalCentavos: 94200, // 6x R$ 157,00
+    valorParcelaCentavos: 15700,
+    valorMensalEquivalenteCentavos: 15700,
+    percentualDescontoAVista: 0,
+  },
+  {
+    ciclo: "semestral",
+    modalidade: "a_vista",
+    mesesCobertura: 6,
+    quantidadeParcelas: 1,
+    valorTotalCentavos: 89500, // R$ 895,00 (5% off)
+    valorParcelaCentavos: 89500,
+    valorMensalEquivalenteCentavos: 14917,
+    percentualDescontoAVista: 5,
+  },
+  {
+    ciclo: "anual",
+    modalidade: "parcelado",
+    mesesCobertura: 12,
+    quantidadeParcelas: 12,
+    valorTotalCentavos: 164400, // 12x R$ 137,00
+    valorParcelaCentavos: 13700,
+    valorMensalEquivalenteCentavos: 13700,
+    percentualDescontoAVista: 0,
+  },
+  {
+    ciclo: "anual",
+    modalidade: "a_vista",
+    mesesCobertura: 12,
+    quantidadeParcelas: 1,
+    valorTotalCentavos: 156000, // R$ 1.560,00 (5% off)
+    valorParcelaCentavos: 156000,
+    valorMensalEquivalenteCentavos: 13000,
+    percentualDescontoAVista: 5,
+  },
+] as const;
 
 export const CATALOGO_PLANOS_FLUXO: Readonly<
   Record<CodigoPlanoAssinatura, DefinicaoPlanoComercial>
@@ -84,16 +148,20 @@ export const CATALOGO_PLANOS_FLUXO: Readonly<
     nome: "Pro",
     descricao:
       "Para profissionais autônomos, clínicas, estúdios e equipes que exigem presença digital autoral, cartões individuais e conversão de excelência.",
-    mensalidadeCentavos: 8700, // R$ 87/mês
+    mensalidadeCentavos: 13700, // Referência mensal equivalente no plano anual parcelado (12x R$ 137)
+    ofertas: OFERTAS_PLANO_PRO,
     limiteProfissionaisAtivos: 10,
     limiteEnviosEmailMensal: 5000,
     valorImplantacaoAssistidaCentavos: 29700, // R$ 297 opcional
     destaques: [
-      "Vitrine pública com identidade visual autoral",
-      "Microfluxos e formulários para qualificação de visitantes",
-      "Até 10 profissionais com cartões digitais e QR Codes próprios",
-      "Catálogo de serviços e produtos integrado à vitrine",
-      "Notificações automáticas por e-mail com link direto para o WhatsApp",
+      "Vitrine autoral com editor visual",
+      "Serviços, produtos, portfólio e vídeos",
+      "Agenda online integrada",
+      "Experiências interativas e qualificação de leads",
+      "Até 10 profissionais com cartões, vCard e QR Code",
+      "Avaliações do Google, métricas e links rastreáveis",
+      "Notificações automáticas por WhatsApp e e-mail",
+      "Suporte técnico para uso da plataforma (edição pelo cliente)",
     ],
   },
   equipe: {
@@ -101,16 +169,20 @@ export const CATALOGO_PLANOS_FLUXO: Readonly<
     nome: "Pro",
     descricao:
       "Para profissionais autônomos, clínicas, estúdios e equipes que exigem presença digital autoral, cartões individuais e conversão de excelência.",
-    mensalidadeCentavos: 8700, // R$ 87/mês (legado compatível com Pro)
+    mensalidadeCentavos: 13700,
+    ofertas: OFERTAS_PLANO_PRO,
     limiteProfissionaisAtivos: 10,
     limiteEnviosEmailMensal: 5000,
     valorImplantacaoAssistidaCentavos: 29700,
     destaques: [
-      "Vitrine pública com identidade visual autoral",
-      "Microfluxos e formulários para qualificação de visitantes",
-      "Até 10 profissionais com cartões digitais e QR Codes próprios",
-      "Catálogo de serviços e produtos integrado à vitrine",
-      "Notificações automáticas por e-mail com link direto para o WhatsApp",
+      "Vitrine autoral com editor visual",
+      "Serviços, produtos, portfólio e vídeos",
+      "Agenda online integrada",
+      "Experiências interativas e qualificação de leads",
+      "Até 10 profissionais com cartões, vCard e QR Code",
+      "Avaliações do Google, métricas e links rastreáveis",
+      "Notificações automáticas por WhatsApp e e-mail",
+      "Suporte técnico para uso da plataforma (edição pelo cliente)",
     ],
   },
   personalizado: {
@@ -122,10 +194,11 @@ export const CATALOGO_PLANOS_FLUXO: Readonly<
     limiteProfissionaisAtivos: 999,
     limiteEnviosEmailMensal: 10000,
     destaques: [
-      "Integrações sob medida com CRM, ERP, APIs e webhooks",
-      "Limites personalizados de especialistas e unidades",
-      "Onboarding dedicado e consultoria de identidade editorial",
-      "Atendimento prioritário e acompanhamento pela equipe fundadora",
+      "Tudo do Plano Pro, mais:",
+      "Múltiplas unidades e limites personalizados",
+      "Integrações com CRM, ERP, APIs e webhooks",
+      "Implantação assistida e consultoria editorial",
+      "Atendimento prioritário pela equipe fundadora",
     ],
   },
 };
@@ -151,8 +224,17 @@ export interface RegistroClienteAsaas {
 export interface RegistroAssinaturaAsaas {
   readonly id: string;
   readonly organizacaoId: string;
-  readonly assinaturaAsaasId: string;
+  readonly assinaturaAsaasId?: string;
+  readonly cobrancaAsaasId?: string;
+  readonly parcelamentoAsaasId?: string;
+  readonly cobrancaPendenteId?: string;
+  readonly parcelamentoPendenteId?: string;
+  readonly ultimoContratoAtivadoId?: string;
   readonly planoCodigo: CodigoPlanoAssinatura;
+  readonly cicloCobranca?: CicloCobrancaPlano;
+  readonly modalidadePagamento?: ModalidadeContratoAssinatura;
+  readonly quantidadeParcelas?: number;
+  readonly valorTotalCicloCentavos?: number;
   readonly valorMensalCentavos: number;
   readonly valorLiquidoMensalCentavos?: number;
   readonly situacaoAsaas: string;
@@ -163,6 +245,7 @@ export interface RegistroAssinaturaAsaas {
   readonly proximoVencimentoIso?: string;
   readonly canceladaEmIso?: string;
   readonly vigenciaAteIso?: string;
+  readonly lembretesRenovacaoEnviados?: Readonly<Record<string, string>>;
   readonly criadoEmIso: string;
   readonly atualizadoEmIso: string;
 }
@@ -172,6 +255,9 @@ export interface CobrancaHistoricoAsaas {
   readonly organizacaoId: string;
   readonly cobrancaAsaasId: string;
   readonly assinaturaAsaasId?: string;
+  readonly parcelamentoAsaasId?: string;
+  readonly numeroParcela?: number;
+  readonly mesesCobertura?: number;
   readonly valorCentavos: number;
   readonly valorLiquidoCentavos?: number;
   readonly formaPagamento: FormaPagamentoAsaas;
@@ -188,6 +274,124 @@ export interface CobrancaHistoricoAsaas {
  */
 export function converterReaisParaCentavosInteiros(valorReais: number): number {
   return Math.round(valorReais * 100);
+}
+
+/**
+ * Resolve a oferta comercial oficial do catálogo a partir do plano, ciclo e modalidade.
+ */
+export function obterOfertaComercialPlano(
+  planoCodigo: CodigoPlanoAssinatura,
+  ciclo: CicloCobrancaContratacao,
+  modalidade: ModalidadePagamentoPlano,
+): OfertaComercialPlano | undefined {
+  const definicao = CATALOGO_PLANOS_FLUXO[planoCodigo];
+  return definicao?.ofertas?.find(
+    (oferta) => oferta.ciclo === ciclo && oferta.modalidade === modalidade,
+  );
+}
+
+export function obterMesesCoberturaCiclo(ciclo?: CicloCobrancaPlano): number {
+  if (ciclo === "anual") return 12;
+  if (ciclo === "semestral") return 6;
+  return 1;
+}
+
+/**
+ * Soma `meses` a uma data ISO (`YYYY-MM-DD`) de forma determinística em UTC.
+ */
+export function adicionarMesesDataIso(dataBaseIso: string, meses: number): string {
+  const limpa = dataBaseIso.slice(0, 10);
+  const [anoStr, mesStr, diaStr] = limpa.split("-");
+  const ano = Number(anoStr);
+  const mes = Number(mesStr);
+  const dia = Number(diaStr);
+
+  if (!Number.isFinite(ano) || !Number.isFinite(mes) || !Number.isFinite(dia)) {
+    const fallback = new Date();
+    fallback.setUTCMonth(fallback.getUTCMonth() + meses);
+    return fallback.toISOString().slice(0, 10);
+  }
+
+  const alvo = new Date(Date.UTC(ano, mes - 1 + meses, 1));
+  const ultimoDiaMesAlvo = new Date(
+    Date.UTC(alvo.getUTCFullYear(), alvo.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  alvo.setUTCDate(Math.min(dia, ultimoDiaMesAlvo));
+  return alvo.toISOString().slice(0, 10);
+}
+
+/**
+ * Calcula quantos dias faltam até `vigenciaAteIso` (positivo = futuro, 0 = hoje, negativo = expirado).
+ */
+export function calcularDiasRestantesVigencia(
+  vigenciaAteIso: string | undefined,
+  agora: Date = new Date(),
+): number | null {
+  if (!vigenciaAteIso) return null;
+  const hojeIso = agora.toISOString().slice(0, 10);
+  const inicioHoje = Date.parse(`${hojeIso}T00:00:00.000Z`);
+  const fimVigencia = Date.parse(`${vigenciaAteIso.slice(0, 10)}T00:00:00.000Z`);
+  if (Number.isNaN(inicioHoje) || Number.isNaN(fimVigencia)) return null;
+  return Math.round((fimVigencia - inicioHoje) / 86_400_000);
+}
+
+/**
+ * Indica se o contrato semestral/anual está elegível para renovação antecipada ou pós-vencimento.
+ */
+export function podeRenovarContratoAtual(
+  assinatura: Pick<RegistroAssinaturaAsaas, "cicloCobranca" | "assinaturaAsaasId" | "vigenciaAteIso"> | null,
+  vigenciaAteIsoFallback?: string,
+  agora: Date = new Date(),
+): boolean {
+  if (!assinatura) return false;
+  // Assinaturas mensais legadas renovam automaticamente no Asaas
+  if (assinatura.assinaturaAsaasId && (!assinatura.cicloCobranca || assinatura.cicloCobranca === "mensal")) {
+    return false;
+  }
+  const vigencia = assinatura.vigenciaAteIso ?? vigenciaAteIsoFallback;
+  const diasRestantes = calcularDiasRestantesVigencia(vigencia, agora);
+  if (diasRestantes === null) return false;
+  return diasRestantes <= DIAS_JANELA_RENOVACAO_ANTECIPADA;
+}
+
+/**
+ * Gera um rótulo legível do contrato para o painel do cliente e para o painel do founder,
+ * diferenciando legados mensais (ex.: R$ 67, R$ 87) dos ciclos semestral e anual.
+ */
+export function formatarRotuloContratoAssinatura(
+  assinatura: Pick<
+    RegistroAssinaturaAsaas,
+    | "cicloCobranca"
+    | "modalidadePagamento"
+    | "quantidadeParcelas"
+    | "valorMensalCentavos"
+    | "valorTotalCicloCentavos"
+    | "assinaturaAsaasId"
+  >,
+): string {
+  const formatarReais = (centavos: number) =>
+    (centavos / 100).toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+    });
+
+  const ciclo = assinatura.cicloCobranca ?? "mensal";
+  if (ciclo === "mensal") {
+    return `Mensal (legado) · ${formatarReais(assinatura.valorMensalCentavos)}/mês`;
+  }
+
+  const nomeCiclo = ciclo === "anual" ? "Anual" : "Semestral";
+  const totalCentavos =
+    assinatura.valorTotalCicloCentavos ??
+    assinatura.valorMensalCentavos * obterMesesCoberturaCiclo(ciclo);
+
+  if (assinatura.modalidadePagamento === "parcelado" && (assinatura.quantidadeParcelas ?? 1) > 1) {
+    const parcelas = assinatura.quantidadeParcelas ?? obterMesesCoberturaCiclo(ciclo);
+    const valorParcela = Math.round(totalCentavos / parcelas);
+    return `${nomeCiclo} ${parcelas}x · ${formatarReais(valorParcela)}/mês`;
+  }
+
+  return `${nomeCiclo} à vista · ${formatarReais(totalCentavos)}`;
 }
 
 /**

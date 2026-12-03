@@ -2,6 +2,8 @@ import { z } from "zod";
 import { setGlobalOptions } from "firebase-functions/v2";
 import { defineSecret, defineString } from "firebase-functions/params";
 import { onCall, onRequest, HttpsError } from "firebase-functions/v2/https";
+import { onSchedule } from "firebase-functions/v2/scheduler";
+import { executarLembretesRenovacaoAssinatura } from "./casos-de-uso/enviarLembretesRenovacaoAssinatura";
 import { exigirPrivilegioFundador } from "../../src/dominio/permissoes/autorizadorOrganizacao";
 import { ValorMonetarioCentavos } from "../../src/dominio/objetos-valor/valorMonetarioCentavos";
 import { ehIdentificadorPublicoValido } from "../../src/dominio/objetos-valor/identificadorPublico";
@@ -426,3 +428,11 @@ export const concederPapelFundador = onCall(async (requisicao) => {
     throw converterErroParaHttpsError(erro);
   }
 });
+
+export const processarLembretesRenovacaoAssinaturaDiario = onSchedule(
+  { schedule: "0 12 * * *", timeZone: "America/Sao_Paulo" },
+  async () => {
+    const { bancoDados } = obterAdminFuncoes();
+    await executarLembretesRenovacaoAssinatura(bancoDados);
+  },
+);

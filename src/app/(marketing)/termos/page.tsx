@@ -43,9 +43,10 @@ export default function PaginaTermosDeUso() {
             <section className="space-y-3">
               <h2 className="text-base font-semibold text-mineral-950">1. Objeto e Definição da Plataforma</h2>
               <p>
-                O <strong>Nexo Ativo</strong> é uma plataforma SaaS (Software as a Service) especializada em presença
-                digital editorial, cartões profissionais interativos e microfluxos comerciais guiados para médicos, advogados,
-                arquitetos, clínicas, escritórios e profissionais liberais.
+                O <strong>Nexo Ativo</strong> é uma plataforma SaaS (Software as a Service) de uso estritamente{" "}
+                <strong>profissional e comercial (B2B)</strong>, especializada em presença digital editorial, cartões
+                profissionais interativos e microfluxos comerciais guiados para médicos, advogados, arquitetos, clínicas,
+                escritórios e profissionais liberais no exercício de suas atividades econômicas.
               </p>
               <p>
                 Ao criar uma conta ou utilizar os serviços do Nexo Ativo, você declara ter plena capacidade jurídica e concordar
@@ -78,13 +79,17 @@ export default function PaginaTermosDeUso() {
             <section className="space-y-3">
               <h2 className="text-base font-semibold text-mineral-950">4. Planos, Assinaturas e Pagamentos</h2>
               <p>
-                Os planos do Nexo Ativo funcionam sob modelo de assinatura recorrente (mensal ou anual), processados através do gateway
-                de pagamentos <strong>Asaas</strong>.
+                Os planos vigentes do Nexo Ativo são contratados em ciclos <strong>semestral (6 meses)</strong> ou{" "}
+                <strong>anual (12 meses)</strong>, pagos via <strong>Pix (à vista com desconto)</strong> ou{" "}
+                <strong>cartão de crédito (parcelado sem juros)</strong> através do gateway de pagamentos{" "}
+                <strong>Asaas</strong>. Assinaturas mensais contratadas anteriormente em caráter legado permanecem
+                regidas por suas condições originais.
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-xs text-mineral-600">
-                <li>O cancelamento da assinatura pode ser solicitado a qualquer momento diretamente pelo painel administrativo da organização.</li>
-                <li>Após o cancelamento, a vitrine e recursos permanecem ativos até o término do ciclo de faturamento vigente já quitado.</li>
-                <li>O Nexo Ativo reserva-se o direito de reajustar valores mediante notificação prévia de 30 (trinta) dias aos contratantes.</li>
+                <li>Os planos semestral e anual não possuem renovação automática: ao final da vigência contratada, o assinante decide livremente pela renovação diretamente no painel.</li>
+                <li>Em conformidade com o Art. 49 do Código de Defesa do Consumidor, o contratante pode solicitar o cancelamento com reembolso integral em até 7 (sete) dias corridos após a contratação, mediante contato com o suporte.</li>
+                <li>Após o prazo de 7 dias, não há reembolso proporcional do período contratado, permanecendo a vitrine e os recursos ativos até o término integral da vigência paga.</li>
+                <li>O Nexo Ativo reserva-se o direito de reajustar valores para novas contratações e renovações futuras mediante divulgação prévia.</li>
               </ul>
             </section>
 
@@ -109,9 +114,11 @@ export default function PaginaTermosDeUso() {
             <section className="space-y-3">
               <h2 className="text-base font-semibold text-mineral-950">7. Foro e Legislação Aplicável</h2>
               <p>
-                Estes Termos são regidos pelas leis da República Federativa do Brasil, em especial pelo Marco Civil da Internet (Lei nº 12.965/2014)
-                e pelo Código de Defesa do Consumidor (Lei nº 8.078/1990). Fica eleito o foro da comarca do domicílio do contratante para dirimir
-                quaisquer controvérsias decorrentes deste contrato.
+                Estes Termos têm natureza civil e empresarial (B2B) e são regidos pelas leis da República Federativa do
+                Brasil, em especial pelo Código Civil Brasileiro (Lei nº 10.406/2002) e pelo Marco Civil da Internet
+                (Lei nº 12.965/2014), sem prejuízo da garantia comercial de arrependimento em 7 (sete) dias prevista na
+                cláusula 4. Fica eleito o foro da comarca do domicílio do contratante para dirimir quaisquer controvérsias
+                decorrentes deste contrato.
               </p>
             </section>
           </article>

@@ -74,37 +74,48 @@ export async function executarCancelamentoAssinaturaAsaas(
   }
 
   const assinatura = docAssinatura.data() as RegistroAssinaturaAsaas;
+  const ehAssinaturaRecorrenteLegada = Boolean(assinatura.assinaturaAsaasId);
   if (assinatura.assinaturaAsaasId) {
     await provedorAsaas.cancelarAssinatura(assinatura.assinaturaAsaasId);
   }
 
   const agora = new Date();
   const agoraIso = agora.toISOString();
+  const hojeIso = agoraIso.slice(0, 10);
   const organizacao = docOrg.data() as Organizacao;
 
-  // Ao cancelar a assinatura, a publicação pública é revogada imediatamente
-  // a menos que haja explicitamente vigência paga restante registrada.
-  // ProximoVencimento de fatura não paga NÃO concede vigência futura.
+  const vigenciaAtualIso =
+    organizacao.resumoDireitosPlano.vigenciaAteIso ?? assinatura.vigenciaAteIso;
+  const temVigenciaPagaRestante = Boolean(
+    vigenciaAtualIso && vigenciaAtualIso.slice(0, 10) >= hojeIso,
+  );
+
+  // Ao cancelar, preserva o acesso até o término da vigência já paga (se existir).
   const novoResumo = {
     planoCodigo: organizacao.resumoDireitosPlano.planoCodigo,
     situacaoAssinatura: "cancelada" as const,
+    origemAssinatura: organizacao.resumoDireitosPlano.origemAssinatura ?? "gateway",
     limiteProfissionaisAtivos: organizacao.resumoDireitosPlano.limiteProfissionaisAtivos,
     limiteEnviosEmailMensal: organizacao.resumoDireitosPlano.limiteEnviosEmailMensal,
-    permitePublicacaoPublica: false,
+    permitePublicacaoPublica: temVigenciaPagaRestante,
+    ...(temVigenciaPagaRestante && vigenciaAtualIso ? { vigenciaAteIso: vigenciaAtualIso } : {}),
     canceladaEmIso: agoraIso,
   };
 
   const batch = bancoDados.batch();
 
-  // Cancela quaisquer cobranças pendentes futuras de ciclos que não serão mais usufruídos
-  const refCobrancas = refOrg.collection("cobrancasAsaas");
-  const snapCobrancasPendentes = await refCobrancas.where("situacao", "==", "PENDING").get();
-  for (const docCob of snapCobrancasPendentes.docs) {
-    const dadosCob = docCob.data();
-    batch.delete(docCob.ref);
+  // Em assinaturas mensais legadas, remove faturas futuras PENDING no Asaas.
+  // Em contratos semestrais/anuais parcelados já aprovados no cartão, NÃO remove parcelas futuras.
+  if (ehAssinaturaRecorrenteLegada) {
+    const refCobrancas = refOrg.collection("cobrancasAsaas");
+    const snapCobrancasPendentes = await refCobrancas.where("situacao", "==", "PENDING").get();
+    for (const docCob of snapCobrancasPendentes.docs) {
+      const dadosCob = docCob.data();
+      batch.delete(docCob.ref);
 
-    if (dadosCob.cobrancaAsaasId) {
-      await provedorAsaas.removerCobranca(dadosCob.cobrancaAsaasId as string);
+      if (dadosCob.cobrancaAsaasId) {
+        await provedorAsaas.removerCobranca(dadosCob.cobrancaAsaasId as string);
+      }
     }
   }
 
@@ -122,7 +133,11 @@ export async function executarCancelamentoAssinaturaAsaas(
 
   return {
     organizacaoId,
-    assinaturaAsaasId: assinatura.assinaturaAsaasId,
+    assinaturaAsaasId:
+      assinatura.assinaturaAsaasId ??
+      assinatura.parcelamentoAsaasId ??
+      assinatura.cobrancaAsaasId ??
+      "",
     situacaoAssinatura: "cancelada",
   };
 }

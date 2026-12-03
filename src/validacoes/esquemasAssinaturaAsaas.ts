@@ -40,6 +40,9 @@ export const esquemaDadosCadastroFiscalAssinante: z.ZodType<DadosCadastroFiscalA
 export const esquemaSolicitacaoCriarAssinatura = z.object({
   organizacaoId: z.string().min(2),
   planoCodigo: z.enum(["pro", "equipe"]),
+  cicloCobranca: z.enum(["semestral", "anual"]).default("anual"),
+  modalidadePagamento: z.enum(["a_vista", "parcelado"]).default("parcelado"),
+  quantidadeParcelas: z.number().int().min(1).max(12).optional(),
   contratarImplantacaoAssistida: z.boolean(),
   dadosFiscais: esquemaDadosCadastroFiscalAssinante,
 });
@@ -53,7 +56,9 @@ export const esquemaPayloadWebhookAsaas = z.object({
     .object({
       id: z.string(),
       customer: z.string(),
-      subscription: z.string().optional(),
+      subscription: z.string().optional().nullable(),
+      installment: z.string().optional().nullable(),
+      installmentNumber: z.number().optional().nullable(),
       value: z.number(),
       netValue: z.number().optional(),
       status: z.string(),

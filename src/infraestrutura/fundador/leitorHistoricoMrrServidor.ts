@@ -142,7 +142,15 @@ export async function carregarHistoricoMrrServidor(
       const dados = doc.data() as Record<string, unknown>;
       const assinaturaAsaasId =
         typeof dados.assinaturaAsaasId === "string" ? dados.assinaturaAsaasId : undefined;
-      if (!assinaturaAsaasId) continue;
+      const parcelamentoAsaasId =
+        typeof dados.parcelamentoAsaasId === "string" ? dados.parcelamentoAsaasId : undefined;
+      const mesesCoberturaBruto = Number(dados.mesesCobertura ?? 0);
+      const mesesCobertura =
+        Number.isFinite(mesesCoberturaBruto) && mesesCoberturaBruto >= 1
+          ? Math.round(mesesCoberturaBruto)
+          : undefined;
+
+      if (!assinaturaAsaasId && !parcelamentoAsaasId && !mesesCobertura) continue;
 
       const situacao = typeof dados.situacao === "string" ? dados.situacao : "";
       const valorCentavos = Number(dados.valorCentavos ?? 0);
@@ -160,7 +168,9 @@ export async function carregarHistoricoMrrServidor(
         typeof dados.dataPagamentoIso === "string" ? dados.dataPagamentoIso : undefined;
 
       cobrancasRecorrentes.push({
-        assinaturaAsaasId,
+        ...(assinaturaAsaasId ? { assinaturaAsaasId } : {}),
+        ...(parcelamentoAsaasId ? { parcelamentoAsaasId } : {}),
+        ...(mesesCobertura ? { mesesCobertura } : {}),
         valorCentavos: Number.isFinite(valorCentavos) ? Math.round(valorCentavos) : 0,
         ...(valorLiquidoCentavos !== undefined ? { valorLiquidoCentavos } : {}),
         situacao,
@@ -172,9 +182,13 @@ export async function carregarHistoricoMrrServidor(
         (situacao === "RECEIVED" || situacao === "CONFIRMED") &&
         valorLiquidoCentavos !== undefined
       ) {
+        const valorLiquidoMensalizado =
+          mesesCobertura && mesesCobertura > 1
+            ? Math.round(valorLiquidoCentavos / mesesCobertura)
+            : valorLiquidoCentavos;
         const dataRef = dataPagamentoIso || dataVencimentoIso || "";
         if (!ultimoLiquidoDaCobranca || dataRef >= ultimoLiquidoDaCobranca.data) {
-          ultimoLiquidoDaCobranca = { data: dataRef, valor: valorLiquidoCentavos };
+          ultimoLiquidoDaCobranca = { data: dataRef, valor: valorLiquidoMensalizado };
         }
       }
     }

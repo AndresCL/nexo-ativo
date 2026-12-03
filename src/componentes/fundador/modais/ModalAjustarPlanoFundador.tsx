@@ -112,7 +112,7 @@ export function ModalAjustarPlanoFundador({
               className="mt-1 w-full rounded-md border border-marfim-300 p-2 text-xs"
             >
               <option value="avaliacao_inicial">Avaliação Inicial</option>
-              <option value="pro">Pro (R$ 87/mês)</option>
+              <option value="pro">Pro (Semestral / Anual)</option>
               <option value="personalizado">Empresarial (Sob medida)</option>
             </select>
           </div>
