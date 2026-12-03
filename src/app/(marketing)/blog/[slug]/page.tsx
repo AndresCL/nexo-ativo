@@ -3,6 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock } from "lucide-react";
+import {
+  LinkCtaBlog,
+  LinkRelacionadoBlog,
+  RastreadorVisualizacaoArtigoBlog,
+} from "@/componentes/blog/RastreadorArtigoBlog";
 import { Botao } from "@/componentes/interface/Botao";
 import { LogoNexoAtivo } from "@/componentes/interface/LogoNexoAtivo";
 import {
@@ -39,8 +44,10 @@ export async function generateMetadata({ params }: PropriedadesPaginaArtigo): Pr
     };
   }
 
+  const tituloSeo = artigo.tituloSeo ?? artigo.titulo;
+
   return {
-    title: artigo.titulo,
+    title: tituloSeo,
     description: artigo.descricaoSeo,
     alternates: {
       canonical: `/blog/${artigo.slug}`,
@@ -50,22 +57,26 @@ export async function generateMetadata({ params }: PropriedadesPaginaArtigo): Pr
       locale: "pt_BR",
       url: `/blog/${artigo.slug}`,
       siteName: "Nexo Ativo",
-      title: artigo.titulo,
+      title: tituloSeo,
       description: artigo.descricaoSeo,
       publishedTime: artigo.publicadoEmIso,
       modifiedTime: artigo.atualizadoEmIso,
-      images: [
-        {
-          url: artigo.imagemCapa.url,
-          alt: artigo.imagemCapa.alt,
-        },
-      ],
+      ...(artigo.imagemCapa
+        ? {
+            images: [
+              {
+                url: artigo.imagemCapa.url,
+                alt: artigo.imagemCapa.alt,
+              },
+            ],
+          }
+        : {}),
     },
     twitter: {
-      card: "summary_large_image",
-      title: artigo.titulo,
+      card: artigo.imagemCapa ? "summary_large_image" : "summary",
+      title: tituloSeo,
       description: artigo.descricaoSeo,
-      images: [artigo.imagemCapa.url],
+      ...(artigo.imagemCapa ? { images: [artigo.imagemCapa.url] } : {}),
     },
   };
 }
@@ -86,6 +97,7 @@ export default async function PaginaArtigoEditorial({ params }: PropriedadesPagi
   return (
     <div className="flex min-h-dvh flex-col bg-marfim-50 text-mineral-950">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSeguro }} />
+      <RastreadorVisualizacaoArtigoBlog slug={artigo.slug} cluster={artigo.cluster} />
 
       <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
@@ -110,10 +122,16 @@ export default async function PaginaArtigoEditorial({ params }: PropriedadesPagi
               className="bg-mineral-950 text-white hover:bg-mineral-800"
               comoFilho
             >
-              <Link href="/criar-conta">
+              <LinkCtaBlog
+                href="/criar-conta"
+                slug={artigo.slug}
+                cluster={artigo.cluster}
+                posicao="cabecalho"
+                tipo="primario"
+              >
                 Começar grátis
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
+              </LinkCtaBlog>
             </Botao>
           </div>
         </div>
@@ -136,16 +154,18 @@ export default async function PaginaArtigoEditorial({ params }: PropriedadesPagi
         </nav>
 
         <article className="overflow-hidden rounded-3xl border border-neutral-200/80 bg-white shadow-xs">
-          <div className="relative aspect-[3/2] w-full bg-marfim-100 sm:aspect-[16/9]">
-            <Image
-              src={artigo.imagemCapa.url}
-              alt={artigo.imagemCapa.alt}
-              fill
-              priority
-              sizes="(max-width: 896px) 100vw, 896px"
-              className="object-cover"
-            />
-          </div>
+          {artigo.imagemCapa ? (
+            <div className="relative aspect-[3/2] w-full bg-marfim-100 sm:aspect-[16/9]">
+              <Image
+                src={artigo.imagemCapa.url}
+                alt={artigo.imagemCapa.alt}
+                fill
+                priority
+                sizes="(max-width: 896px) 100vw, 896px"
+                className="object-cover"
+              />
+            </div>
+          ) : null}
 
           <div className="space-y-8 p-6 sm:p-10">
             <header className="border-b border-neutral-200/80 pb-6">
@@ -207,6 +227,128 @@ export default async function PaginaArtigoEditorial({ params }: PropriedadesPagi
                       ))}
                     </ul>
                   ) : null}
+                  {secao.listaNumerada && secao.listaNumerada.length > 0 ? (
+                    <ol className="mt-3 list-decimal space-y-2 rounded-2xl bg-marfim-100/70 py-4 pr-5 pl-9 text-sm leading-relaxed text-mineral-800">
+                      {secao.listaNumerada.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ol>
+                  ) : null}
+                  {secao.tabela ? (
+                    <div className="mt-4 overflow-x-auto rounded-2xl border border-neutral-200/80">
+                      <table className="w-full min-w-[480px] border-collapse text-left text-sm">
+                        <thead className="bg-marfim-100/80 text-xs font-semibold tracking-wide text-mineral-900 uppercase">
+                          <tr>
+                            {secao.tabela.cabecalhos.map((cabecalho) => (
+                              <th
+                                key={cabecalho}
+                                scope="col"
+                                className="border-b border-neutral-200/80 px-4 py-3"
+                              >
+                                {cabecalho}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-neutral-200/70 bg-white text-mineral-800">
+                          {secao.tabela.linhas.map((linha, indiceLinha) => (
+                            <tr key={indiceLinha}>
+                              {linha.map((celula, indiceCelula) => (
+                                <td
+                                  key={indiceCelula}
+                                  className={
+                                    indiceCelula === 0
+                                      ? "px-4 py-3 font-medium text-mineral-950"
+                                      : "px-4 py-3"
+                                  }
+                                >
+                                  {celula}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      {secao.tabela.nota ? (
+                        <p className="border-t border-neutral-200/70 bg-marfim-50 px-4 py-2.5 text-xs text-neutral-500">
+                          {secao.tabela.nota}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {secao.funilVisual ? (
+                    <figure className="mt-4 rounded-2xl border border-neutral-200/80 bg-marfim-50 p-5 sm:p-6">
+                      <div className="mb-4">
+                        <h3 className="text-base font-bold tracking-tight text-mineral-950">
+                          {secao.funilVisual.titulo}
+                        </h3>
+                        {secao.funilVisual.subtitulo ? (
+                          <p className="mt-1 text-xs text-neutral-600">
+                            {secao.funilVisual.subtitulo}
+                          </p>
+                        ) : null}
+                      </div>
+                      <ol className="space-y-3">
+                        {secao.funilVisual.etapas.map((etapa, indiceEtapa) => {
+                          const baseFunil = secao.funilVisual?.etapas[0]?.quantidade || 1;
+                          const larguraPercentual = Math.max(
+                            8,
+                            Math.round((etapa.quantidade / baseFunil) * 100),
+                          );
+                          return (
+                            <li
+                              key={etapa.rotulo}
+                              className="rounded-xl border border-neutral-200/80 bg-white p-3.5"
+                            >
+                              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                <span className="text-sm font-semibold text-mineral-950">
+                                  {indiceEtapa + 1}. {etapa.rotulo}
+                                </span>
+                                <span className="text-sm font-bold text-mineral-950">
+                                  {etapa.quantidade.toLocaleString("pt-BR")}
+                                </span>
+                              </div>
+                              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-neutral-100">
+                                <div
+                                  className="h-full rounded-full bg-mineral-950"
+                                  style={{ width: `${larguraPercentual}%` }}
+                                />
+                              </div>
+                              <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-600">
+                                <span className="font-medium text-mineral-800">
+                                  {etapa.percentualReferencia}
+                                </span>
+                                {etapa.descricao ? <span>{etapa.descricao}</span> : null}
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                      <figcaption className="mt-4 text-xs text-neutral-500">
+                        {secao.funilVisual.notaHipotetica}
+                      </figcaption>
+                    </figure>
+                  ) : null}
+                  {secao.paragrafosApos?.map((paragrafo, indice) => (
+                    <p key={`apos-${indice}`} className="text-base leading-relaxed text-mineral-800">
+                      {paragrafo}
+                    </p>
+                  ))}
+                  {secao.linkContextual ? (
+                    <p className="pt-1 text-sm leading-relaxed text-neutral-600">
+                      {secao.linkContextual.textoAntes ?? ""}
+                      <LinkRelacionadoBlog
+                        href={`/blog/${secao.linkContextual.slugDestino}`}
+                        slugOrigem={artigo.slug}
+                        clusterOrigem={artigo.cluster}
+                        posicao="contextual"
+                        className="font-semibold text-mineral-950 underline decoration-neutral-400 underline-offset-4 transition-colors hover:decoration-mineral-950"
+                      >
+                        {secao.linkContextual.rotulo}
+                      </LinkRelacionadoBlog>
+                      {secao.linkContextual.textoDepois ?? ""}
+                    </p>
+                  ) : null}
                 </section>
               ))}
             </div>
@@ -228,17 +370,40 @@ export default async function PaginaArtigoEditorial({ params }: PropriedadesPagi
                   className="bg-white text-mineral-950 hover:bg-marfim-100"
                   comoFilho
                 >
-                  <Link href={artigo.ctaHref}>
+                  <LinkCtaBlog
+                    href={artigo.ctaHref}
+                    slug={artigo.slug}
+                    cluster={artigo.cluster}
+                    posicao="rodape_artigo"
+                    tipo="primario"
+                  >
                     {artigo.ctaRotulo}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
+                  </LinkCtaBlog>
                 </Botao>
-                <Link
-                  href="/"
-                  className="text-xs font-medium text-marfim-200 underline-offset-4 hover:text-white hover:underline"
-                >
-                  Ver como o Nexo Ativo funciona
-                </Link>
+                {artigo.ctaSecundarioHref && artigo.ctaSecundarioRotulo ? (
+                  <LinkCtaBlog
+                    href={artigo.ctaSecundarioHref}
+                    slug={artigo.slug}
+                    cluster={artigo.cluster}
+                    posicao="rodape_artigo"
+                    tipo="secundario"
+                    className="text-xs font-medium text-marfim-200 underline-offset-4 hover:text-white hover:underline"
+                  >
+                    {artigo.ctaSecundarioRotulo}
+                  </LinkCtaBlog>
+                ) : (
+                  <LinkCtaBlog
+                    href="/#microfluxos"
+                    slug={artigo.slug}
+                    cluster={artigo.cluster}
+                    posicao="rodape_artigo"
+                    tipo="secundario"
+                    className="text-xs font-medium text-marfim-200 underline-offset-4 hover:text-white hover:underline"
+                  >
+                    Conhecer experiências e microfluxos
+                  </LinkCtaBlog>
+                )}
               </div>
             </aside>
           </div>
@@ -264,19 +429,38 @@ export default async function PaginaArtigoEditorial({ params }: PropriedadesPagi
 
             <div className="mt-5 grid gap-5 md:grid-cols-3">
               {relacionados.map((relacionado) => (
-                <Link
+                <LinkRelacionadoBlog
                   key={relacionado.slug}
                   href={`/blog/${relacionado.slug}`}
+                  slugOrigem={artigo.slug}
+                  clusterOrigem={artigo.cluster}
+                  posicao="continue_lendo"
                   className="group flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-md"
                 >
                   <div className="relative aspect-[3/2] w-full overflow-hidden bg-marfim-100">
-                    <Image
-                      src={relacionado.imagemCapa.url}
-                      alt={relacionado.imagemCapa.alt}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
+                    {relacionado.imagemCapa ? (
+                      <Image
+                        src={relacionado.imagemCapa.url}
+                        alt={relacionado.imagemCapa.alt}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col justify-between bg-mineral-950 p-4 text-white">
+                        <span className="text-[10px] font-semibold tracking-widest text-marfim-200 uppercase">
+                          {relacionado.rotuloCluster}
+                        </span>
+                        <div className="space-y-1.5">
+                          <div className="h-1.5 w-full rounded-full bg-white/90" />
+                          <div className="h-1.5 w-3/4 rounded-full bg-white/60" />
+                          <div className="h-1.5 w-2/5 rounded-full bg-white/35" />
+                        </div>
+                        <span className="text-[11px] font-medium text-marfim-200">
+                          Guia analítico
+                        </span>
+                      </div>
+                    )}
                   </div>
                   <div className="flex flex-1 flex-col justify-between p-5">
                     <div>
@@ -298,7 +482,7 @@ export default async function PaginaArtigoEditorial({ params }: PropriedadesPagi
                       />
                     </span>
                   </div>
-                </Link>
+                </LinkRelacionadoBlog>
               ))}
             </div>
           </section>

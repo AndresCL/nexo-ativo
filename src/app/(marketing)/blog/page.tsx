@@ -118,13 +118,29 @@ export default function PaginaIndiceBlog() {
                       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-md"
                     >
                       <div className="relative aspect-[3/2] w-full overflow-hidden bg-marfim-100">
-                        <Image
-                          src={artigo.imagemCapa.url}
-                          alt={artigo.imagemCapa.alt}
-                          fill
-                          sizes="(max-width: 768px) 100vw, 33vw"
-                          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
+                        {artigo.imagemCapa ? (
+                          <Image
+                            src={artigo.imagemCapa.url}
+                            alt={artigo.imagemCapa.alt}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 33vw"
+                            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full flex-col justify-between bg-mineral-950 p-5 text-white">
+                            <span className="text-[11px] font-semibold tracking-widest text-marfim-200 uppercase">
+                              {artigo.rotuloCluster}
+                            </span>
+                            <div className="space-y-1.5">
+                              <div className="h-1.5 w-full rounded-full bg-white/90" />
+                              <div className="h-1.5 w-3/4 rounded-full bg-white/60" />
+                              <div className="h-1.5 w-2/5 rounded-full bg-white/35" />
+                            </div>
+                            <span className="text-xs font-medium text-marfim-200">
+                              Guia analítico · Nexo Ativo
+                            </span>
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">

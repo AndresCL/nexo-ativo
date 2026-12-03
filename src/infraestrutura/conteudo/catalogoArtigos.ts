@@ -51,6 +51,12 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
           "Etapa 3: prazo desejado ou cidade/bairro de atendimento.",
           "Etapa 4: nome e envio resumido direto para o WhatsApp ou painel de solicitações.",
         ],
+        linkContextual: {
+          textoAntes: "Para definir exatamente quais informações pedir sem exagerar, consulte o guia sobre ",
+          rotulo: "que perguntas fazer antes de enviar um orçamento",
+          slugDestino: "perguntas-antes-de-enviar-orcamento",
+          textoDepois: ".",
+        },
       },
       {
         subtitulo: "Como aplicar isso em um microfluxo comercial",
@@ -62,11 +68,13 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
     ],
     conclusao:
       "Qualificar antes do WhatsApp é uma das mudanças mais simples para elevar a taxa de aproveitamento do seu atendimento. Comece com poucas perguntas objetivas, teste no celular e ajuste conforme as dúvidas reais da sua operação.",
-    ctaTitulo: "Monte sua triagem interativa em minutos",
+    ctaTitulo: "Veja como funciona uma triagem interativa na prática",
     ctaDescricao:
-      "Crie sua presença digital no Nexo Ativo com microfluxos que organizam cada pedido antes de chegar à sua equipe.",
-    ctaRotulo: "Criar conta gratuita",
-    ctaHref: "/criar-conta",
+      "Explore os microfluxos do Nexo Ativo e entenda como organizar cada solicitação antes de chegar ao WhatsApp da sua equipe.",
+    ctaRotulo: "Conhecer experiências e microfluxos",
+    ctaHref: "/#microfluxos",
+    ctaSecundarioRotulo: "Criar conta gratuita",
+    ctaSecundarioHref: "/criar-conta",
   },
   {
     slug: "perguntas-antes-de-enviar-orcamento",
@@ -119,15 +127,23 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
           "Quando você recebe essas respostas estruturadas antes da conversa, pode abrir o atendimento já demonstrando domínio técnico — citando o modelo do carro, o tipo de ambiente ou o objetivo informado.",
           "Essa postura diferencia imediatamente sua empresa de atendimentos genéricos e aumenta a confiança para agendar uma visita ou fechar o serviço.",
         ],
+        linkContextual: {
+          textoAntes: "Se quiser estruturar essa coleta antes mesmo da primeira mensagem, veja ",
+          rotulo: "como qualificar clientes antes do WhatsApp sem perder agilidade",
+          slugDestino: "como-qualificar-clientes-antes-do-whatsapp",
+          textoDepois: ".",
+        },
       },
     ],
     conclusao:
       "Boas perguntas de orçamento protegem o tempo da sua equipe e mostram profissionalismo para quem está do outro lado. Revise seu roteiro hoje e mantenha apenas o essencial para responder com precisão.",
-    ctaTitulo: "Transforme seu roteiro de orçamento em fluxo guiado",
+    ctaTitulo: "Veja como transformar seu roteiro em um fluxo guiado",
     ctaDescricao:
-      "Configure perguntas condicionais no Nexo Ativo e receba solicitações prontas para precificar.",
-    ctaRotulo: "Testar gratuitamente",
-    ctaHref: "/criar-conta",
+      "Conheça os microfluxos do Nexo Ativo para coletar apenas as informações essenciais antes de elaborar cada proposta.",
+    ctaRotulo: "Conhecer experiências e microfluxos",
+    ctaHref: "/#microfluxos",
+    ctaSecundarioRotulo: "Criar conta gratuita",
+    ctaSecundarioHref: "/criar-conta",
   },
   {
     slug: "pedidos-de-orcamento-estruturados-link-da-bio",
@@ -143,8 +159,8 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
     cluster: "atendimento-whatsapp",
     rotuloCluster: "Atendimento no WhatsApp",
     publicadoEmIso: "2026-11-21",
-    atualizadoEmIso: "2026-11-21",
-    tempoLeituraMinutos: 5,
+    atualizadoEmIso: "2026-12-03",
+    tempoLeituraMinutos: 6,
     slugsRelacionados: [
       "como-qualificar-clientes-antes-do-whatsapp",
       "perguntas-antes-de-enviar-orcamento",
@@ -174,20 +190,35 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
         ],
       },
       {
+        subtitulo: "Exemplo prático de captação estruturada",
+        paragrafos: [
+          "Em um exemplo ilustrativo, uma empresa de reformas residenciais pode estruturar um fluxo de 4 toques no link da bio: tipo de ambiente (cozinha, banheiro ou apartamento completo), cidade, prazo previsto e canal de retorno.",
+          "Dessa forma, o pedido chega organizado para a equipe comercial antes mesmo do primeiro contato, reduzindo retrabalho no atendimento.",
+        ],
+      },
+      {
         subtitulo: "Acompanhe o que gera mais pedidos",
         paragrafos: [
           "Em vez de adivinhar qual serviço desperta mais interesse, vale medir quantas visitas chegam na vitrine, quais botões recebem mais cliques e quantos fluxos de orçamento são concluídos.",
           "Esses números ajudam a ajustar títulos, ordem dos serviços e chamadas comerciais com base no comportamento real dos visitantes.",
         ],
+        linkContextual: {
+          textoAntes: "Para aprender a medir cada etapa com fórmulas claras, veja ",
+          rotulo: "como calcular a taxa de conversão do link da bio",
+          slugDestino: "como-calcular-taxa-conversao-link-da-bio",
+          textoDepois: ".",
+        },
       },
     ],
     conclusao:
-      "O link da bio não precisa ser apenas um mural de botões. Quando ele combina apresentação clara com um fluxo estruturado de orçamento, cada visita vira uma oportunidade real de negócio.",
+      "O link da bio não precisa ser apenas um mural de botões. Quando ele combina apresentação clara com um fluxo estruturado de orçamento, cada visita tem um caminho mais objetivo até o atendimento.",
     ctaTitulo: "Organize seu link comercial em uma única vitrine",
     ctaDescricao:
       "Reúna serviços, portfólio e pedidos estruturados em um endereço próprio como nexoativo.com.br/sua-empresa.",
-    ctaRotulo: "Garantir meu endereço",
+    ctaRotulo: "Criar minha conta",
     ctaHref: "/criar-conta",
+    ctaSecundarioRotulo: "Conhecer experiências e microfluxos",
+    ctaSecundarioHref: "/#microfluxos",
   },
   {
     slug: "cartao-de-visita-digital-qr-code-equipes",
@@ -243,15 +274,23 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
         paragrafos: [
           "Quando os cartões ficam centralizados em um painel da organização, atualizar um telefone, trocar a foto de um consultor ou desativar o cartão de alguém que saiu da equipe leva segundos — sem precisar reimprimir papel nem deixar links desatualizados circulando.",
         ],
+        linkContextual: {
+          textoAntes: "A consistência da equipe também reforça a percepção da marca — veja ",
+          rotulo: "como melhorar a primeira impressão digital da sua empresa",
+          slugDestino: "como-melhorar-primeira-impressao-digital-empresa",
+          textoDepois: ".",
+        },
       },
     ],
     conclusao:
       "Cartões digitais com QR Code unem praticidade no encontro presencial com consistência de marca. Para equipes comerciais, é uma forma simples de profissionalizar cada apresentação individual.",
-    ctaTitulo: "Crie cartões digitais para toda a sua equipe",
+    ctaTitulo: "Veja como funciona a vitrine com perfis de equipe",
     ctaDescricao:
       "No Nexo Ativo, cada profissional tem seu link, QR Code e botão de salvar contato integrados à vitrine da empresa.",
-    ctaRotulo: "Conhecer o Nexo Ativo",
-    ctaHref: "/criar-conta",
+    ctaRotulo: "Conhecer experiências e microfluxos",
+    ctaHref: "/#microfluxos",
+    ctaSecundarioRotulo: "Criar conta gratuita",
+    ctaSecundarioHref: "/criar-conta",
   },
   {
     slug: "apresentar-servicos-portfolio-videos-um-link-celular",
@@ -302,15 +341,23 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
           "Um vídeo de 30 a 60 segundos mostrando bastidores, explicando como funciona o atendimento ou apresentando um resultado finalizado aproxima muito o cliente antes mesmo da primeira conversa.",
           "Deixe os vídeos organizados em uma seção dedicada ou em destaque controlado, sem reprodução automática com som que incomoda quem está navegando.",
         ],
+        linkContextual: {
+          textoAntes: "Para aprofundar como identidade visual, fotos reais e clareza moldam a percepção da marca, leia ",
+          rotulo: "como melhorar a primeira impressão digital da sua empresa",
+          slugDestino: "como-melhorar-primeira-impressao-digital-empresa",
+          textoDepois: ".",
+        },
       },
     ],
     conclusao:
       "Menos ruído visual e mais clareza de navegação fazem toda a diferença no celular. Organize primeiro o que o cliente precisa ver para confiar e deixe o caminho de contato sempre acessível.",
     ctaTitulo: "Apresente sua empresa com padrão editorial no celular",
     ctaDescricao:
-      "Monte sua vitrine com serviços, portfólio, vídeos e equipe em um só lugar com o Nexo Ativo.",
-    ctaRotulo: "Começar gratuitamente",
-    ctaHref: "/criar-conta",
+      "Veja como o Nexo Ativo reúne serviços, portfólio, vídeos e equipe em uma experiência pensada para o celular.",
+    ctaRotulo: "Conhecer experiências e microfluxos",
+    ctaHref: "/#microfluxos",
+    ctaSecundarioRotulo: "Criar conta gratuita",
+    ctaSecundarioHref: "/criar-conta",
   },
   {
     slug: "o-que-colocar-no-link-comercial-empresas-de-servico",
@@ -366,15 +413,23 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
         paragrafos: [
           "Evite empilhar links irrelevantes, promoções expiradas ou botões que levam o visitante para fora da sua experiência sem necessidade. Quanto mais claro for o próximo passo, maior a chance de o contato acontecer.",
         ],
+        linkContextual: {
+          textoAntes: "Se você ainda está decidindo entre uma lista simples de links, um microsite ou um site institucional, confira ",
+          rotulo: "link da bio ou microsite: qual sua empresa precisa",
+          slugDestino: "link-da-bio-ou-microsite-para-empresas",
+          textoDepois: ".",
+        },
       },
     ],
     conclusao:
       "Uma presença digital confiável não depende de dezenas de páginas complexas, mas de clareza, prova real e um caminho sem atrito até o atendimento.",
-    ctaTitulo: "Publique sua vitrine comercial em poucos minutos",
+    ctaTitulo: "Veja como funciona uma vitrine comercial na prática",
     ctaDescricao:
-      "Use o Nexo Ativo para organizar identidade, serviços, equipe e atendimento em um link limpo e profissional.",
-    ctaRotulo: "Criar minha vitrine",
-    ctaHref: "/criar-conta",
+      "Conheça como o Nexo Ativo organiza identidade, serviços, equipe e atendimento em um link limpo e profissional.",
+    ctaRotulo: "Conhecer experiências e microfluxos",
+    ctaHref: "/#microfluxos",
+    ctaSecundarioRotulo: "Criar conta gratuita",
+    ctaSecundarioHref: "/criar-conta",
   },
   {
     slug: "por-que-cliques-no-link-da-bio-nao-viram-orcamentos",
@@ -390,7 +445,7 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
     cluster: "presenca-comercial",
     rotuloCluster: "Apresentação Comercial",
     publicadoEmIso: "2026-11-26",
-    atualizadoEmIso: "2026-11-26",
+    atualizadoEmIso: "2026-12-03",
     tempoLeituraMinutos: 5,
     slugsRelacionados: [
       "o-que-colocar-no-link-comercial-empresas-de-servico",
@@ -428,18 +483,26 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
       {
         subtitulo: "Como colocar isso no ar hoje sem depender de site complexo",
         paragrafos: [
-          "Você não precisa esperar meses por um site institucional caro para corrigir esse vazamento de clientes. No Nexo Ativo, você monta em poucos minutos uma página comercial pensada para o celular, reunindo identidade, serviços, portfólio e uma triagem interativa que conduz o visitante até o pedido.",
-          "O resultado é imediato: quem já está clicando no seu link passa a encontrar uma apresentação profissional e um caminho simples para solicitar atendimento — aumentando o aproveitamento de cada visita.",
+          "Você não precisa esperar meses por um site institucional caro para corrigir esse vazamento de clientes. No Nexo Ativo, você monta uma página comercial pensada para o celular, reunindo identidade, serviços, portfólio e uma triagem interativa que conduz o visitante até o pedido.",
+          "Assim, quem já clica no seu link passa a encontrar uma apresentação organizada e um caminho claro para solicitar atendimento, reduzindo o atrito inicial.",
         ],
+        linkContextual: {
+          textoAntes: "Para acompanhar numericamente onde o visitante avança ou desiste, consulte o guia de ",
+          rotulo: "como calcular a taxa de conversão do link da bio",
+          slugDestino: "como-calcular-taxa-conversao-link-da-bio",
+          textoDepois: ".",
+        },
       },
     ],
     conclusao:
-      "Cada clique desperdiçado no link da bio é um cliente que já demonstrou interesse e saiu sem ser atendido. Organizar sua vitrine comercial e guiar o próximo passo é o ajuste mais rápido para transformar visitas em orçamentos reais.",
-    ctaTitulo: "Transforme os cliques do seu link em pedidos reais",
+      "Cada clique desperdiçado no link da bio é um visitante que demonstrou interesse e saiu sem ser atendido. Organizar sua vitrine comercial e guiar o próximo passo é um ajuste objetivo para melhorar o aproveitamento das visitas.",
+    ctaTitulo: "Veja como transformar visitas em solicitações organizadas",
     ctaDescricao:
-      "Crie sua página comercial no Nexo Ativo em minutos, com serviços claros, visual profissional e triagem pronta para o celular.",
-    ctaRotulo: "Criar minha página gratuita",
-    ctaHref: "/criar-conta",
+      "Conheça como os microfluxos do Nexo Ativo conectam apresentação visual e pedidos estruturados no celular.",
+    ctaRotulo: "Conhecer experiências e microfluxos",
+    ctaHref: "/#microfluxos",
+    ctaSecundarioRotulo: "Criar conta gratuita",
+    ctaSecundarioHref: "/criar-conta",
   },
   {
     slug: "como-responder-quanto-custa-no-whatsapp",
@@ -489,17 +552,356 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
         subtitulo: "A solução definitiva: receber o contexto antes do WhatsApp",
         paragrafos: [
           "Responder melhor ajuda, mas o ganho real de escala acontece quando o cliente já chega ao WhatsApp com essas respostas preenchidas. Em vez de repetir as mesmas perguntas o dia inteiro, você usa uma triagem rápida no link da empresa.",
-          "No Nexo Ativo, você cria esse microfluxo em poucos minutos: o visitante escolhe o serviço e responde 3 ou 4 cliques rápidos no celular, e a sua equipe já recebe a mensagem pronta com nome, necessidade e detalhes essenciais. Você abre a conversa respondendo com precisão desde a primeira mensagem — e fecha mais orçamentos gastando menos tempo.",
+          "No Nexo Ativo, você cria esse microfluxo de forma simples: o visitante escolhe o serviço e responde 3 ou 4 cliques rápidos no celular, e a sua equipe já recebe a mensagem pronta com nome, necessidade e detalhes essenciais. Você abre a conversa respondendo com precisão desde a primeira mensagem — com menos trocas repetitivas antes de apresentar a proposta.",
         ],
+        linkContextual: {
+          textoAntes: "Veja exemplos por segmento em ",
+          rotulo: "que perguntas fazer antes de enviar um orçamento",
+          slugDestino: "perguntas-antes-de-enviar-orcamento",
+          textoDepois: ".",
+        },
       },
     ],
     conclusao:
       "Você não precisa escolher entre atender rápido e qualificar bem. Com uma triagem curta antes do WhatsApp, sua equipe para de responder no escuro e foca energia nos clientes com real intenção de fechar.",
-    ctaTitulo: "Pare de responder “quanto custa?” no escuro",
+    ctaTitulo: "Veja como receber pedidos no WhatsApp já com contexto",
     ctaDescricao:
-      "Monte uma triagem rápida no Nexo Ativo e receba cada pedido no WhatsApp já organizado com as informações que você precisa.",
-    ctaRotulo: "Criar minha triagem gratuita",
+      "Conheça como funcionam os microfluxos interativos do Nexo Ativo para organizar solicitações antes da conversa.",
+    ctaRotulo: "Conhecer experiências e microfluxos",
+    ctaHref: "/#microfluxos",
+    ctaSecundarioRotulo: "Criar conta gratuita",
+    ctaSecundarioHref: "/criar-conta",
+  },
+  {
+    slug: "link-da-bio-ou-microsite-para-empresas",
+    titulo: "Link da bio ou microsite: qual sua empresa precisa?",
+    tituloSeo: "Link da bio ou microsite? Qual escolher para sua empresa",
+    descricaoSeo:
+      "Entenda as diferenças entre um link da bio, um microsite e um site institucional e descubra qual formato atende melhor às necessidades da sua empresa.",
+    resumoCard:
+      "Compare página de links, microsite comercial e site institucional com critérios práticos e exemplos por segmento para escolher o formato certo.",
+    imagemCapa: {
+      url: "/marketing/vitrine-estudio-editorial.jpg",
+      alt: "Apresentação editorial de ambiente comercial minimalista com foco em identidade visual e organização",
+    },
+    cluster: "presenca-comercial",
+    rotuloCluster: "Apresentação Comercial e Equipe",
+    publicadoEmIso: "2026-12-03",
+    atualizadoEmIso: "2026-12-03",
+    tempoLeituraMinutos: 7,
+    slugsRelacionados: [
+      "o-que-colocar-no-link-comercial-empresas-de-servico",
+      "como-melhorar-primeira-impressao-digital-empresa",
+      "apresentar-servicos-portfolio-videos-um-link-celular",
+    ],
+    introducao: [
+      "Muitas empresas começam reunindo seus canais em uma página simples de links na bio do Instagram. Com o tempo, percebem que o visitante clica, olha uma lista de botões e ainda não sabe o que a empresa entrega, como funciona o atendimento ou qual é o próximo passo.",
+      "Escolher entre uma página simples de links, um microsite comercial ou um site institucional não é uma questão de moda — depende de quanta informação o cliente precisa antes de decidir falar com você.",
+    ],
+    secoes: [
+      {
+        subtitulo: "O que diferencia página de links, microsite comercial e site institucional",
+        paragrafos: [
+          "Uma página simples de links funciona como um diretório rápido: reúne atalhos para WhatsApp, redes sociais, localização ou site. Já o microsite comercial organiza uma jornada enxuta no celular — apresentando identidade, serviços, portfólio, equipe e uma forma guiada de solicitar atendimento no mesmo endereço.",
+          "O site institucional, por sua vez, costuma cobrir uma estrutura mais ampla: múltiplas páginas, blog, páginas jurídicas, documentação técnica e histórico da empresa. Os formatos não se excluem; muitas empresas mantêm um site institucional completo e usam um microsite comercial como porta de entrada direta em redes sociais, anúncios e QR Codes.",
+        ],
+        tabela: {
+          cabecalhos: ["Critério", "Página de links", "Microsite comercial", "Site institucional"],
+          linhas: [
+            ["Objetivo principal", "Direcionamento para canais", "Jornada comercial focada", "Informação institucional ampla"],
+            ["Profundidade de conteúdo", "Variável, geralmente enxuta", "Concentrada nos serviços e ação", "Geralmente ampla e multipágina"],
+            ["Personalização visual", "Depende da implementação", "Depende da implementação", "Depende da implementação"],
+            ["Apresentação antes do contato", "Limitada a rótulos de botões", "Serviços, portfólio, vídeos e equipe", "Completa, com navegação por menus"],
+            ["Captação e qualificação", "Normalmente redireciona sem contexto", "Formulários e microfluxos integrados", "Formulários dedicados por página"],
+          ],
+          nota: "Comparação conceitual entre categorias de presença digital; a profundidade real varia conforme a implementação adotada.",
+        },
+      },
+      {
+        subtitulo: "Quando uma página simples de links é suficiente",
+        paragrafos: [
+          "Nem toda empresa precisa de um microsite. Se o seu negócio depende apenas de direcionar quem já conhece a marca para o WhatsApp, mapa, cardápio externo ou redes sociais, uma lista limpa de links cumpre bem o papel.",
+          "Em um exemplo hipotético, uma empresa local que atende clientes recorrentes e precisa apenas reunir telefone, endereço e horário de funcionamento pode resolver a necessidade com uma página simples de links, sem adicionar etapas desnecessárias.",
+        ],
+      },
+      {
+        subtitulo: "Quando um microsite comercial faz mais sentido",
+        paragrafos: [
+          "Quando o serviço exige confiança, comparação visual ou informações prévias antes do orçamento, apenas listar botões transfere todo o trabalho de explicação para o atendimento manual.",
+          "Veja dois cenários ilustrativos:",
+        ],
+        pontosChave: [
+          "Fotógrafo profissional: antes de perguntar preço, o visitante quer ver o estilo das fotos, entender tipos de ensaio e conferir como funciona a entrega. Um microsite apresenta portfólio e escopo antes do contato.",
+          "Loja de veículos: quem chega pelo celular pode querer comprar, trocar ou financiar. Um microsite com microfluxo identifica o interesse e o perfil do carro antes de encaminhar para o consultor.",
+        ],
+        paragrafosApos: [
+          "Nesses casos, reunir identidade visual, serviços, navegação pensada para o celular, coleta estruturada de informações e métricas de interação no mesmo endereço ajuda o visitante a avançar com clareza.",
+        ],
+        linkContextual: {
+          textoAntes: "Depois de definir o formato ideal, veja em detalhes ",
+          rotulo: "o que colocar no link comercial de empresas de serviço para gerar confiança",
+          slugDestino: "o-que-colocar-no-link-comercial-empresas-de-servico",
+          textoDepois: ".",
+        },
+      },
+      {
+        subtitulo: "Checklist rápido para escolher o formato adequado",
+        paragrafos: [
+          "Antes de decidir ou migrar sua presença digital, responda às perguntas abaixo com base na rotina real do seu atendimento:",
+        ],
+        pontosChave: [
+          "Os visitantes entendem o que você oferece apenas pelo perfil social ou precisam ver exemplos antes de chamar?",
+          "Sua equipe repete as mesmas perguntas básicas no WhatsApp todos os dias?",
+          "A percepção visual (fotos, vídeos, apresentação da equipe) influencia a decisão de contratar?",
+          "Você precisa saber quais serviços ou ações recebem mais interesse no celular?",
+          "O mesmo link será usado em bio, anúncios, propostas e QR Codes presenciais?",
+        ],
+        paragrafosApos: [
+          "Se você respondeu sim para a maioria desses pontos, um microsite comercial tende a oferecer uma jornada mais coerente do que uma lista simples de links. No Nexo Ativo, essa estrutura combina apresentação editorial, experiências interativas e acompanhamento de interações em um único endereço.",
+        ],
+      },
+    ],
+    conclusao:
+      "A escolha certa não é a que tem mais recursos, mas a que acompanha como seu cliente decide. Comece avaliando quanta clareza e contexto o visitante precisa antes de iniciar uma conversa com sua empresa.",
+    ctaTitulo: "Crie uma apresentação comercial que represente sua empresa",
+    ctaDescricao:
+      "Monte seu microsite no Nexo Ativo reunindo serviços, portfólio, equipe e microfluxos interativos no celular.",
+    ctaRotulo: "Criar conta gratuita",
     ctaHref: "/criar-conta",
+    ctaSecundarioRotulo: "Conhecer experiências e microfluxos",
+    ctaSecundarioHref: "/#microfluxos",
+  },
+  {
+    slug: "como-calcular-taxa-conversao-link-da-bio",
+    titulo: "Como calcular a taxa de conversão do link da bio",
+    tituloSeo: "Taxa de conversão do link da bio: como calcular",
+    descricaoSeo:
+      "Aprenda a calcular taxas de interação, captação e conversão do link da bio com fórmulas, exemplos práticos e análise de funil.",
+    resumoCard:
+      "Fórmulas claras, definição de unidades e um funil ilustrativo completo para medir CTR, captação, conclusão e conversão comercial.",
+    cluster: "presenca-comercial",
+    rotuloCluster: "Apresentação Comercial e Equipe",
+    publicadoEmIso: "2026-12-03",
+    atualizadoEmIso: "2026-12-03",
+    tempoLeituraMinutos: 7,
+    slugsRelacionados: [
+      "por-que-cliques-no-link-da-bio-nao-viram-orcamentos",
+      "pedidos-de-orcamento-estruturados-link-da-bio",
+      "link-da-bio-ou-microsite-para-empresas",
+    ],
+    introducao: [
+      "Olhar apenas para a quantidade de cliques no link da bio não mostra se sua presença digital está gerando oportunidades comerciais. Sem separar visitantes, interações, solicitações e vendas, fica difícil saber onde o funil está funcionando e onde existe perda.",
+      "Este guia reúne as definições, fórmulas e cuidados metodológicos para calcular corretamente cada taxa de conversão no link comercial da sua empresa.",
+    ],
+    secoes: [
+      {
+        subtitulo: "Separe corretamente cada unidade de contagem",
+        paragrafos: [
+          "Um erro comum ao calcular taxas de conversão é dividir métricas com unidades diferentes — por exemplo, dividir número total de cliques (eventos repetidos) por visitantes únicos, ou comparar dados de semanas distintas.",
+          "Antes de aplicar qualquer fórmula, garanta que numerador e denominador pertençam ao mesmo período e a unidades compatíveis:",
+        ],
+        pontosChave: [
+          "Exposição (impressão): quantas vezes o link ou botão foi exibido.",
+          "Visitante único: pessoa que acessou a página no período (diferente de visitas/sessões, pois a mesma pessoa pode voltar mais de uma vez).",
+          "Interação ou clique: ação realizada dentro da página (tocar em um serviço, botão ou iniciar um fluxo).",
+          "Contato (solicitação concluída): envio efetivo das informações ou início de atendimento.",
+          "Venda (cliente conquistado): contratação confirmada no processo comercial da empresa.",
+        ],
+      },
+      {
+        subtitulo: "As 5 fórmulas essenciais do funil comercial",
+        paragrafos: [
+          "Cada fórmula responde a uma pergunta específica sobre o desempenho da sua página e do seu atendimento:",
+        ],
+        pontosChave: [
+          "CTR (taxa de cliques): Cliques ÷ exposições × 100. Mede a atratividade do link ou chamada.",
+          "Taxa de captação: Visitantes que enviaram uma solicitação ÷ visitantes × 100. Mede quanto do tráfego vira oportunidade registrada.",
+          "Taxa de conclusão do fluxo: Fluxos concluídos ÷ fluxos iniciados × 100. Mede se o percurso de solicitação é claro e leve.",
+          "Taxa de qualificação: Contatos qualificados ÷ contatos recebidos × 100. Mede a aderência do público aos critérios comerciais.",
+          "Conversão comercial global: Clientes conquistados ÷ visitantes × 100. Relaciona o volume de entrada ao resultado efetivo em vendas.",
+        ],
+        paragrafosApos: [
+          "Note que desempenho digital (visitantes, cliques e conclusão de fluxo) e resultado comercial (qualificação e vendas) são complementares: uma página pode captar bem e, ainda assim, depender do atendimento, prazo e proposta comercial para fechar.",
+        ],
+      },
+      {
+        subtitulo: "Exemplo prático hipotético e leitura de funil",
+        paragrafos: [
+          "Considere um cenário hipotético de uma empresa de serviços ao longo de um mês, assumindo no máximo uma solicitação por visitante único e uma oportunidade comercial por contato:",
+        ],
+        tabela: {
+          cabecalhos: ["Indicador", "Quantidade"],
+          linhas: [
+            ["Visitantes únicos", "1.000"],
+            ["Visitantes que iniciaram uma solicitação", "200"],
+            ["Visitantes que concluíram uma solicitação", "80"],
+            ["Contatos qualificados", "40"],
+            ["Vendas", "8"],
+          ],
+          nota: "Dados estritamente hipotéticos para fins didáticos.",
+        },
+        funilVisual: {
+          titulo: "Funil editorial ilustrativo (período de 30 dias)",
+          subtitulo: "Cálculo etapa a etapa com unidades compatíveis",
+          notaHipotetica:
+            "Exemplo ilustrativo com números hipotéticos — não representa média de mercado nem garantia de resultado.",
+          etapas: [
+            {
+              rotulo: "Visitantes únicos",
+              quantidade: 1000,
+              percentualReferencia: "100% da base",
+              descricao: "Base de entrada no período analisado",
+            },
+            {
+              rotulo: "Iniciaram solicitação",
+              quantidade: 200,
+              percentualReferencia: "Taxa de início: 20%",
+              descricao: "200 ÷ 1.000 × 100",
+            },
+            {
+              rotulo: "Concluíram solicitação",
+              quantidade: 80,
+              percentualReferencia: "Conclusão: 40% · Captação: 8%",
+              descricao: "80 ÷ 200 = 40% | 80 ÷ 1.000 = 8%",
+            },
+            {
+              rotulo: "Contatos qualificados",
+              quantidade: 40,
+              percentualReferencia: "Qualificação: 50%",
+              descricao: "40 ÷ 80 × 100",
+            },
+            {
+              rotulo: "Vendas confirmadas",
+              quantidade: 8,
+              percentualReferencia: "Conversão global: 0,8%",
+              descricao: "8 ÷ 1.000 × 100",
+            },
+          ],
+        },
+        linkContextual: {
+          textoAntes: "Se os números mostrarem queda acentuada entre visitas e pedidos, veja o diagnóstico completo em ",
+          rotulo: "por que os cliques no seu link da bio não viram orçamentos",
+          slugDestino: "por-que-cliques-no-link-da-bio-nao-viram-orcamentos",
+          textoDepois: ".",
+        },
+      },
+      {
+        subtitulo: "Cuidados ao interpretar amostras pequenas",
+        paragrafos: [
+          "Quando uma página recebe poucos visitantes em uma semana — por exemplo, 25 ou 40 acessos —, um único contato a mais ou a menos altera drasticamente o percentual calculado.",
+          "Por isso, evite tirar conclusões definitivas com amostras muito pequenas. Acompanhe janelas consistentes (como 30 dias), compare períodos equivalentes e registre quando fizer mudanças na página para saber o que realmente influenciou o comportamento.",
+          "No Nexo Ativo, a área de desempenho e conversão organiza visitas, interações, fluxos iniciados e conclusões em um só lugar, facilitando esse acompanhamento contínuo.",
+        ],
+      },
+    ],
+    conclusao:
+      "Calcular a taxa de conversão com unidades consistentes tira o acompanhamento do achismo. Ao medir cada etapa separadamente, você enxerga com clareza se o próximo ajuste deve acontecer na atração, na experiência da página ou no processo comercial.",
+    ctaTitulo: "Conheça uma presença digital com métricas de interação",
+    ctaDescricao:
+      "Crie sua conta no Nexo Ativo para acompanhar visitas, interações e conclusões de microfluxos na sua página comercial.",
+    ctaRotulo: "Criar conta gratuita",
+    ctaHref: "/criar-conta",
+    ctaSecundarioRotulo: "Conhecer experiências e microfluxos",
+    ctaSecundarioHref: "/#microfluxos",
+  },
+  {
+    slug: "como-melhorar-primeira-impressao-digital-empresa",
+    titulo: "Como melhorar a primeira impressão digital da sua empresa",
+    tituloSeo: "Como melhorar a primeira impressão digital da empresa",
+    descricaoSeo:
+      "Descubra como melhorar a primeira impressão digital da sua empresa com imagens, identidade visual, clareza e uma experiência profissional no celular.",
+    resumoCard:
+      "Como alinhar qualidade percebida, fotografias reais, tipografia e clareza comercial para transmitir profissionalismo no primeiro contato.",
+    imagemCapa: {
+      url: "/marketing/clinica-espaco-editorial.jpg",
+      alt: "Ambiente empresarial bem iluminado com arquitetura limpa transmitindo organização e acolhimento",
+    },
+    cluster: "presenca-comercial",
+    rotuloCluster: "Apresentação Comercial e Equipe",
+    publicadoEmIso: "2026-12-03",
+    atualizadoEmIso: "2026-12-03",
+    tempoLeituraMinutos: 6,
+    slugsRelacionados: [
+      "apresentar-servicos-portfolio-videos-um-link-celular",
+      "link-da-bio-ou-microsite-para-empresas",
+      "cartao-de-visita-digital-qr-code-equipes",
+    ],
+    introducao: [
+      "Muitas empresas entregam um trabalho excelente no atendimento presencial, mas perdem credibilidade antes mesmo da primeira conversa porque sua apresentação digital parece improvisada ou desconectada da realidade do negócio.",
+      "Qualidade do serviço e qualidade percebida são coisas diferentes. A primeira o cliente só descobre depois de contratar; a segunda ele avalia nos primeiros segundos em que abre seu link no celular.",
+    ],
+    secoes: [
+      {
+        subtitulo: "O que o visitante percebe nos primeiros segundos",
+        paragrafos: [
+          "Antes de ler um parágrafo inteiro, o visitante forma uma impressão rápida a partir de sinais visuais e de organização: nitidez das imagens, coerência de cores e fontes, clareza do título e facilidade para encontrar o que precisa.",
+          "Quando a apresentação mistura informações espalhadas, fotos genéricas de banco de imagem e botões sem contexto, o visitante precisa fazer esforço extra para confiar.",
+        ],
+        tabela: {
+          cabecalhos: ["Aspecto", "Apresentação fragmentada", "Apresentação comercial organizada"],
+          linhas: [
+            ["Proposta inicial", "Frases genéricas sem explicar o escopo", "Descrição objetiva do serviço e público atendido"],
+            ["Imagens", "Fotos genéricas ou recortes inconsistentes", "Fotografias reais de ambiente, equipe e entregas"],
+            ["Navegação mobile", "Textos apertados e excesso de links soltos", "Hierarquia clara, espaçamento e leitura confortável"],
+            ["Próximo passo", "Contato sem contexto ou escondido", "Ação evidente e coerente com a dúvida do visitante"],
+          ],
+          nota: "Comparação conceitual de organização editorial.",
+        },
+      },
+      {
+        subtitulo: "Fotografias reais, vídeos leves e coerência visual",
+        paragrafos: [
+          "Boas fotografias reais não precisam de produção cinematográfica — precisam representar fielmente o que a empresa faz. Vídeos curtos também ajudam a aproximar o visitante, desde que não atrasem o carregamento nem atrapalhem a leitura.",
+          "Veja como isso aparece em diferentes segmentos (exemplos ilustrativos):",
+        ],
+        pontosChave: [
+          "Escritório profissional: substituir imagens genéricas de aperto de mão por fotos reais do espaço e da equipe fortalece a transparência.",
+          "Loja de veículos: mostrar o showroom real e os detalhes dos carros transmite mais segurança do que anúncios padronizados.",
+          "Fotógrafo: manter curadoria coerente de luz, enquadramento e estilo ajuda o cliente a reconhecer a assinatura visual.",
+          "Escritório de arquitetura: apresentar projetos com narrativa editorial clara comunica método, não apenas fotos soltas.",
+        ],
+        linkContextual: {
+          textoAntes: "Para a parte prática de curadoria e organização de mídias, confira ",
+          rotulo: "como apresentar serviços, portfólio e vídeos em um único link no celular",
+          slugDestino: "apresentar-servicos-portfolio-videos-um-link-celular",
+          textoDepois: ".",
+        },
+      },
+      {
+        subtitulo: "Equilíbrio entre estética, tipografia e funcionalidade",
+        paragrafos: [
+          "Uma página visualmente elegante falha se o contraste do texto for baixo, se o botão principal passar despercebido ou se o carregamento travar em redes móveis.",
+          "Priorize tipografia legível, títulos que resumam cada seção, espaçamento generoso e informações verificáveis (localização, canais oficiais e equipe responsável). A estética existe para sustentar a clareza comercial, não para competir com ela.",
+        ],
+      },
+      {
+        subtitulo: "Checklist de avaliação da sua presença digital",
+        paragrafos: [
+          "Abra o link principal da sua empresa no celular — ou peça para alguém que não conhece o negócio avaliar — e verifique:",
+        ],
+        pontosChave: [
+          "É possível entender rapidamente o que a empresa oferece?",
+          "As imagens representam o trabalho realizado?",
+          "A identidade visual é coerente?",
+          "Os textos são legíveis no celular?",
+          "Os serviços estão bem apresentados?",
+          "O visitante entende qual é o próximo passo?",
+          "A página transmite informações claras e verificáveis?",
+        ],
+        paragrafosApos: [
+          "No Nexo Ativo, você pode reunir identidade visual, imagens, vídeos, serviços e equipe em uma apresentação editorial pensada para o celular, mantendo consistência em todos os canais onde compartilha seu link.",
+        ],
+      },
+    ],
+    conclusao:
+      "Melhorar a primeira impressão digital não exige sofisticação exagerada. Exige coerência entre o que sua empresa entrega na prática e a forma clara, organizada e autêntica como ela se apresenta desde o primeiro clique.",
+    ctaTitulo: "Crie uma apresentação comercial que represente sua empresa",
+    ctaDescricao:
+      "Monte sua vitrine editorial no Nexo Ativo com imagens, vídeos, serviços e identidade visual consistente no celular.",
+    ctaRotulo: "Criar conta gratuita",
+    ctaHref: "/criar-conta",
+    ctaSecundarioRotulo: "Conhecer experiências e microfluxos",
+    ctaSecundarioHref: "/#microfluxos",
   },
 ];
 

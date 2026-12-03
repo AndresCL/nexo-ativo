@@ -9,10 +9,42 @@ export interface InformacaoClusterEditorial {
   readonly descricao: string;
 }
 
+export interface TabelaEditorial {
+  readonly cabecalhos: readonly string[];
+  readonly linhas: readonly (readonly string[])[];
+  readonly nota?: string;
+}
+
+export interface EtapaFunilEditorial {
+  readonly rotulo: string;
+  readonly quantidade: number;
+  readonly percentualReferencia: string;
+  readonly descricao?: string;
+}
+
+export interface FunilEditorial {
+  readonly titulo: string;
+  readonly subtitulo?: string;
+  readonly notaHipotetica: string;
+  readonly etapas: readonly EtapaFunilEditorial[];
+}
+
+export interface LinkContextualEditorial {
+  readonly textoAntes?: string;
+  readonly rotulo: string;
+  readonly slugDestino: string;
+  readonly textoDepois?: string;
+}
+
 export interface SecaoArtigoEditorial {
   readonly subtitulo: string;
   readonly paragrafos: readonly string[];
   readonly pontosChave?: readonly string[];
+  readonly listaNumerada?: readonly string[];
+  readonly tabela?: TabelaEditorial;
+  readonly funilVisual?: FunilEditorial;
+  readonly paragrafosApos?: readonly string[];
+  readonly linkContextual?: LinkContextualEditorial;
 }
 
 export interface ImagemCapaEditorial {
@@ -23,9 +55,10 @@ export interface ImagemCapaEditorial {
 export interface ArtigoEditorial {
   readonly slug: string;
   readonly titulo: string;
+  readonly tituloSeo?: string;
   readonly descricaoSeo: string;
   readonly resumoCard: string;
-  readonly imagemCapa: ImagemCapaEditorial;
+  readonly imagemCapa?: ImagemCapaEditorial;
   readonly cluster: ClusterEditorial;
   readonly rotuloCluster: string;
   readonly publicadoEmIso: string;
@@ -39,6 +72,8 @@ export interface ArtigoEditorial {
   readonly ctaDescricao: string;
   readonly ctaRotulo: string;
   readonly ctaHref: string;
+  readonly ctaSecundarioRotulo?: string;
+  readonly ctaSecundarioHref?: string;
 }
 
 export const CLUSTERS_EDITORIAIS: readonly InformacaoClusterEditorial[] = [
@@ -132,7 +167,7 @@ export function construirJsonLdArtigo(
         "@type": "Article",
         headline: artigo.titulo,
         description: artigo.descricaoSeo,
-        image: [`${base}${artigo.imagemCapa.url}`],
+        ...(artigo.imagemCapa ? { image: [`${base}${artigo.imagemCapa.url}`] } : {}),
         inLanguage: "pt-BR",
         datePublished: artigo.publicadoEmIso,
         dateModified: artigo.atualizadoEmIso,
