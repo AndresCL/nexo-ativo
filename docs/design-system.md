@@ -19,3 +19,16 @@ _(O antigo estilo Institucional independente foi descartado por sobreposição c
 - Conformidade orientada a **WCAG 2.2 AA** (contraste controlado, foco visível, rótulos e alertas sem depender exclusivamente de cor).
 - Fontes variáveis auto-hospedadas (`Cormorant Variable` e `Plus Jakarta Sans Variable`) garantindo consistência visual, privacidade LGPD e compilação offline.
 - Respeito integral a `prefers-reduced-motion` em animações (`TransicaoEditorial`) e vídeos de fundo.
+
+## Hierarquia Tipográfica do Painel
+
+Regra de ouro: **nenhum texto ou valor numérico dentro de uma tela do painel pode ser maior que o `h1` da página** (`text-xl sm:text-2xl`).
+
+| Nível | Elemento | Classes Tailwind | Tamanho |
+| :--- | :--- | :--- | :---: |
+| **1** | Título da página (`h1`) | `text-xl sm:text-2xl font-bold tracking-tight` | 20–24px |
+| **2** | Valor de destaque (métrica / preço) | `text-lg sm:text-xl font-bold tracking-tight tabular-nums` | 18–20px |
+| **3** | Título de seção (`h2`) | `text-base font-semibold tracking-tight` | 16px |
+| **4** | Título de card (`h3`) / banner | `text-sm font-semibold tracking-tight` | 14px |
+| **5** | Corpo, listas, tabelas e botões | `text-xs` | 12px |
+| **6** | Apoio, legendas e badges | `text-[11px]` / `text-[10px]` | 10–11px |

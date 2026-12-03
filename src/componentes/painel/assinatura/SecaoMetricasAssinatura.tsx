@@ -4,6 +4,7 @@ import { CreditCard, Users, Wallet } from "lucide-react";
 
 export interface PropriedadesSecaoMetricasAssinatura {
   readonly estaSemPlanoAtivo: boolean;
+  readonly ocultarCobranca?: boolean;
   readonly nomePlano: string;
   readonly rotuloSituacao: string;
   readonly mensalidadeFormatada: string;
@@ -13,6 +14,7 @@ export interface PropriedadesSecaoMetricasAssinatura {
 
 export function SecaoMetricasAssinatura({
   estaSemPlanoAtivo,
+  ocultarCobranca = estaSemPlanoAtivo,
   nomePlano,
   rotuloSituacao,
   mensalidadeFormatada,
@@ -26,12 +28,16 @@ export function SecaoMetricasAssinatura({
       apoio: estaSemPlanoAtivo ? "Modo Rascunho · Prévia liberada" : rotuloSituacao,
       icone: CreditCard,
     },
-    {
-      rotulo: "Mensalidade",
-      valor: mensalidadeFormatada,
-      apoio: apoioMensalidade,
-      icone: Wallet,
-    },
+    ...(ocultarCobranca
+      ? []
+      : [
+          {
+            rotulo: "Valor do plano",
+            valor: mensalidadeFormatada,
+            apoio: apoioMensalidade,
+            icone: Wallet,
+          },
+        ]),
     {
       rotulo: "Profissionais ativos",
       valor: `Até ${limiteProfissionais}`,
@@ -41,7 +47,10 @@ export function SecaoMetricasAssinatura({
   ];
 
   return (
-    <section aria-label="Resumo da assinatura" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <section
+      aria-label="Resumo da assinatura"
+      className={`grid grid-cols-1 gap-3 ${metricas.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}
+    >
       {metricas.map((item) => (
         <div
           key={item.rotulo}
@@ -53,7 +62,7 @@ export function SecaoMetricasAssinatura({
               <item.icone className="h-4 w-4" aria-hidden="true" />
             </span>
           </div>
-          <p className="mt-3 break-words text-xl font-extrabold tracking-tight tabular-nums text-mineral-950 sm:text-2xl">
+          <p className="mt-3 break-words text-lg font-bold tracking-tight tabular-nums text-mineral-950 sm:text-xl">
             {item.valor}
           </p>
           <p className="mt-1 text-[11px] leading-relaxed text-mineral-500">{item.apoio}</p>

@@ -16,6 +16,8 @@ export interface PropriedadesSecaoPlanosDisponiveis {
   readonly vigenciaAteIso?: string;
   readonly temFaturaPendente: boolean;
   readonly urlCheckoutGerado: string | null;
+  readonly ehMensalLegado?: boolean;
+  readonly valorMensalContratadoCentavos?: number;
   readonly podeGerenciar: boolean;
   readonly processando: boolean;
   readonly aoAbrirModalContratacao: (evento: React.MouseEvent<HTMLButtonElement>) => void;
@@ -33,6 +35,8 @@ export function SecaoPlanosDisponiveis({
   vigenciaAteIso,
   temFaturaPendente,
   urlCheckoutGerado: _urlCheckoutGerado,
+  ehMensalLegado = false,
+  valorMensalContratadoCentavos,
   podeGerenciar,
   processando,
   aoAbrirModalContratacao,
@@ -70,9 +74,9 @@ export function SecaoPlanosDisponiveis({
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xl font-bold tracking-tight text-mineral-950">
+              <h3 className="text-sm font-semibold tracking-tight text-mineral-950">
                 Plano {planoPro.nome}
-              </h2>
+              </h3>
               {ehProAtivo ? (
                 <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-800">
                   Plano Ativo
@@ -95,12 +99,27 @@ export function SecaoPlanosDisponiveis({
             <p className="mt-2 text-xs text-mineral-600">{planoPro.descricao}</p>
 
             <div className="mt-5 border-t border-marfim-200 pt-4">
-              <p className="text-3xl font-bold tracking-tight text-mineral-950">
-                {ValorMonetarioCentavos.deCentavos(
-                  planoPro.mensalidadeCentavos,
-                ).formatarMoedaBrasileira()}
-                <span className="text-xs font-normal text-mineral-600"> / mês</span>
-              </p>
+              {ehProAtivo && ehMensalLegado && valorMensalContratadoCentavos ? (
+                <p className="text-lg font-bold tracking-tight tabular-nums text-mineral-950 sm:text-xl">
+                  {ValorMonetarioCentavos.deCentavos(
+                    valorMensalContratadoCentavos,
+                  ).formatarMoedaBrasileira()}
+                  <span className="text-xs font-normal text-mineral-600"> / mês</span>
+                </p>
+              ) : (
+                <>
+                  <p className="text-lg font-bold tracking-tight tabular-nums text-mineral-950 sm:text-xl">
+                    <span className="text-xs font-semibold text-mineral-500">12x de </span>
+                    {ValorMonetarioCentavos.deCentavos(
+                      planoPro.mensalidadeCentavos,
+                    ).formatarMoedaBrasileira()}
+                    <span className="text-xs font-normal text-mineral-600"> sem juros</span>
+                  </p>
+                  <p className="mt-1 text-[11px] text-mineral-500">
+                    ou R$ 1.560,00 à vista no Pix (+5% off) · também disponível no semestral
+                  </p>
+                </>
+              )}
             </div>
 
             <ul className="mt-5 space-y-2.5 border-t border-marfim-200 pt-4 text-xs text-mineral-700">
@@ -170,9 +189,9 @@ export function SecaoPlanosDisponiveis({
         >
           <div>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xl font-bold tracking-tight text-mineral-950">
+              <h3 className="text-sm font-semibold tracking-tight text-mineral-950">
                 Plano {planoEmpresarial.nome}
-              </h2>
+              </h3>
               {ehEmpresarialAtivo ? (
                 <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-800">
                   Plano Ativo
@@ -187,7 +206,7 @@ export function SecaoPlanosDisponiveis({
             <p className="mt-2 text-xs text-mineral-600">{planoEmpresarial.descricao}</p>
 
             <div className="mt-5 border-t border-marfim-200 pt-4">
-              <p className="text-3xl font-bold tracking-tight text-mineral-950">
+              <p className="text-lg font-bold tracking-tight text-mineral-950 sm:text-xl">
                 Sob consulta
                 <span className="text-xs font-normal text-mineral-600"> · projeto dedicado</span>
               </p>

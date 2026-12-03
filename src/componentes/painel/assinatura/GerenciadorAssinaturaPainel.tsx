@@ -299,6 +299,9 @@ export function GerenciadorAssinaturaPainel({
 
       <SecaoMetricasAssinatura
         estaSemPlanoAtivo={semCobrancaAtiva}
+        ocultarCobranca={
+          semCobrancaAtiva || organizacao.resumoDireitosPlano.origemAssinatura === "cortesia"
+        }
         nomePlano={planoAtual.nome}
         rotuloSituacao={apoioPlanoAtual}
         mensalidadeFormatada={temVigenciaRestante ? "Sem renovação" : mensalidadeAtual}
@@ -318,6 +321,8 @@ export function GerenciadorAssinaturaPainel({
         vigenciaAteIso={vigenciaAteIso}
         temFaturaPendente={temFaturaPendente}
         urlCheckoutGerado={urlCheckoutGerado}
+        ehMensalLegado={ehMensalLegado}
+        valorMensalContratadoCentavos={assinaturaAtual?.valorMensalCentavos}
         podeGerenciar={podeGerenciarAssinatura}
         processando={processando}
         aoAbrirModalContratacao={() => setModalContratacaoAberto(true)}
