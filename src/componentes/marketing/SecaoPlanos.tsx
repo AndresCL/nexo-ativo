@@ -115,7 +115,7 @@ export function SecaoPlanos() {
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs text-neutral-600">
-                  ou <strong className="text-mineral-950">{valorAVista} à vista no Pix</strong> (+5%
+                  ou <strong className="text-mineral-950">{valorAVista} à vista no Pix</strong> (+10%
                   off)
                 </p>
 

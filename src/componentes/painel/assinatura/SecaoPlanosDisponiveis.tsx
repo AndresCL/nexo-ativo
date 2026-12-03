@@ -116,7 +116,7 @@ export function SecaoPlanosDisponiveis({
                     <span className="text-xs font-normal text-mineral-600"> sem juros</span>
                   </p>
                   <p className="mt-1 text-[11px] text-mineral-500">
-                    ou R$ 1.560,00 à vista no Pix (+5% off) · também disponível no semestral
+                    ou R$ 1.480,00 à vista no Pix (+10% off) · também disponível no semestral
                   </p>
                 </>
               )}

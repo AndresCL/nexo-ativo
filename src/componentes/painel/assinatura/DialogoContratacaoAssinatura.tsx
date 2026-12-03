@@ -113,7 +113,7 @@ export function DialogoContratacaoAssinatura({
                   : `Contratar Plano ${definicaoPlano.nome}`}
               </Dialogo.Title>
               <Dialogo.Description className="mt-1 text-xs text-mineral-500">
-                Pagamento via cartão de crédito (parcelado) ou Pix (à vista com 5% off) no checkout seguro Asaas.
+                Pagamento via cartão de crédito (parcelado) ou Pix (à vista com 10% off) no checkout seguro Asaas.
               </Dialogo.Description>
             </div>
             <Dialogo.Close
@@ -264,7 +264,7 @@ export function DialogoContratacaoAssinatura({
                   Pagar à vista no Pix
                 </span>
                 <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
-                  5% off
+                  10% off
                 </span>
               </label>
 

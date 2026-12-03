@@ -136,7 +136,7 @@ export function GerenciadorAssinaturaPainel({
   const apoioMensalidade = estaEncerradaSemAcesso
     ? "Nenhuma cobrança ativa"
     : estaSemPlanoAtivo
-      ? "A partir de R$ 130/mês no plano anual"
+      ? "A partir de R$ 123,33/mês no plano anual no Pix"
       : temVigenciaRestante && vigenciaAteIso
         ? `Acesso garantido até ${formatarData(vigenciaAteIso)}`
         : assinaturaAtual?.vigenciaAteIso

@@ -100,10 +100,10 @@ export const OFERTAS_PLANO_PRO: readonly OfertaComercialPlano[] = [
     modalidade: "a_vista",
     mesesCobertura: 6,
     quantidadeParcelas: 1,
-    valorTotalCentavos: 89500, // R$ 895,00 (5% off)
-    valorParcelaCentavos: 89500,
-    valorMensalEquivalenteCentavos: 14917,
-    percentualDescontoAVista: 5,
+    valorTotalCentavos: 84800, // R$ 848,00 (10% off no Pix)
+    valorParcelaCentavos: 84800,
+    valorMensalEquivalenteCentavos: 14133,
+    percentualDescontoAVista: 10,
   },
   {
     ciclo: "anual",
@@ -120,10 +120,10 @@ export const OFERTAS_PLANO_PRO: readonly OfertaComercialPlano[] = [
     modalidade: "a_vista",
     mesesCobertura: 12,
     quantidadeParcelas: 1,
-    valorTotalCentavos: 156000, // R$ 1.560,00 (5% off)
-    valorParcelaCentavos: 156000,
-    valorMensalEquivalenteCentavos: 13000,
-    percentualDescontoAVista: 5,
+    valorTotalCentavos: 148000, // R$ 1.480,00 (10% off no Pix)
+    valorParcelaCentavos: 148000,
+    valorMensalEquivalenteCentavos: 12333,
+    percentualDescontoAVista: 10,
   },
 ] as const;
 
