@@ -128,7 +128,7 @@ export function GerenciadorCardapiosPainel({
             <button
               type="button"
               onClick={abrirNovoCardapio}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-destaque-primario px-3 py-1.5 text-xs font-semibold text-white"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-texto-primario px-3 py-1.5 text-xs font-semibold text-superficie-base"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Novo cardápio</span>
@@ -160,7 +160,7 @@ export function GerenciadorCardapiosPainel({
           <button
             type="button"
             onClick={abrirNovoCardapio}
-            className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-destaque-primario px-4 py-2 text-xs font-semibold text-white"
+            className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-texto-primario px-4 py-2 text-xs font-semibold text-superficie-base"
           >
             <Plus className="h-4 w-4" />
             <span>Adicionar primeiro cardápio</span>

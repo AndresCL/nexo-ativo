@@ -2,7 +2,7 @@ import { ErroValidacaoDominio } from "../erros/errosDominio";
 
 export const LIMITE_MAXIMO_CARDAPIOS_ORGANIZACAO = 8;
 export const LIMITE_MAXIMO_PAGINAS_CARDAPIO = 20;
-export const TAMANHO_MAXIMO_PDF_CARDAPIO_BYTES = 15 * 1024 * 1024; // 15 MB
+export const TAMANHO_MAXIMO_PDF_CARDAPIO_BYTES = 50 * 1024 * 1024; // 50 MB
 
 export interface PaginaCardapio {
   readonly url: string;

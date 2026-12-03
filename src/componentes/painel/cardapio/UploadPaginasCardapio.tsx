@@ -58,10 +58,13 @@ export function UploadPaginasCardapio({
 
   async function tratarSelecaoArquivos(evento: ChangeEvent<HTMLInputElement>) {
     const lista = evento.target.files;
-    evento.target.value = "";
-    if (!lista || lista.length === 0) return;
+    if (!lista || lista.length === 0) {
+      evento.target.value = "";
+      return;
+    }
 
     const arquivos = Array.from(lista);
+    evento.target.value = "";
     const primeiro = arquivos[0];
     const ehPdf =
       primeiro &&

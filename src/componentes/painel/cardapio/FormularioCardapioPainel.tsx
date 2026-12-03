@@ -183,7 +183,7 @@ export function FormularioCardapioPainel({
         <button
           type="submit"
           disabled={salvando}
-          className="cursor-pointer rounded-xl bg-destaque-primario px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+          className="cursor-pointer rounded-xl bg-texto-primario px-4 py-2 text-xs font-semibold text-superficie-base disabled:opacity-50"
         >
           {salvando ? "Salvando..." : "Salvar cardápio"}
         </button>
