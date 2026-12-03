@@ -153,6 +153,7 @@ export interface ItemAcaoHome {
   readonly configuracaoPost?: ConfiguracaoPostVitrine;
   readonly configuracaoAgenda?: ConfiguracaoAgendaVitrine;
   readonly id: string;
+  readonly requerNavegadorExterno?: boolean;
   readonly rotulo: string;
   readonly subtituloDiscreto?: string;
   readonly tituloSecao?: string;
@@ -170,6 +171,7 @@ export interface ItemAcaoHome {
 
 export interface LinkRedeSocial {
   readonly id: string;
+  readonly requerNavegadorExterno?: boolean;
   readonly rede: TipoRedeSocial;
   readonly url: string;
   readonly rotuloAcessivel?: string;
@@ -177,6 +179,7 @@ export interface LinkRedeSocial {
 
 export interface DestaqueObraGaleria {
   readonly id: string;
+  readonly requerNavegadorExterno?: boolean;
   readonly tituloObra: string;
   readonly serieOuCategoria: string;
   readonly anoOuLocal?: string;
@@ -711,6 +714,9 @@ export function resolverAcoesVitrineComMicrofluxos(
         ? { tituloSecao: m.tituloSecao?.trim() || undefined }
         : {}),
       destino,
+      ...(m.tipoAcao === "link_externo" && m.requerNavegadorExterno
+        ? { requerNavegadorExterno: true }
+        : {}),
       icone: (m.iconeBotaoHome as TipoIconeAcaoHome) || acaoExistente?.icone || "automatico",
       destaquePrincipal:
         resolverNivelDestaqueVitrine(

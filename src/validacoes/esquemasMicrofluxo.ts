@@ -277,6 +277,7 @@ export const esquemaDefinicaoMicrofluxo: z.ZodType<DefinicaoMicrofluxo, z.ZodTyp
       ])
       .optional(),
     urlDestinoOpcional: z.string().trim().max(500).optional(),
+    requerNavegadorExterno: z.boolean().optional(),
     ancoraAcionamento: z.string().trim().min(2).max(80).optional(),
     titulo: z.string().trim().min(2, "Informe o título da experiência.").max(120),
     descricaoCurta: z.string().trim().max(280).default(""),

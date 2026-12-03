@@ -359,6 +359,29 @@ export function EditorExperienciaSelecionada({
               <p className="mt-1 text-[11px] text-mineral-500">
                 O visitante será direcionado para este link ao clicar no botão na vitrine da Home.
               </p>
+              <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-lg border border-marfim-200 bg-marfim-50/70 p-2.5">
+                <input
+                  type="checkbox"
+                  checked={Boolean(fluxoAtual.requerNavegadorExterno)}
+                  disabled={!podeAlterar}
+                  onChange={(e) =>
+                    aoAtualizarFluxo((atual) => ({
+                      ...atual,
+                      requerNavegadorExterno: e.target.checked,
+                    }))
+                  }
+                  className="mt-0.5 h-3.5 w-3.5 rounded border-marfim-300 text-indigo-600 focus:ring-indigo-500"
+                />
+                <span className="block text-[11px] leading-snug text-mineral-700">
+                  <strong className="font-semibold text-mineral-900">
+                    Exigir navegador externo
+                  </strong>
+                  <span className="mt-0.5 block text-mineral-500">
+                    Quando aberto dentro de outro app, orienta o visitante a abrir no navegador
+                    (ideal para links que pedem login, como avaliações).
+                  </span>
+                </span>
+              </label>
             </div>
           ) : fluxoAtual.tipoAcao === "whatsapp" ? (
             <div className="pt-2">

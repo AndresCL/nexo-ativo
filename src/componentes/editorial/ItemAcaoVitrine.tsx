@@ -1,7 +1,7 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
-import { ChevronRight, Sparkles, UtensilsCrossed } from "lucide-react";
+import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { Check, ChevronRight, Copy, Sparkles, UtensilsCrossed, X } from "lucide-react";
 import type {
   ItemAcaoHome,
   ModoFundoEquipeEditorial,
@@ -164,6 +164,13 @@ export function ItemAcaoVitrine({
   produtos = [],
   servicos = [],
 }: PropriedadesItemAcaoVitrine) {
+function ehNavegadorInternoApp(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /Instagram|FBAN|FBAV|FB_IAB/i.test(navigator.userAgent);
+}
+
+  const [modalNavegadorAberto, setModalNavegadorAberto] = useState(false);
+  const [linkCopiado, setLinkCopiado] = useState(false);
   const nivelResolvido: NivelDestaqueVitrine =
     nivelDestaque ?? (ehDestaque ? "primario" : "terciario");
   const ehPrimario = nivelResolvido === "primario";
@@ -322,11 +329,80 @@ export function ItemAcaoVitrine({
       data-formato-card={formatoCompacto ? "metade" : "inteiro"}
       style={estiloBrilho}
       {...(externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      onClick={(evento: MouseEvent<HTMLAnchorElement>) => {
+        if (acao.requerNavegadorExterno && ehNavegadorInternoApp()) {
+          evento.preventDefault();
+          setLinkCopiado(false);
+          setModalNavegadorAberto(true);
+        }
+      }}
       className={combinarClasses(classesBaseItem, classesAnimacaoDestaque)}
     >
       {conteudoInterno}
     </a>
   );
+
+  const modalNavegadorExterno = modalNavegadorAberto ? (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={`titulo-navegador-externo-${acao.id}`}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+      onClick={() => setModalNavegadorAberto(false)}
+    >
+      <div
+        className="relative w-full max-w-sm rounded-2xl border border-white/15 bg-zinc-950 p-5 text-white shadow-2xl"
+        onClick={(evento) => evento.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={() => setModalNavegadorAberto(false)}
+          aria-label="Fechar"
+          className="absolute top-3.5 right-3.5 rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-white"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        <h3
+          id={`titulo-navegador-externo-${acao.id}`}
+          className="pr-6 text-base font-semibold text-white"
+        >
+          Abra no seu navegador
+        </h3>
+        <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+          Toque em <strong className="font-semibold text-white">•••</strong> (canto superior) →{" "}
+          <strong className="font-semibold text-white">&ldquo;Abrir no navegador&rdquo;</strong>.
+        </p>
+
+        <p className="mt-4 text-xs text-zinc-400">Ou copie o link e cole no seu navegador:</p>
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(acao.destino);
+              setLinkCopiado(true);
+              setTimeout(() => setLinkCopiado(false), 2000);
+            } catch {
+              // Ignora falha de clipboard em ambientes restritos.
+            }
+          }}
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200"
+        >
+          {linkCopiado ? (
+            <>
+              <Check className="h-4 w-4" />
+              <span>Link copiado!</span>
+            </>
+          ) : (
+            <>
+              <Copy className="h-4 w-4" />
+              <span>Copiar link</span>
+            </>
+          )}
+        </button>
+      </div>
+    </div>
+  ) : null;
 
   if (ehBotaoDestaque && acao.subtituloDiscreto) {
     return (
@@ -335,9 +411,15 @@ export function ItemAcaoVitrine({
         <p className="px-2 text-center text-xs font-medium text-[var(--editorial-texto-secundario)] opacity-80">
           {acao.subtituloDiscreto}
         </p>
+        {modalNavegadorExterno}
       </div>
     );
   }
 
-  return <div className="w-full">{elementoBotao}</div>;
+  return (
+    <div className="w-full">
+      {elementoBotao}
+      {modalNavegadorExterno}
+    </div>
+  );
 }

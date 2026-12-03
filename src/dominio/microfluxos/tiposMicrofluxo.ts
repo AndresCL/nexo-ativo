@@ -227,6 +227,7 @@ export interface DefinicaoMicrofluxo {
   readonly organizacaoId: string;
   readonly tipoAcao?: TipoAcaoVitrine;
   readonly urlDestinoOpcional?: string;
+  readonly requerNavegadorExterno?: boolean;
   readonly ancoraAcionamento?: string;
   readonly titulo: string;
   readonly descricaoCurta: string;
