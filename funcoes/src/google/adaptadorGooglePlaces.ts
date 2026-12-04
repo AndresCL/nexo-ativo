@@ -88,7 +88,10 @@ export function criarProvedorGooglePlaces(
         ...converterEstabelecimento(local),
         ...(local.rating !== undefined ? { notaMedia: local.rating } : {}),
         totalAvaliacoes: local.userRatingCount,
-        avaliacoes: local.reviews.slice(0, 5).map((avaliacao, indice) => ({
+        avaliacoes: local.reviews
+          .filter((avaliacao) => avaliacao.rating >= 4)
+          .slice(0, 5)
+          .map((avaliacao, indice) => ({
           id: avaliacao.name ?? `${identificadorLocal}-${indice}`,
           autor: avaliacao.authorAttribution.displayName,
           ...(avaliacao.authorAttribution.uri ? { urlAutor: avaliacao.authorAttribution.uri } : {}),

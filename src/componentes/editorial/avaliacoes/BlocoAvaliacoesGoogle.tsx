@@ -40,7 +40,9 @@ export function BlocoAvaliacoesGoogle({
   const url = dados?.urlGoogleMaps ?? construirUrlLocalGoogle(identificadorLocal);
 
   const avaliacoesOrdenadas = dados?.avaliacoes
-    ? [...dados.avaliacoes].sort((a, b) => {
+    ? [...dados.avaliacoes]
+        .filter((avaliacao) => avaliacao.nota >= 4)
+        .sort((a, b) => {
         const dataA = a.publicadaEmIso ? new Date(a.publicadaEmIso).getTime() : 0;
         const dataB = b.publicadaEmIso ? new Date(b.publicadaEmIso).getTime() : 0;
         return dataB - dataA;
