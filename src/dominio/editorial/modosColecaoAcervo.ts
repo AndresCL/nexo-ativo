@@ -21,3 +21,9 @@ export function ehModoLayoutInlineAcervo(
 ): modo is ModoLayoutAcervo {
   return modo === "carrossel" || modo === "grade_2_colunas";
 }
+
+export function ehModoImersivoTelaCheia(
+  modo?: ModoExibicaoItensVitrine | null,
+): modo is "imersivo_tela_cheia" {
+  return modo === "imersivo_tela_cheia";
+}

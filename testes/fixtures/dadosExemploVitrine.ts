@@ -33,7 +33,6 @@ import {
   ACERVO_THE_CAKE_DREAMS,
   VITRINE_THE_CAKE_DREAMS,
 } from "./dadosTheCakeDreams";
-import { ACERVO_COZI_MAIS, VITRINE_COZI_MAIS } from "./dadosCoziMais";
 
 /**
  * Exemplares editoriais completos para demonstração e conferência local em desenvolvimento
@@ -339,7 +338,6 @@ export const CATALOGO_DEMONSTRACOES_EDITORIAIS: Readonly<Record<string, Conteudo
     cardimecastroadvocacia: VITRINE_CARDIM_CASTRO,
   lagosracing: VITRINE_LAGOS_RACING,
   thecakedreams: VITRINE_THE_CAKE_DREAMS,
-  cozimais: VITRINE_COZI_MAIS,
   };
 
 export const CATALOGO_ACERVOS_DEMONSTRACAO: Readonly<Record<string, AcervoPublicoVitrine>> = {
@@ -1080,7 +1078,6 @@ export const CATALOGO_ACERVOS_DEMONSTRACAO: Readonly<Record<string, AcervoPublic
   cardimecastroadvocacia: ACERVO_CARDIM_CASTRO,
   lagosracing: ACERVO_LAGOS_RACING,
   thecakedreams: ACERVO_THE_CAKE_DREAMS,
-  cozimais: ACERVO_COZI_MAIS,
 };
 
 export function buscarDemonstracaoEditorialPorSlug(

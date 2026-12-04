@@ -666,6 +666,13 @@ export function VitrinePublicaInterativa({
           alturaContidaPrevia={alturaContidaPrevia}
           aoAcionarItem={aoAcionarItemHome}
           aoSelecionarItemAcervo={(tipo, itemId, acaoOrigem) => {
+            if (acaoOrigem.modoExibicaoColecao === "imersivo_tela_cheia") {
+              setItemDeeplinkId(itemId);
+              setAcaoColecaoAberta(acaoOrigem);
+              setSecaoAberta(tipo);
+              return;
+            }
+
             const configuracaoCta = acaoOrigem.configuracaoCtaAcervo;
 
             if (tipo === "produtos") {

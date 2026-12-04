@@ -60,6 +60,7 @@ export interface CustomizacaoTokensEditorial {
   readonly corFundoPrincipal?: string;
   readonly corSuperficie?: string;
   readonly corTextoPrincipal?: string;
+  readonly corRodapeTexto?: string;
   readonly corTextoSecundario?: string;
   readonly corDestaque?: string;
   readonly corBorda?: string;

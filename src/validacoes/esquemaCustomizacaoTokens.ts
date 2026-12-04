@@ -4,6 +4,7 @@ export const esquemaCustomizacaoTokensEditorial = z.object({
   corFundoPrincipal: z.string().optional(),
   corSuperficie: z.string().optional(),
   corTextoPrincipal: z.string().optional(),
+  corRodapeTexto: z.string().optional(),
   corTextoSecundario: z.string().optional(),
   corDestaque: z.string().optional(),
   corBorda: z.string().optional(),

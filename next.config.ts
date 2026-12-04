@@ -38,6 +38,14 @@ export default function criarConfiguracaoNext(fase: string): NextConfig {
           protocol: "https",
           hostname: "**.fna.fbcdn.net",
         },
+        ...(emServidorDesenvolvimento
+          ? [
+              {
+                protocol: "http" as const,
+                hostname: "localhost",
+              },
+            ]
+          : []),
       ],
     },
     async headers() {

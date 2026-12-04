@@ -389,6 +389,7 @@ export function gerarVariaveisCssPaletaEditorial(
   const fundo = customizacaoTokens?.corFundoPrincipal || paleta.corFundoPrincipal;
   const superficie = customizacaoTokens?.corSuperficie || paleta.corSuperficie;
   const texto = customizacaoTokens?.corTextoPrincipal || paleta.corTextoPrincipal;
+  const rodapeTexto = customizacaoTokens?.corRodapeTexto || texto;
   const subtitulo = customizacaoTokens?.corTextoSecundario || paleta.corTextoSecundario;
   const destaque = customizacaoTokens?.corDestaque || paleta.corDestaque;
   const borda = customizacaoTokens?.corBorda || paleta.corBorda;
@@ -430,6 +431,7 @@ export function gerarVariaveisCssPaletaEditorial(
     "--editorial-fundo": fundo,
     "--editorial-superficie": superficie,
     "--editorial-texto": texto,
+    "--editorial-rodape-texto": rodapeTexto,
     "--editorial-titulo": texto,
     "--editorial-texto-secundario": subtitulo,
     "--editorial-subtitulo": subtitulo,

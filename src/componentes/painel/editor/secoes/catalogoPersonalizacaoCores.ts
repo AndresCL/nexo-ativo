@@ -78,6 +78,12 @@ export const GRUPOS_PERSONALIZACAO_CORES_EDITORIAL: readonly DescritorGrupoCorEd
         obterPadrao: (paleta) => paleta.corTextoSecundario,
       },
       {
+        chave: "corRodapeTexto",
+        rotulo: "Texto do Rodapé",
+        descricao: "Endereço, telefone e horário no rodapé da vitrine",
+        obterPadrao: (paleta, tokens) => tokens?.corTextoPrincipal || paleta.corTextoPrincipal,
+      },
+      {
         chave: "corFundoPrincipal",
         rotulo: "Fundo Geral",
         descricao: "Base de fundo da vitrine",

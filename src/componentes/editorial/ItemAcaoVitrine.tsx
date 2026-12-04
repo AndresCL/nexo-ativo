@@ -26,10 +26,12 @@ import { AcaoEquipeVitrine, type ManipuladorAcaoHome } from "./AcaoEquipeVitrine
 import { CardAcaoVitrineCompacto } from "./CardAcaoVitrineCompacto";
 import { SecaoVideosYoutube } from "./SecaoVideosYoutube";
 import {
+  ehModoImersivoTelaCheia,
   ehModoLayoutInlineAcervo,
   MODO_EXIBICAO_COLECAO_PADRAO,
 } from "@/dominio/editorial/modosColecaoAcervo";
 import { SecaoColecaoAcervoHome } from "./acervo/SecaoColecaoAcervoHome";
+import { SecaoColecaoImersivaHome } from "./acervo/imersivo/SecaoColecaoImersivaHome";
 
 function ehDestinoExterno(destino: string): boolean {
   return /^https?:\/\//i.test(destino);
@@ -164,10 +166,10 @@ export function ItemAcaoVitrine({
   produtos = [],
   servicos = [],
 }: PropriedadesItemAcaoVitrine) {
-function ehNavegadorInternoApp(): boolean {
-  if (typeof navigator === "undefined") return false;
-  return /Instagram|FBAN|FBAV|FB_IAB/i.test(navigator.userAgent);
-}
+  function ehNavegadorInternoApp(): boolean {
+    if (typeof navigator === "undefined") return false;
+    return /Instagram|FBAN|FBAV|FB_IAB/i.test(navigator.userAgent);
+  }
 
   const [modalNavegadorAberto, setModalNavegadorAberto] = useState(false);
   const [linkCopiado, setLinkCopiado] = useState(false);
@@ -198,10 +200,30 @@ function ehNavegadorInternoApp(): boolean {
 
   if (acao.tipoDestino === "secao_produtos" || acao.tipoDestino === "secao_servicos") {
     const modo = acao.modoExibicaoColecao ?? MODO_EXIBICAO_COLECAO_PADRAO;
+    const tipoColecao = acao.tipoDestino === "secao_produtos" ? "produtos" : "servicos";
+
+    if (ehModoImersivoTelaCheia(modo)) {
+      return (
+        <SecaoColecaoImersivaHome
+          tipo={tipoColecao}
+          tituloSecao={acao.tituloSecao || acao.rotulo}
+          produtos={produtos}
+          servicos={servicos}
+          aoAbrirImersivo={(itemId) => {
+            if (itemId && aoSelecionarItemAcervo) {
+              aoSelecionarItemAcervo(tipoColecao, itemId, acao);
+            } else {
+              aoAcionarItem?.(acao);
+            }
+          }}
+        />
+      );
+    }
+
     if (ehModoLayoutInlineAcervo(modo)) {
       return (
         <SecaoColecaoAcervoHome
-          tipo={acao.tipoDestino === "secao_produtos" ? "produtos" : "servicos"}
+          tipo={tipoColecao}
           tituloSecao={acao.tituloSecao || acao.rotulo}
           modo={modo}
           produtos={produtos}
