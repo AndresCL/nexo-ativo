@@ -317,7 +317,15 @@ function ehNavegadorInternoApp(): boolean {
       data-nivel-destaque={nivelResolvido}
       data-formato-card={formatoCompacto ? "metade" : "inteiro"}
       style={estiloBrilho}
-      onClick={(evento) => aoAcionarItem(acao, evento.currentTarget)}
+      onClick={(evento) => {
+        if (acao.requerNavegadorExterno && ehNavegadorInternoApp()) {
+          evento.preventDefault();
+          setLinkCopiado(false);
+          setModalNavegadorAberto(true);
+          return;
+        }
+        aoAcionarItem(acao, evento.currentTarget);
+      }}
       className={combinarClasses(classesBaseItem, classesAnimacaoDestaque)}
     >
       {conteudoInterno}
@@ -367,39 +375,44 @@ function ehNavegadorInternoApp(): boolean {
           id={`titulo-navegador-externo-${acao.id}`}
           className="pr-6 text-base font-semibold text-white"
         >
-          Abra no seu navegador
+          Continue no navegador
         </h3>
-        <p className="mt-2 text-sm leading-relaxed text-zinc-300">
-          Toque em <strong className="font-semibold text-white">•••</strong> (canto superior) →{" "}
-          <strong className="font-semibold text-white">&ldquo;Abrir no navegador&rdquo;</strong>.
+        <p className="mt-1 text-sm text-zinc-400">
+          Este link precisa do navegador do celular para funcionar.
         </p>
 
-        <p className="mt-4 text-xs text-zinc-400">Ou copie o link e cole no seu navegador:</p>
+        <div className="mt-3 rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 text-sm font-medium text-white">
+          Toque em ••• → Abrir no navegador
+        </div>
+
+        <div className="my-4 flex items-center gap-3">
+          <span className="h-px flex-1 bg-white/10" />
+          <span className="text-xs font-medium text-zinc-500 uppercase">ou</span>
+          <span className="h-px flex-1 bg-white/10" />
+        </div>
+
         <button
           type="button"
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(acao.destino);
               setLinkCopiado(true);
-              setTimeout(() => setLinkCopiado(false), 2000);
             } catch {
               // Ignora falha de clipboard em ambientes restritos.
             }
           }}
-          className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200"
         >
-          {linkCopiado ? (
-            <>
-              <Check className="h-4 w-4" />
-              <span>Link copiado!</span>
-            </>
-          ) : (
-            <>
-              <Copy className="h-4 w-4" />
-              <span>Copiar link</span>
-            </>
-          )}
+          <Copy className="h-4 w-4" />
+          <span>Copiar link</span>
         </button>
+
+        {linkCopiado ? (
+          <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-xs font-medium text-emerald-400">
+            <Check className="h-3.5 w-3.5 shrink-0" />
+            <span>Copiado! Cole no seu navegador.</span>
+          </p>
+        ) : null}
       </div>
     </div>
   ) : null;
