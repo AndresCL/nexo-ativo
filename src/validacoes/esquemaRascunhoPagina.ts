@@ -136,6 +136,7 @@ export const esquemaRascunhoConfiguracaoPagina: z.ZodType<RascunhoConfiguracaoPa
         "telefone",
       ]),
       destino: z.string().trim().min(1, "Informe o destino da ação.").max(500),
+      videoIds: z.array(z.string().trim().min(1)).max(100).optional(),
       requerNavegadorExterno: z.boolean().optional(),
       destaquePrincipal: z.boolean().optional(),
       nivelDestaque: z.enum(NIVEIS_DESTAQUE_VITRINE).optional(),

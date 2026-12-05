@@ -127,7 +127,7 @@ export function GerenciadorVideosPainel({
       aoClicarNovo={abrirNovoVideo}
       formularioAberto={formularioAberto}
       tituloFormulario={videoEdicao ? "Editar vídeo" : "Novo vídeo"}
-      subtituloFormulario="Informe o link do YouTube e o título para exibir na sua vitrine."
+      subtituloFormulario="Informe o link do YouTube ou Vimeo e o título para exibir na sua vitrine."
       aoFecharFormulario={fecharFormulario}
       conteudoFormulario={
         <FormularioVideoYoutube
@@ -142,8 +142,8 @@ export function GerenciadorVideosPainel({
         <CabecalhoPublicacaoRapidaAcervo
           aparencia="clara"
           controle={controlePublicacao}
-          titulo="Vídeos do YouTube"
-          subtitulo="Adicione 1 ou mais vídeos do YouTube e escolha como eles serão exibidos na vitrine."
+          titulo="Vídeos"
+          subtitulo="Adicione 1 ou mais vídeos do YouTube ou Vimeo e escolha como eles serão exibidos na vitrine."
           identificadorPublico={identificadorPublico}
         />
       }

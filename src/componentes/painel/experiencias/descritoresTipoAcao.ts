@@ -72,7 +72,7 @@ export const DESCRITORES_TIPO_ACAO: Record<TipoAcaoVitrine, DescritorTipoAcaoVit
     grupo: "conteudo",
   },
   secao_videos: {
-    rotulo: "Vídeos do YouTube",
+    rotulo: "Vídeos (YouTube / Vimeo)",
     iconeBadge: "Vídeos",
     descricaoCurta: "Carrossel ou fila de vídeos incorporados",
     grupo: "conteudo",

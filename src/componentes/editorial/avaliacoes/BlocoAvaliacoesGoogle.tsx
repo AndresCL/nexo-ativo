@@ -41,8 +41,8 @@ export function BlocoAvaliacoesGoogle({
 
   const avaliacoesOrdenadas = dados?.avaliacoes
     ? [...dados.avaliacoes]
-        .filter((avaliacao) => avaliacao.nota >= 4)
-        .sort((a, b) => {
+      .filter((avaliacao) => avaliacao.nota >= 4)
+      .sort((a, b) => {
         const dataA = a.publicadaEmIso ? new Date(a.publicadaEmIso).getTime() : 0;
         const dataB = b.publicadaEmIso ? new Date(b.publicadaEmIso).getTime() : 0;
         return dataB - dataA;

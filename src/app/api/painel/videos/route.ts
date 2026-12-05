@@ -55,7 +55,12 @@ export async function PUT(requisicao: Request) {
     }
 
     const corpo = (await requisicao.json()) as {
-      videos?: readonly { id: string; url: string; titulo?: string }[];
+      videos?: readonly {
+        id: string;
+        url: string;
+        titulo?: string;
+        orientacao?: string;
+      }[];
       modoExibicaoVideos?: string;
       autoplayVideos?: boolean;
       ocultarTituloVideos?: boolean;
@@ -66,6 +71,9 @@ export async function PUT(requisicao: Request) {
           id: String(v.id),
           url: String(v.url),
           ...(v.titulo ? { titulo: String(v.titulo) } : {}),
+          ...(v.orientacao === "portrait" || v.orientacao === "landscape"
+            ? { orientacao: v.orientacao }
+            : {}),
         }))
       : [];
 

@@ -50,26 +50,26 @@ export const esquemaSolicitacaoCriarAssinatura = z.object({
 export type DadosSolicitacaoCriarAssinatura = z.infer<typeof esquemaSolicitacaoCriarAssinatura>;
 
 export const esquemaPayloadWebhookAsaas = z.object({
-  id: z.string().optional(),
+  id: z.string().nullish(),
   event: z.string(),
   payment: z
     .object({
       id: z.string(),
       customer: z.string(),
-      subscription: z.string().optional().nullable(),
-      installment: z.string().optional().nullable(),
-      installmentNumber: z.number().optional().nullable(),
+      subscription: z.string().nullish(),
+      installment: z.string().nullish(),
+      installmentNumber: z.number().nullish(),
       value: z.number(),
-      netValue: z.number().optional(),
+      netValue: z.number().nullish(),
       status: z.string(),
       billingType: z.string(),
       dueDate: z.string(),
-      paymentDate: z.string().optional().nullable(),
-      invoiceUrl: z.string().optional(),
-      bankSlipUrl: z.string().optional().nullable(),
-      externalReference: z.string().optional(), // organizacaoId armazenado aqui
+      paymentDate: z.string().nullish(),
+      invoiceUrl: z.string().nullish(),
+      bankSlipUrl: z.string().nullish(),
+      externalReference: z.string().nullish(), // organizacaoId armazenado aqui
     })
-    .optional(),
+    .nullish(),
   subscription: z
     .object({
       id: z.string(),
@@ -77,10 +77,10 @@ export const esquemaPayloadWebhookAsaas = z.object({
       value: z.number(),
       status: z.string(),
       billingType: z.string(),
-      nextDueDate: z.string().optional(),
-      externalReference: z.string().optional(),
+      nextDueDate: z.string().nullish(),
+      externalReference: z.string().nullish(),
     })
-    .optional(),
+    .nullish(),
 });
 
 export type PayloadWebhookAsaas = z.infer<typeof esquemaPayloadWebhookAsaas>;

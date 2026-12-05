@@ -241,10 +241,14 @@ export function ItemAcaoVitrine({
   }
 
   if (acao.tipoDestino === "secao_videos") {
-    if (videosYoutube.length === 0) return null;
+    const videosFiltrados =
+      acao.videoIds && acao.videoIds.length > 0
+        ? videosYoutube.filter((v) => acao.videoIds!.includes(v.id))
+        : videosYoutube;
+    if (videosFiltrados.length === 0) return null;
     return (
       <SecaoVideosYoutube
-        videos={videosYoutube}
+        videos={videosFiltrados}
         modoExibicao={modoExibicaoVideos}
         autoplay={autoplayVideos}
         tituloSecao={ocultarTituloVideos ? undefined : acao.tituloSecao || acao.rotulo}

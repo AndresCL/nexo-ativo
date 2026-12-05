@@ -38,6 +38,7 @@ export async function executarProcessamentoWebhookAsaasTransacional(
 ): Promise<ResultadoProcessamentoWebhookAsaas> {
   const validacao = esquemaPayloadWebhookAsaas.safeParse(payloadBruto);
   if (!validacao.success) {
+    console.error("[WebhookAsaas] Payload inválido:", JSON.stringify(validacao.error.flatten()));
     throw new ErroValidacaoDominio("Carga útil de webhook Asaas inválida.", "WEBHOOK_INVALIDO");
   }
 

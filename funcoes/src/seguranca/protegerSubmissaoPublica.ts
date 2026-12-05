@@ -9,6 +9,18 @@ import {
   limitarSubmissoes,
 } from "../../../src/infraestrutura/notificacoes/protecaoAbusoServidor";
 
+function extrairIpObservado(req: Pick<CallableRequest, "rawRequest">): string {
+  const ip = req.rawRequest.ip || req.rawRequest.socket?.remoteAddress || "";
+  if (
+    !ip &&
+    process.env.FUNCTIONS_EMULATOR === "true" &&
+    process.env.PERMITIR_IP_LOCAL_EMULADOR === "true"
+  ) {
+    return "127.0.0.1";
+  }
+  return ip;
+}
+
 /** Mesmas cotas de submissão dos formulários; não exige App Check. */
 export async function protegerSubmissaoAgendamento(
   banco: Firestore,
@@ -24,7 +36,7 @@ export async function protegerSubmissaoAgendamento(
     )
   )
     throw new HttpsError("invalid-argument", "Identificador de agendamento inválido.");
-  const origem = identificarOrigemSubmissao(req.rawRequest.ip ?? "", segredoOrigem);
+  const origem = identificarOrigemSubmissao(extrairIpObservado(req), segredoOrigem);
   if (!(await limitarSubmissoes(banco, dados.organizacaoId, origem)))
     throw new HttpsError(
       "resource-exhausted",
@@ -40,7 +52,7 @@ export async function protegerSubmissaoPublica(
   if (req.rawRequest.rawBody.length > 65_536)
     throw new HttpsError("invalid-argument", "O formulário excede o tamanho permitido.");
   const dados = esquemaSubmissaoPublicaSolicitacao.parse(req.data);
-  const origem = identificarOrigemSubmissao(req.rawRequest.ip ?? "", segredoOrigem);
+  const origem = identificarOrigemSubmissao(extrairIpObservado(req), segredoOrigem);
   if (!(await limitarSubmissoes(banco, dados.organizacaoId, origem)))
     throw new HttpsError(
       "resource-exhausted",

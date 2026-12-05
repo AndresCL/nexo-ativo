@@ -92,20 +92,20 @@ export function criarProvedorGooglePlaces(
           .filter((avaliacao) => avaliacao.rating >= 4)
           .slice(0, 5)
           .map((avaliacao, indice) => ({
-          id: avaliacao.name ?? `${identificadorLocal}-${indice}`,
-          autor: avaliacao.authorAttribution.displayName,
-          ...(avaliacao.authorAttribution.uri ? { urlAutor: avaliacao.authorAttribution.uri } : {}),
-          ...(avaliacao.authorAttribution.photoUri
-            ? { urlFotoAutor: avaliacao.authorAttribution.photoUri }
-            : {}),
-          nota: avaliacao.rating,
-          texto: avaliacao.originalText?.text ?? avaliacao.text?.text ?? "",
-          ...(avaliacao.publishTime ? { publicadaEmIso: avaliacao.publishTime } : {}),
-          ...(avaliacao.relativePublishTimeDescription
-            ? { descricaoData: avaliacao.relativePublishTimeDescription }
-            : {}),
-          ...(avaliacao.googleMapsUri ? { urlAvaliacao: avaliacao.googleMapsUri } : {}),
-        })),
+            id: avaliacao.name ?? `${identificadorLocal}-${indice}`,
+            autor: avaliacao.authorAttribution.displayName,
+            ...(avaliacao.authorAttribution.uri ? { urlAutor: avaliacao.authorAttribution.uri } : {}),
+            ...(avaliacao.authorAttribution.photoUri
+              ? { urlFotoAutor: avaliacao.authorAttribution.photoUri }
+              : {}),
+            nota: avaliacao.rating,
+            texto: avaliacao.originalText?.text ?? avaliacao.text?.text ?? "",
+            ...(avaliacao.publishTime ? { publicadaEmIso: avaliacao.publishTime } : {}),
+            ...(avaliacao.relativePublishTimeDescription
+              ? { descricaoData: avaliacao.relativePublishTimeDescription }
+              : {}),
+            ...(avaliacao.googleMapsUri ? { urlAvaliacao: avaliacao.googleMapsUri } : {}),
+          })),
       };
     },
   };

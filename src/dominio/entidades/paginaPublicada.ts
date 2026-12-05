@@ -160,6 +160,7 @@ export interface ItemAcaoHome {
   readonly rotuloCartaoOpcional?: string;
   readonly subtituloCartaoOpcional?: string;
   readonly tipoDestino: TipoDestinoAcaoHome;
+  readonly videoIds?: readonly string[];
   readonly destino: string;
   readonly destaquePrincipal?: boolean;
   readonly nivelDestaque?: NivelDestaqueVitrine;
@@ -712,6 +713,9 @@ export function resolverAcoesVitrineComMicrofluxos(
           ? m.subtituloBotaoHome.trim() || undefined
           : acaoExistente?.subtituloDiscreto?.trim() || undefined,
       tipoDestino,
+      ...(tipoDestino === "secao_videos" && m.videoIds && m.videoIds.length > 0
+        ? { videoIds: m.videoIds }
+        : {}),
       ...(tipoDestino.startsWith("secao_")
         ? { tituloSecao: m.tituloSecao?.trim() || undefined }
         : {}),

@@ -116,6 +116,7 @@ const esquemaItemAcaoHome = z.object({
     "telefone",
   ]),
   destino: z.string().min(1).max(500),
+  videoIds: z.array(z.string().trim().min(1)).max(100).optional(),
   requerNavegadorExterno: z.boolean().optional(),
   destaquePrincipal: z.boolean().optional(),
   nivelDestaque: z.enum(NIVEIS_DESTAQUE_VITRINE).optional(),

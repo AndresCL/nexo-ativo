@@ -25,6 +25,7 @@ import { ConfiguracaoEquipeVitrine } from "../catalogo/ConfiguracaoEquipeVitrine
 import { ConfiguracaoPostExperiencia } from "../catalogo/ConfiguracaoPostExperiencia";
 import { ConfiguracaoAgendaExperiencia } from "../catalogo/ConfiguracaoAgendaExperiencia";
 import { OpcaoOcultarTituloVideosExperiencia } from "../catalogo/OpcaoOcultarTituloVideosExperiencia";
+import { SeletorVideosExperiencia } from "./SeletorVideosExperiencia";
 import { GerenciadorCardapiosPainel } from "../cardapio/GerenciadorCardapiosPainel";
 import { SeletorTipoAcaoVitrine } from "./SeletorTipoAcaoVitrine";
 import { SecaoColecaoAcervoExperiencia } from "./SecaoColecaoAcervoExperiencia";
@@ -211,7 +212,19 @@ export function EditorExperienciaSelecionada({
                 }}
               />
               {fluxoAtual.tipoAcao === "secao_videos" ? (
-                <OpcaoOcultarTituloVideosExperiencia organizacaoId={organizacaoId} />
+                <div className="space-y-3">
+                  <OpcaoOcultarTituloVideosExperiencia organizacaoId={organizacaoId} />
+                  <SeletorVideosExperiencia
+                    organizacaoId={organizacaoId}
+                    videoIdsSelecionados={fluxoAtual.videoIds ?? []}
+                    aoAlterar={(videoIds) =>
+                      aoAtualizarFluxo((atual) => ({
+                        ...atual,
+                        videoIds,
+                      }))
+                    }
+                  />
+                </div>
               ) : null}
             </div>
 
