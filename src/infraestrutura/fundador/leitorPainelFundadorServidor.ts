@@ -323,6 +323,9 @@ export async function carregarContextoPainelFundadorServidor(
         : {}),
       situacaoAssinatura: situacaoAssinatura ?? "pendente_contratacao",
       ...(origemAssinaturaEfetiva ? { origemAssinatura: origemAssinaturaEfetiva } : {}),
+      ...(assinaturaAtiva?.valorMensalCentavos
+        ? { valorMensalCentavos: assinaturaAtiva.valorMensalCentavos }
+        : {}),
       limiteProfissionaisAtivos: dados.resumoDireitosPlano?.limiteProfissionaisAtivos ?? 10,
       limiteEnviosEmailMensal: dados.resumoDireitosPlano?.limiteEnviosEmailMensal ?? 5000,
       emailsEnviadosMesAtual: emailsPorOrg.get(doc.id) ?? emailsPorOrg.get(orgId) ?? 0,

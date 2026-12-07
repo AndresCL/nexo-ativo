@@ -4,6 +4,7 @@ export interface ItemOrganizacaoParaAgrupamentoMrr {
   readonly origemAssinatura?: string;
   readonly valorMensalCentavos?: number;
   readonly rotuloContrato?: string;
+  readonly rotuloContratoAssinatura?: string;
 }
 
 export interface GrupoMrrPorContrato {
@@ -54,7 +55,8 @@ export function agruparMrrPorContrato(
       continue;
     }
 
-    const rotuloContrato = org.rotuloContrato?.trim() || "Mensal";
+    const rotuloContrato =
+      org.rotuloContratoAssinatura?.trim() || org.rotuloContrato?.trim() || "Mensal";
     const chave = `${valorMensalCentavos}::${rotuloContrato}`;
 
     const existente = mapa.get(chave);
