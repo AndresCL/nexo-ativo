@@ -32,6 +32,7 @@ import { TabelaAuditoriaFundador } from "@/componentes/fundador/auditoria/Tabela
 import { GradeCardsMetricasFundador } from "@/componentes/fundador/metricas/GradeCardsMetricasFundador";
 import { GraficoEvolucaoMrrFundador } from "@/componentes/fundador/metricas/GraficoEvolucaoMrrFundador";
 import { ModalAjustarPlanoFundador } from "@/componentes/fundador/modais/ModalAjustarPlanoFundador";
+import { ModalVincularAssinaturaAsaasFundador } from "@/componentes/fundador/modais/ModalVincularAssinaturaAsaasFundador";
 import { ModalAlterarSituacaoFundador } from "@/componentes/fundador/modais/ModalAlterarSituacaoFundador";
 import { ModalBriefingImplantacaoFundador } from "@/componentes/fundador/modais/ModalBriefingImplantacaoFundador";
 import { TabelaOrganizacoesFundador } from "@/componentes/fundador/organizacoes/TabelaOrganizacoesFundador";
@@ -64,6 +65,8 @@ export function PainelFundadorPrincipal({
   const [organizacaoSituacao, setOrganizacaoSituacao] =
     useState<ItemVisaoGeralOrganizacaoFundador | null>(null);
   const [organizacaoPlano, setOrganizacaoPlano] =
+    useState<ItemVisaoGeralOrganizacaoFundador | null>(null);
+  const [organizacaoVinculoAsaas, setOrganizacaoVinculoAsaas] =
     useState<ItemVisaoGeralOrganizacaoFundador | null>(null);
   const [organizacaoPerfil, setOrganizacaoPerfil] =
     useState<ItemVisaoGeralOrganizacaoFundador | null>(null);
@@ -343,6 +346,7 @@ export function PainelFundadorPrincipal({
               aoAcessarPainel={acessarPainelOrganizacao}
               aoAbrirMensagens={(org) => setOrganizacaoMensagensId(org.id)}
               aoAbrirAjustarPlano={(org) => setOrganizacaoPlano(org)}
+              aoAbrirVincularAsaas={(org) => setOrganizacaoVinculoAsaas(org)}
               aoAbrirAlterarSituacao={(org) => setOrganizacaoSituacao(org)}
               aoAbrirPerfilPublicidade={(org) => setOrganizacaoPerfil(org)}
               aoAbrirTrocarEmail={(org) => setOrganizacaoEmail(org)}
@@ -496,6 +500,29 @@ export function PainelFundadorPrincipal({
               ),
             );
             setOrganizacaoPlano(null);
+          }}
+        />
+      ) : null}
+
+      {organizacaoVinculoAsaas ? (
+        <ModalVincularAssinaturaAsaasFundador
+          organizacao={organizacaoVinculoAsaas}
+          aoFechar={() => setOrganizacaoVinculoAsaas(null)}
+          aoConcluir={(res) => {
+            setOrganizacoes((atuais) =>
+              atuais.map((org) =>
+                org.id === res.organizacaoId
+                  ? {
+                      ...org,
+                      planoCodigo: res.planoCodigo,
+                      situacao: "ativa",
+                      situacaoAssinatura: "ativa",
+                      origemAssinatura: "gateway",
+                    }
+                  : org,
+              ),
+            );
+            setOrganizacaoVinculoAsaas(null);
           }}
         />
       ) : null}

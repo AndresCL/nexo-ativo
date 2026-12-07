@@ -17,6 +17,7 @@ export interface PropriedadesTabelaOrganizacoesFundador {
   readonly aoAcessarPainel: (org: ItemVisaoGeralOrganizacaoFundador) => Promise<void>;
   readonly aoAbrirMensagens: (org: ItemVisaoGeralOrganizacaoFundador) => void;
   readonly aoAbrirAjustarPlano: (org: ItemVisaoGeralOrganizacaoFundador) => void;
+  readonly aoAbrirVincularAsaas: (org: ItemVisaoGeralOrganizacaoFundador) => void;
   readonly aoAbrirAlterarSituacao: (org: ItemVisaoGeralOrganizacaoFundador) => void;
   readonly aoAbrirPerfilPublicidade: (org: ItemVisaoGeralOrganizacaoFundador) => void;
   readonly aoAbrirTrocarEmail: (org: ItemVisaoGeralOrganizacaoFundador) => void;
@@ -28,6 +29,7 @@ export function TabelaOrganizacoesFundador({
   aoAcessarPainel,
   aoAbrirMensagens,
   aoAbrirAjustarPlano,
+  aoAbrirVincularAsaas,
   aoAbrirAlterarSituacao,
   aoAbrirPerfilPublicidade,
   aoAbrirTrocarEmail,
@@ -230,6 +232,18 @@ export function TabelaOrganizacoesFundador({
                           className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-mineral-800 hover:bg-marfim-100"
                         >
                           <span>Ajustar Plano</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMenuOpcoesAbertoOrgId(null);
+                            aoAbrirVincularAsaas(org);
+                          }}
+                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-mineral-800 hover:bg-marfim-100"
+                        >
+                          <span>Vincular Asaas</span>
                         </button>
 
                         <button

@@ -59,6 +59,16 @@ export interface RespostaCriacaoCobrancaCartaoAsaas {
   readonly situacao: string;
 }
 
+export interface RespostaConsultaAssinaturaAsaas {
+  readonly assinaturaAsaasId: string;
+  readonly clienteAsaasId: string;
+  readonly valorReais: number;
+  readonly ciclo: string;
+  readonly formaPagamento: string;
+  readonly situacao: string;
+  readonly proximoVencimento?: string;
+}
+
 export interface PortaProvedorAsaas {
   obterOuCriarCliente(parametros: ParametrosCriarClienteAsaas): Promise<string>;
   criarAssinatura(
@@ -73,6 +83,7 @@ export interface PortaProvedorAsaas {
   cancelarAssinatura(assinaturaAsaasId: string): Promise<void>;
   removerCobranca(cobrancaAsaasId: string): Promise<void>;
   removerParcelamento(parcelamentoAsaasId: string): Promise<void>;
+  obterAssinatura(assinaturaAsaasId: string): Promise<RespostaConsultaAssinaturaAsaas>;
 }
 
 export interface OpcoesAdaptadorAsaasHttp {
@@ -437,6 +448,46 @@ export class AdaptadorAsaasHttp implements PortaProvedorAsaas {
       );
     }
   }
+
+  public async obterAssinatura(
+    assinaturaAsaasId: string,
+  ): Promise<RespostaConsultaAssinaturaAsaas> {
+    const idLimpo = assinaturaAsaasId.trim();
+    const resposta = await fetch(`${this.urlBase}/subscriptions/${encodeURIComponent(idLimpo)}`, {
+      method: "GET",
+      headers: {
+        access_token: this.chaveApi,
+      },
+    });
+
+    const dados = (await resposta.json().catch(() => ({}))) as {
+      id?: string;
+      customer?: string;
+      value?: number;
+      cycle?: string;
+      billingType?: string;
+      status?: string;
+      nextDueDate?: string;
+      errors?: Array<{ description?: string }>;
+    };
+
+    if (!resposta.ok || !dados.id || !dados.customer) {
+      const mensagem =
+        dados.errors?.[0]?.description ??
+        `Assinatura ${idLimpo} não encontrada no Asaas (HTTP ${resposta.status}).`;
+      throw new Error(mensagem);
+    }
+
+    return {
+      assinaturaAsaasId: dados.id,
+      clienteAsaasId: dados.customer,
+      valorReais: typeof dados.value === "number" ? dados.value : 0,
+      ciclo: typeof dados.cycle === "string" ? dados.cycle : "MONTHLY",
+      formaPagamento: typeof dados.billingType === "string" ? dados.billingType : "UNDEFINED",
+      situacao: typeof dados.status === "string" ? dados.status : "ACTIVE",
+      ...(typeof dados.nextDueDate === "string" ? { proximoVencimento: dados.nextDueDate } : {}),
+    };
+  }
 }
 
 /**
@@ -493,6 +544,20 @@ export class AdaptadorAsaasSimulado implements PortaProvedorAsaas {
 
   public async removerParcelamento(_parcelamentoAsaasId: string): Promise<void> {
     // Sem efeito colateral externo no modo simulado
+  }
+
+  public async obterAssinatura(
+    assinaturaAsaasId: string,
+  ): Promise<RespostaConsultaAssinaturaAsaas> {
+    return {
+      assinaturaAsaasId: assinaturaAsaasId.trim(),
+      clienteAsaasId: "cus_simulado_vinculo",
+      valorReais: 297,
+      ciclo: "MONTHLY",
+      formaPagamento: "PIX",
+      situacao: "ACTIVE",
+      proximoVencimento: new Date(Date.now() + 30 * 86400000).toISOString().split("T")[0],
+    };
   }
 }
 

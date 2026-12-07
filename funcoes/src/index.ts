@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { CodigoPlanoAssinatura } from "../../src/dominio/entidades/autenticacaoEOrganizacao";
 import { setGlobalOptions } from "firebase-functions/v2";
 import { defineSecret, defineString } from "firebase-functions/params";
 import { onCall, onRequest, HttpsError } from "firebase-functions/v2/https";
@@ -33,6 +34,7 @@ import { executarRestabelecimentoAssinaturaAsaas } from "./casos-de-uso/restabel
 import { executarContratacaoImplantacaoAssistidaAsaas } from "./casos-de-uso/contratarImplantacaoAssistidaAsaas";
 import { executarProcessamentoWebhookAsaasTransacional } from "./casos-de-uso/processarWebhookAsaasTransacional";
 import { executarAlteracaoSituacaoOrganizacaoFundador } from "./casos-de-uso/atualizarSituacaoOrganizacaoFundador";
+import { vincularAssinaturaAsaasFundador as executarVinculoAssinaturaAsaasFundador } from "./casos-de-uso/vincularAssinaturaAsaasFundador";
 import { executarAjustePlanoOrganizacaoFundador } from "./casos-de-uso/ajustarPlanoOrganizacaoFundador";
 import { executarDefinicaoPerfilPublicidadeOrganizacaoFundador } from "./casos-de-uso/definirPerfilPublicidadeOrganizacaoFundador";
 import { executarCriacaoOrganizacaoPeloFundador } from "./casos-de-uso/criarOrganizacaoPeloFundador";
@@ -199,6 +201,49 @@ function criarProvedorAsaasConfigurado() {
     urlBase: urlBaseAsaas.value(),
   });
 }
+
+export const vincularAssinaturaAsaasFundador = onCall(
+  { secrets: [chaveAsaas] },
+  async (requisicao) => {
+    try {
+      const { bancoDados } = obterAdminFuncoes();
+      const usuario = extrairUsuarioDeRequisicaoCallable(requisicao);
+      if (!usuario) {
+        throw new HttpsError(
+          "unauthenticated",
+          "Você precisa estar autenticado para vincular uma assinatura.",
+        );
+      }
+      exigirPrivilegioFundador(usuario);
+
+      const esquema = z.object({
+        organizacaoId: z.string().min(1, "Organização obrigatória."),
+        assinaturaAsaasId: z.string().min(1, "ID da assinatura no Asaas obrigatório."),
+        planoCodigo: z.string().min(1).optional(),
+      });
+      const dados = esquema.parse(requisicao.data);
+
+      return await executarVinculoAssinaturaAsaasFundador(
+        {
+          bancoDadosAdmin: bancoDados,
+          provedorAsaas: criarProvedorAsaasConfigurado(),
+        },
+        usuario.uid,
+        {
+          organizacaoId: dados.organizacaoId,
+          assinaturaAsaasId: dados.assinaturaAsaasId,
+          ...(dados.planoCodigo
+            ? {
+                planoCodigo: dados.planoCodigo as CodigoPlanoAssinatura,
+              }
+            : {}),
+        },
+      );
+    } catch (erro) {
+      throw converterErroParaHttpsError(erro);
+    }
+  },
+);
 
 export const criarAssinaturaAsaas = onCall(
   { secrets: [chaveAsaas] },
