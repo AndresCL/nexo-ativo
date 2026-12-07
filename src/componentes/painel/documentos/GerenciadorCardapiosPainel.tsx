@@ -2,10 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, FileText, Pencil, Plus, Trash2 } from "lucide-react";
-import {
-  LIMITE_MAXIMO_CARDAPIOS_ORGANIZACAO,
-  type CardapioOrganizacao,
-} from "@/dominio/entidades/cardapioDigital";
+import { type CardapioOrganizacao } from "@/dominio/entidades/cardapioDigital";
 import {
   excluirCardapioOrganizacaoCliente,
   listarCardapiosOrganizacaoCliente,

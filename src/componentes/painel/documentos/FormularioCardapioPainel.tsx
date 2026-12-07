@@ -28,9 +28,9 @@ export function FormularioCardapioPainel({
   organizacaoId,
   cardapioInicial,
   todosCardapios,
-  salvando,
+  salvando: _salvando,
   aoSalvar,
-  aoCancelar,
+  aoCancelar: _aoCancelar,
 }: PropriedadesFormularioCardapioPainel) {
   const [titulo, setTitulo] = useState(cardapioInicial.titulo);
   const [subtitulo, setSubtitulo] = useState(cardapioInicial.subtituloOpcional ?? "");

@@ -69,8 +69,6 @@ export function SobreposicaoEditorialItem({
         .join(" · ")
       : item.prazoOuDuracao;
 
-  const possuiTextoLongo = (item.resumo?.trim().length ?? 0) > 85;
-
   return (
     <>
       {/* Bloco editorial superior (título e subtítulo acima da mídia) */}
