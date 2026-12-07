@@ -458,8 +458,8 @@ export function VitrinePublicaInterativa({
 
   function aoAcionarItemHome(acao: ItemAcaoHome, acionador?: HTMLButtonElement) {
     acionadorGaveta.current = acionador ?? null;
-    if (!acao.microfluxoId) {
-      const origem = obterOuDetectarOrigemSessao(pagina.organizacaoId);
+    const origem = obterOuDetectarOrigemSessao(pagina.organizacaoId);
+    if (acao.tipoDestino !== "microfluxo") {
       void registrarEventoTelemetria({
         organizacaoId: pagina.organizacaoId,
         tipoEvento: "clique_acao_home",
@@ -533,12 +533,10 @@ export function VitrinePublicaInterativa({
       setMicrofluxoAtivo(null);
       setSecaoAberta(null);
       setAcaoPostAberta(null);
-      const fluxoCorrespondente = acao.microfluxoId
-        ? microfluxosDisponiveis.find((m) => m.id === acao.microfluxoId)
-        : microfluxosDisponiveis.find(
-          (m) => m.tipoAcao === "cardapio" && m.titulo === acao.rotulo,
-        );
-      setDocumentoIdGaveta(fluxoCorrespondente?.id ?? acao.microfluxoId);
+      const fluxoCorrespondente = microfluxosDisponiveis.find(
+        (m) => m.tipoAcao === "cardapio" && m.titulo === acao.rotulo,
+      );
+      setDocumentoIdGaveta(fluxoCorrespondente?.id);
       setGavetaDocumentosAberta(true);
       return;
     }
