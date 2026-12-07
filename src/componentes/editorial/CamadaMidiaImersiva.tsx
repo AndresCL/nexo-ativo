@@ -131,7 +131,7 @@ export function CamadaMidiaImersiva({
       aria-hidden={false}
     >
       {temMidiaVisual ? (
-        <div className="relative w-full overflow-hidden">
+        <div className="relative h-full w-full overflow-hidden">
           {exibirVideo && midiaResolvida.urlVideo ? (
             <video
               ref={videoRef}
@@ -144,7 +144,8 @@ export function CamadaMidiaImersiva({
               playsInline
               preload="auto"
               src={midiaResolvida.urlVideo}
-              className="block h-auto w-full transition-opacity duration-700 ease-out opacity-100"
+              style={{ objectPosition: midiaResolvida.posicaoObjetoCss }}
+              className="block h-full w-full object-cover transition-opacity duration-700 ease-out opacity-100"
             >
               <source src={midiaResolvida.urlVideo} type="video/mp4" />
             </video>
@@ -158,7 +159,8 @@ export function CamadaMidiaImersiva({
               fetchPriority="high"
               sizes="100vw"
               unoptimized={deveIgnorarOtimizadorImagem(midiaResolvida.urlImagemEstatica)}
-              className="block h-auto w-full opacity-100"
+              style={{ objectPosition: midiaResolvida.posicaoObjetoCss }}
+              className="block h-full w-full object-cover opacity-100"
             />
           ) : null}
 
