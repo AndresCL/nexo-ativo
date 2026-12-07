@@ -24,6 +24,7 @@ import { servicoCatalogoConteudoCliente } from "@/infraestrutura/painel/servicoC
 import { Botao } from "@/componentes/interface/Botao";
 import { CampoFormulario } from "@/componentes/interface/CampoFormulario";
 import { EditorListaImagensCatalogo } from "./EditorListaImagensCatalogo";
+import { BotaoConfirmacaoExclusao } from "./BotaoConfirmacaoExclusao";
 import { SeletorCategoriaCatalogo } from "./SeletorCategoriaCatalogo";
 import { useReordenacaoGridCatalogo } from "./usarReordenacaoGridCatalogo";
 import { CartaoSuperficie } from "@/componentes/interface/CartaoSuperficie";
@@ -146,6 +147,22 @@ export function GerenciadorCatalogoPainel({
     setEspecificacoesTexto("");
     setImagensProduto([]);
     setFormularioAberto(false);
+  }
+
+  async function excluirProduto(produto: ProdutoCatalogo) {
+    if (!podeEditarConteudo) return;
+    try {
+      await servicoCatalogo.excluirProduto(organizacaoId, produto.id);
+      setProdutos((anterior) => anterior.filter((item) => item.id !== produto.id));
+      if (idProdutoEdicao === produto.id) {
+        limparFormularioProduto();
+      }
+      notificar.sucesso("Produto excluído.");
+    } catch (erro) {
+      notificar.erro(
+        erro instanceof Error ? erro.message : "Não foi possível excluir o produto.",
+      );
+    }
   }
 
   function abrirNovoProduto() {
@@ -600,7 +617,7 @@ export function GerenciadorCatalogoPainel({
                         </p>
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-marfim-100 px-4 py-2">
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-marfim-100 px-4 py-2">
                       <p className="text-[10px] text-mineral-500">
                         {idProdutoEdicao === produto.id
                           ? "Em edição"
@@ -649,6 +666,16 @@ export function GerenciadorCatalogoPainel({
                           )}
                           {produto.ativo ? "Ocultar" : "Reativar"}
                         </Botao>
+                        <BotaoConfirmacaoExclusao
+                          aoConfirmar={() => excluirProduto(produto)}
+                          desabilitado={
+                            !podeEditarConteudo ||
+                            publicacao.publicando ||
+                            salvando ||
+                            alterandoVisibilidadeId !== null
+                          }
+                          rotuloAcessibilidade={`Excluir ${produto.nome}`}
+                        />
                       </div>
                     </div>
                   </CartaoSuperficie>

@@ -32,6 +32,7 @@ import { Botao } from "@/componentes/interface/Botao";
 import { CampoFormulario } from "@/componentes/interface/CampoFormulario";
 import { GaleriaImagensComThumbs } from "@/componentes/interface/GaleriaImagensComThumbs";
 import { EditorListaImagensCatalogo } from "./EditorListaImagensCatalogo";
+import { BotaoConfirmacaoExclusao } from "./BotaoConfirmacaoExclusao";
 import { SeletorCategoriaCatalogo } from "./SeletorCategoriaCatalogo";
 import { useReordenacaoGridCatalogo } from "./usarReordenacaoGridCatalogo";
 import { CartaoSuperficie } from "@/componentes/interface/CartaoSuperficie";
@@ -226,6 +227,25 @@ export function GerenciadorServicosPainel({
     setPrazoServico("");
     setImagensServico([]);
     setFormularioAberto(false);
+  }
+
+  async function excluirServico(servico: ServicoOrganizacao) {
+    if (!podeEditarConteudo || operacaoEmCurso.current) return;
+    operacaoEmCurso.current = true;
+    try {
+      await servicoCatalogo.excluirServico(organizacaoId, servico.id);
+      setServicos((anterior) => anterior.filter((item) => item.id !== servico.id));
+      if (idServicoEdicao === servico.id) {
+        limparFormularioServico();
+      }
+      notificar.sucesso("Serviço excluído.");
+    } catch (erro) {
+      notificar.erro(
+        erro instanceof Error ? erro.message : "Não foi possível excluir o serviço.",
+      );
+    } finally {
+      operacaoEmCurso.current = false;
+    }
   }
 
   function abrirNovoServico() {
@@ -629,7 +649,7 @@ export function GerenciadorServicosPainel({
                         ) : null}
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-marfim-100 px-4 py-2">
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-marfim-100 px-4 py-2">
                       <p className="text-[10px] text-mineral-500">
                         {idServicoEdicao === servico.id
                           ? "Em edição"
@@ -678,6 +698,16 @@ export function GerenciadorServicosPainel({
                           )}
                           {servico.ativo ? "Ocultar" : "Reativar"}
                         </Botao>
+                        <BotaoConfirmacaoExclusao
+                          aoConfirmar={() => excluirServico(servico)}
+                          desabilitado={
+                            !podeEditarConteudo ||
+                            publicacao.publicando ||
+                            salvando ||
+                            alterandoVisibilidadeId !== null
+                          }
+                          rotuloAcessibilidade={`Excluir ${servico.nome}`}
+                        />
                       </div>
                     </div>
                   </CartaoSuperficie>

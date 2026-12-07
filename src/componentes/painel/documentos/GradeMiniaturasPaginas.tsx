@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, Trash2 } from "lucide-react";
-import type { PaginaCardapio } from "@/dominio/entidades/cardapioDigital";
+import type { PaginaDocumento } from "@/dominio/entidades/documentoDigital";
 
 interface PropriedadesGradeMiniaturasPaginas {
-  readonly paginas: readonly PaginaCardapio[];
+  readonly paginas: readonly PaginaDocumento[];
   readonly aoMover: (indice: number, direcao: -1 | 1) => void;
   readonly aoRemover: (indice: number) => void;
 }

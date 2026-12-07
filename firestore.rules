@@ -100,14 +100,14 @@ service cloud.firestore {
         allow read: if ehMembroAtivo(organizacaoId) || ehFundador();
         allow create, update: if (possuiPapelNaOrganizacao(organizacaoId, ['proprietario', 'administrador']) || ehFundador())
           && mantemOrganizacaoCorreta(organizacaoId);
-        allow delete: if false;
+        allow delete: if possuiPapelNaOrganizacao(organizacaoId, ['proprietario', 'administrador']) || ehFundador();
       }
 
       match /produtos/{produtoId} {
         allow read: if ehMembroAtivo(organizacaoId) || ehFundador();
         allow create, update: if (possuiPapelNaOrganizacao(organizacaoId, ['proprietario', 'administrador']) || ehFundador())
           && mantemOrganizacaoCorreta(organizacaoId);
-        allow delete: if false;
+        allow delete: if possuiPapelNaOrganizacao(organizacaoId, ['proprietario', 'administrador']) || ehFundador();
       }
 
       match /projetosPortfolio/{projetoId} {

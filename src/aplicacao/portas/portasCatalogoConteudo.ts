@@ -21,10 +21,12 @@ export interface ParcialBlocosSistemaVitrine {
 
 export interface PortaPersistenciaServicosCliente {
   salvarServico(servico: ServicoOrganizacao): Promise<void>;
+  excluirServico(organizacaoId: string, servicoId: string): Promise<void>;
 }
 
 export interface PortaPersistenciaProdutosCliente {
   salvarProduto(produto: ProdutoCatalogo): Promise<void>;
+  excluirProduto(organizacaoId: string, produtoId: string): Promise<void>;
 }
 
 export interface PortaPersistenciaPortfolioCliente {

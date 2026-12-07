@@ -180,7 +180,7 @@ export function formatarApresentacaoPrecoItem(opcoes: {
   ).formatarMoedaBrasileira();
 
   if (opcoes.rotuloOpcional?.trim()) {
-    return `${opcoes.rotuloOpcional.trim()} ${valorFormatado}`;
+    return `${valorFormatado} / ${opcoes.rotuloOpcional.trim()}`;
   }
 
   return valorFormatado;

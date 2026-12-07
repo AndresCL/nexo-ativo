@@ -37,9 +37,31 @@ export function EstatisticasExperiencias({
 
   // Consolidação de todas as experiências disponíveis e suas métricas totais
   const itens = useMemo(() => {
-    const mapa = new Map<string, MetricaGranularMicrofluxo>();
+    type ItemExperienciaTabela = MetricaGranularMicrofluxo & { readonly ehAcaoDireta?: boolean };
+    const mapa = new Map<string, ItemExperienciaTabela>();
     for (const m of metricas) {
       mapa.set(m.id, m);
+    }
+    for (const dia of historico) {
+      const porAcao = (
+        dia as MetricasDiariasOrganizacao & {
+          readonly porAcaoHome?: Record<string, { readonly rotulo?: string; readonly cliques?: number }>;
+        }
+      ).porAcaoHome;
+      if (!porAcao) continue;
+      for (const [acaoId, dados] of Object.entries(porAcao)) {
+        if (metricas.some((m) => m.id === acaoId)) continue;
+        const atual = mapa.get(acaoId);
+        const cliques = typeof dados?.cliques === "number" ? dados.cliques : 0;
+        mapa.set(acaoId, {
+          id: acaoId,
+          titulo: dados?.rotulo || atual?.titulo || acaoId,
+          aberturas: (atual?.aberturas ?? 0) + cliques,
+          conclusoes: 0,
+          aberturasPermalink: 0,
+          ehAcaoDireta: true,
+        });
+      }
     }
     for (const exp of experiencias) {
       if (!mapa.has(exp.id)) {
@@ -55,7 +77,7 @@ export function EstatisticasExperiencias({
     return [...mapa.values()].sort(
       (a, b) => b.aberturas - a.aberturas || a.titulo.localeCompare(b.titulo),
     );
-  }, [experiencias, metricas]);
+  }, [experiencias, metricas, historico]);
 
   // IDs selecionados para exibição comparativa no gráfico
   const [selecionadas, setSelecionadas] = useState<Set<string>>(() => {
@@ -443,10 +465,12 @@ export function EstatisticasExperiencias({
                         {item.aberturas.toLocaleString("pt-BR")}
                       </td>
                       <td className="px-4 py-2.5 text-right font-medium tabular-nums text-mineral-700">
-                        {item.conclusoes.toLocaleString("pt-BR")}
+                        {item.ehAcaoDireta ? "—" : item.conclusoes.toLocaleString("pt-BR")}
                       </td>
                       <td className="px-4 py-2.5 text-right font-medium tabular-nums text-mineral-700">
-                        {(item.aberturasPermalink ?? 0).toLocaleString("pt-BR")}
+                        {item.ehAcaoDireta
+                          ? "—"
+                          : (item.aberturasPermalink ?? 0).toLocaleString("pt-BR")}
                       </td>
                       <td className="px-4 py-2.5 text-right font-semibold tabular-nums text-mineral-800">
                         {item.aberturas > 0

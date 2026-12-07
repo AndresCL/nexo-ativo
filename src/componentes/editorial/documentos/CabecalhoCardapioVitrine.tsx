@@ -6,6 +6,7 @@ import { ArrowLeft, Download, MessageCircle } from "lucide-react";
 
 interface PropriedadesCabecalhoCardapioVitrine {
   readonly hrefVoltar: string;
+  readonly aoVoltar?: () => void;
   readonly nomeMarca: string;
   readonly urlLogotipo?: string;
   readonly urlPdfDownload?: string;
@@ -14,6 +15,7 @@ interface PropriedadesCabecalhoCardapioVitrine {
 
 export function CabecalhoCardapioVitrine({
   hrefVoltar,
+  aoVoltar,
   nomeMarca,
   urlLogotipo,
   urlPdfDownload,
@@ -23,13 +25,24 @@ export function CabecalhoCardapioVitrine({
     <header className="sticky top-0 z-30 border-b border-[var(--editorial-borda)] bg-[var(--editorial-fundo)]/95 backdrop-blur-md">
       <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between gap-3 px-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <Link
-            href={hrefVoltar}
-            aria-label="Voltar para a vitrine"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--editorial-borda)] bg-[var(--editorial-superficie)] text-[var(--editorial-texto)] transition-colors hover:opacity-85"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          {aoVoltar ? (
+            <button
+              type="button"
+              onClick={aoVoltar}
+              aria-label="Voltar para a vitrine"
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--editorial-borda)] bg-[var(--editorial-superficie)] text-[var(--editorial-texto)] transition-colors hover:opacity-85"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <Link
+              href={hrefVoltar}
+              aria-label="Voltar para a vitrine"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--editorial-borda)] bg-[var(--editorial-superficie)] text-[var(--editorial-texto)] transition-colors hover:opacity-85"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          )}
 
           <div className="flex min-w-0 items-center gap-2">
             {urlLogotipo ? (

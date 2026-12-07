@@ -5,6 +5,7 @@ import * as DialogoPrimitivo from "@radix-ui/react-dialog";
 import Image from "next/image";
 import { Minus, Plus, X } from "lucide-react";
 import type { PaginaCardapio } from "@/dominio/entidades/cardapioDigital";
+import { useAmbienteVitrine } from "../contextoAmbienteVitrine";
 
 interface PropriedadesLightboxZoomPagina {
   readonly pagina: PaginaCardapio | null;
@@ -20,6 +21,8 @@ export function LightboxZoomPagina({
   aoFechar,
 }: PropriedadesLightboxZoomPagina) {
   const [indiceZoom, setIndiceZoom] = useState(1);
+  const { containerPortal } = useAmbienteVitrine();
+  const classePosicao = containerPortal ? "absolute inset-0" : "fixed inset-0";
 
   if (!pagina) {
     return null;
@@ -37,9 +40,9 @@ export function LightboxZoomPagina({
         }
       }}
     >
-      <DialogoPrimitivo.Portal>
-        <DialogoPrimitivo.Overlay className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs" />
-        <DialogoPrimitivo.Content className="fixed inset-0 z-50 flex flex-col focus:outline-hidden">
+      <DialogoPrimitivo.Portal container={containerPortal ?? undefined}>
+        <DialogoPrimitivo.Overlay className={`${classePosicao} z-50 bg-black/85 backdrop-blur-xs`} />
+        <DialogoPrimitivo.Content className={`${classePosicao} z-50 flex flex-col focus:outline-hidden`}>
           <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 bg-black/80 px-4 text-white">
             <DialogoPrimitivo.Title className="truncate text-sm font-medium">
               {rotuloPagina}

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { VisualizadorCardapioTelaCheia } from "@/componentes/editorial/cardapio/VisualizadorCardapioTelaCheia";
+import { VisualizadorCardapioTelaCheia } from "@/componentes/editorial/documentos/VisualizadorCardapioTelaCheia";
 import { ehIdentificadorPublicoValido } from "@/dominio/objetos-valor/identificadorPublico";
-import { listarCardapiosPublicosServidor } from "@/infraestrutura/cardapio/leitorCardapiosServidor";
+import { listarCardapiosPublicosServidor } from "@/infraestrutura/documentos/leitorCardapiosServidor";
 import { leitorPaginaPublicadaPadrao } from "@/infraestrutura/vitrine/leitorPaginaPublicadaFirestore";
 
 export const dynamic = "force-dynamic";

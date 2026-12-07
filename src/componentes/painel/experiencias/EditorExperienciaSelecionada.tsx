@@ -26,7 +26,7 @@ import { ConfiguracaoPostExperiencia } from "../catalogo/ConfiguracaoPostExperie
 import { ConfiguracaoAgendaExperiencia } from "../catalogo/ConfiguracaoAgendaExperiencia";
 import { OpcaoOcultarTituloVideosExperiencia } from "../catalogo/OpcaoOcultarTituloVideosExperiencia";
 import { SeletorVideosExperiencia } from "./SeletorVideosExperiencia";
-import { GerenciadorCardapiosPainel } from "../cardapio/GerenciadorCardapiosPainel";
+import { GerenciadorDocumentosPainel } from "../documentos/GerenciadorDocumentosPainel";
 import { SeletorTipoAcaoVitrine } from "./SeletorTipoAcaoVitrine";
 import { SecaoColecaoAcervoExperiencia } from "./SecaoColecaoAcervoExperiencia";
 import { SecaoConfiguracaoPixExperiencia } from "./SecaoConfiguracaoPixExperiencia";
@@ -324,9 +324,10 @@ export function EditorExperienciaSelecionada({
 
           {fluxoAtual.tipoAcao === "cardapio" ? (
             <div className="pt-2">
-              <GerenciadorCardapiosPainel
+              <GerenciadorDocumentosPainel
                 organizacaoId={organizacaoId}
                 identificadorPublico={identificadorPublico}
+                documentoIdVinculado={fluxoAtual.id}
               />
             </div>
           ) : null}

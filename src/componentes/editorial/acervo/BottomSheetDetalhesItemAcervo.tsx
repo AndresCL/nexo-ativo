@@ -76,7 +76,12 @@ export function BottomSheetDetalhesItemAcervo({
       }
       : null;
 
-  const imagensGaleria = obterListaImagensMidia(imagemPrincipal, item.imagens);
+  const imagensGaleria = obterListaImagensMidia(imagemPrincipal, item.imagens).filter(
+    (midia) => {
+      const url = typeof midia === "string" ? midia : midia?.url;
+      return typeof url === "string" && Boolean(url.trim()) && !/\.(mp4|webm|mov)(\?|$)/i.test(url);
+    },
+  );
 
   const precoCentavos = ehProduto ? produto?.precoCentavos : servico?.precoBaseCentavos;
   const rotuloPreco = formatarApresentacaoPrecoItem({
@@ -125,23 +130,33 @@ export function BottomSheetDetalhesItemAcervo({
         ) : undefined
       }
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {item.categoria ? (
+      {item.categoria ? (
+        <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-current/8 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-[var(--editorial-texto-secundario)] uppercase">
             {item.categoria}
           </span>
-        ) : (
-          <div />
-        )}
-
-        <span className="text-base font-bold text-[var(--editorial-texto-secundario)] sm:text-lg">
-          {rotuloPreco}
-        </span>
-      </div>
+        </div>
+      ) : null}
 
       <DialogoPrimitivo.Title className="mt-3 text-xl font-bold tracking-tight text-[var(--editorial-texto)] sm:text-2xl leading-snug">
         {item.nome}
       </DialogoPrimitivo.Title>
+
+      <div className="mt-1.5">
+        <span className="text-base font-bold text-[var(--editorial-texto-secundario)] sm:text-lg">
+          {rotuloPreco.includes(" / ") ? (
+            <>
+              {rotuloPreco.split(" / ")[0]}
+              <span className="text-xs font-normal opacity-65 sm:text-sm">
+                {" "}
+                / {rotuloPreco.split(" / ").slice(1).join(" / ")}
+              </span>
+            </>
+          ) : (
+            rotuloPreco
+          )}
+        </span>
+      </div>
 
       {servico?.prazoOuDuracao ? (
         <div className="mt-2 flex items-center gap-1.5 text-xs text-[var(--editorial-texto-secundario)]">

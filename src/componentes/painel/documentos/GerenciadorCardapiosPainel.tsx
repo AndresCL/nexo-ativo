@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Copy, ExternalLink, Pencil, Plus, Trash2, UtensilsCrossed } from "lucide-react";
+import { Check, Copy, ExternalLink, FileText, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   LIMITE_MAXIMO_CARDAPIOS_ORGANIZACAO,
   type CardapioOrganizacao,
@@ -10,7 +10,7 @@ import {
   excluirCardapioOrganizacaoCliente,
   listarCardapiosOrganizacaoCliente,
   salvarCardapioOrganizacaoCliente,
-} from "@/infraestrutura/cardapio/servicoCardapioCliente";
+} from "@/infraestrutura/documentos/servicoCardapioCliente";
 import { FormularioCardapioPainel } from "./FormularioCardapioPainel";
 
 interface PropriedadesGerenciadorCardapiosPainel {
@@ -31,6 +31,8 @@ export function GerenciadorCardapiosPainel({
   const [emEdicao, setEmEdicao] = useState<CardapioOrganizacao | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [copiado, setCopiado] = useState(false);
+  const [cardapioParaExcluir, setCardapioParaExcluir] = useState<CardapioOrganizacao | null>(null);
+  const [excluindo, setExcluindo] = useState(false);
 
   useEffect(() => {
     if (cardapiosIniciais) return;
@@ -47,7 +49,7 @@ export function GerenciadorCardapiosPainel({
     };
   }, [organizacaoId, cardapiosIniciais]);
 
-  const caminhoPublico = `/${identificadorPublico}/cardapio`;
+  const caminhoPublico = `/${identificadorPublico}/documentos`;
 
   function abrirNovoCardapio() {
     const id = `cardapio-${Date.now()}`;
@@ -55,7 +57,7 @@ export function GerenciadorCardapiosPainel({
       id,
       organizacaoId,
       slug: "cardapio",
-      titulo: cardapios.length === 0 ? "Cardápio Principal" : "",
+      titulo: "",
       paginas: [],
       ordemExibicao: cardapios.length,
       ativo: true,
@@ -80,10 +82,20 @@ export function GerenciadorCardapiosPainel({
     }
   }
 
-  async function excluir(cardapio: CardapioOrganizacao) {
-    if (!window.confirm(`Excluir o cardápio "${cardapio.titulo}"?`)) return;
-    await excluirCardapioOrganizacaoCliente(cardapio);
-    setCardapios((atuais) => atuais.filter((c) => c.id !== cardapio.id));
+  function excluir(cardapio: CardapioOrganizacao) {
+    setCardapioParaExcluir(cardapio);
+  }
+
+  async function confirmarExclusao() {
+    if (!cardapioParaExcluir) return;
+    setExcluindo(true);
+    try {
+      await excluirCardapioOrganizacaoCliente(cardapioParaExcluir);
+      setCardapios((atuais) => atuais.filter((c) => c.id !== cardapioParaExcluir.id));
+      setCardapioParaExcluir(null);
+    } finally {
+      setExcluindo(false);
+    }
   }
 
   function copiarLink() {
@@ -97,9 +109,9 @@ export function GerenciadorCardapiosPainel({
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-texto-primario">Cardápios digitais</h3>
+          <h3 className="text-sm font-semibold text-texto-primario">PDFs e documentos</h3>
           <p className="text-xs text-texto-secundario">
-            Suba um ou mais PDFs/imagens (ex.: Almoço, Bebidas). Eles abrem em tela cheia com header
+            Suba um ou mais PDFs/imagens (ex.: Grade de horários, Catálogo). Eles abrem em tela cheia com header
             da sua marca.
           </p>
         </div>
@@ -123,17 +135,6 @@ export function GerenciadorCardapiosPainel({
             <ExternalLink className="h-3.5 w-3.5" />
             <span>Ver tela cheia</span>
           </a>
-
-          {!emEdicao && cardapios.length < LIMITE_MAXIMO_CARDAPIOS_ORGANIZACAO ? (
-            <button
-              type="button"
-              onClick={abrirNovoCardapio}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-texto-primario px-3 py-1.5 text-xs font-semibold text-superficie-base"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Novo cardápio</span>
-            </button>
-          ) : null}
         </div>
       </div>
 
@@ -152,18 +153,18 @@ export function GerenciadorCardapiosPainel({
         <p className="text-xs text-texto-secundario">Carregando cardápios...</p>
       ) : cardapios.length === 0 && !emEdicao ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-borda-sutil p-8 text-center">
-          <UtensilsCrossed className="h-8 w-8 text-texto-secundario opacity-60" />
-          <p className="mt-2 text-sm font-semibold text-texto-primario">Nenhum cardápio cadastrado</p>
+          <FileText className="h-8 w-8 text-texto-secundario opacity-60" />
+          <p className="mt-2 text-sm font-semibold text-texto-primario">Nenhum PDF cadastrado</p>
           <p className="mt-1 max-w-sm text-xs text-texto-secundario">
-            Suba o PDF do seu cardápio atual para oferecer leitura rápida no link da bio e QR Code.
+            Suba seu PDF ou imagens para oferecer leitura rápida no link da bio e QR Code.
           </p>
           <button
             type="button"
             onClick={abrirNovoCardapio}
-            className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-texto-primario px-4 py-2 text-xs font-semibold text-superficie-base"
+            className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-neutral-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800"
           >
             <Plus className="h-4 w-4" />
-            <span>Adicionar primeiro cardápio</span>
+            <span>Adicionar</span>
           </button>
         </div>
       ) : (
@@ -213,6 +214,44 @@ export function GerenciadorCardapiosPainel({
           ))}
         </div>
       )}
+      {cardapioParaExcluir ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titulo-excluir-documento"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-borda-sutil bg-superficie-elevada p-5 shadow-xl">
+            <h4
+              id="titulo-excluir-documento"
+              className="text-sm font-semibold text-texto-primario"
+            >
+              Excluir documento
+            </h4>
+            <p className="mt-1.5 text-xs text-texto-secundario">
+              Excluir &ldquo;{cardapioParaExcluir.titulo}&rdquo;? Esta ação não pode ser desfeita.
+            </p>
+            <div className="mt-4 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setCardapioParaExcluir(null)}
+                disabled={excluindo}
+                className="cursor-pointer rounded-xl border border-borda-sutil px-3.5 py-1.5 text-xs font-medium text-texto-secundario hover:text-texto-primario disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => void confirmarExclusao()}
+                disabled={excluindo}
+                className="cursor-pointer rounded-xl bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+              >
+                {excluindo ? "Excluindo..." : "Excluir"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

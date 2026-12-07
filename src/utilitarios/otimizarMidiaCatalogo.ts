@@ -1,7 +1,7 @@
 "use client";
 
 export const LIMITE_TAMANHO_VIDEO_CATALOGO_BYTES = 10 * 1024 * 1024;
-export const LIMITE_DURACAO_VIDEO_CATALOGO_SEGUNDOS = 30;
+export const LIMITE_DURACAO_VIDEO_CATALOGO_SEGUNDOS = 60;
 export const TIPOS_MIME_VIDEO_CATALOGO_ACEITOS = [
   "video/mp4",
   "video/webm",

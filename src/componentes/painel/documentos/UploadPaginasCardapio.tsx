@@ -9,7 +9,7 @@ import {
 import {
   enviarPaginaCardapioStorage,
   enviarPdfOriginalCardapioStorage,
-} from "@/infraestrutura/cardapio/servicoCardapioCliente";
+} from "@/infraestrutura/documentos/servicoCardapioCliente";
 import { converterPdfParaImagensWebp } from "@/utilitarios/converterPdfParaImagens";
 import { otimizarImagemParaUpload } from "@/utilitarios/otimizarImagemUpload";
 

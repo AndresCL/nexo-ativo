@@ -110,19 +110,36 @@ export function GaleriaImagensComThumbs({
           proporcaoClassName,
         )}
       >
-        <Image
-          src={imagemPrincipal.url}
-          alt={imagemPrincipal.textoAlternativo || tituloFallback}
-          fill
-          draggable={false}
-          sizes={sizes}
-          unoptimized={deveIgnorarOtimizadorImagem(imagemPrincipal.url)}
-          className="object-cover transition-opacity duration-200"
-          style={{
-            objectPosition: `${imagemPrincipal.pontoFocal?.xPercentual ?? 50}% ${imagemPrincipal.pontoFocal?.yPercentual ?? 50}%`,
-          }}
-          onError={() => registrarErro(imagemPrincipal.url)}
-        />
+        {imagemPrincipal.tipo === "video" && !imagemPrincipal.urlPoster?.trim() ? (
+          <video
+            src={imagemPrincipal.url}
+            preload="metadata"
+            muted
+            playsInline
+            aria-label={imagemPrincipal.textoAlternativo || tituloFallback}
+            className="h-full w-full object-cover"
+            style={{
+              objectPosition: `${imagemPrincipal.pontoFocal?.xPercentual ?? 50}% ${imagemPrincipal.pontoFocal?.yPercentual ?? 50}%`,
+            }}
+            onError={() => registrarErro(imagemPrincipal.url)}
+          />
+        ) : (
+          <Image
+            src={imagemPrincipal.urlPoster?.trim() || imagemPrincipal.url}
+            alt={imagemPrincipal.textoAlternativo || tituloFallback}
+            fill
+            draggable={false}
+            sizes={sizes}
+            unoptimized={deveIgnorarOtimizadorImagem(
+              imagemPrincipal.urlPoster?.trim() || imagemPrincipal.url,
+            )}
+            className="object-cover transition-opacity duration-200"
+            style={{
+              objectPosition: `${imagemPrincipal.pontoFocal?.xPercentual ?? 50}% ${imagemPrincipal.pontoFocal?.yPercentual ?? 50}%`,
+            }}
+            onError={() => registrarErro(imagemPrincipal.url)}
+          />
+        )}
 
         {possuiMultiplasImagens ? (
           <>

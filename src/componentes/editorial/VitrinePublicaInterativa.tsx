@@ -76,6 +76,11 @@ const GavetaAgendamentoPublico = dynamic(
   () => import("./agenda/GavetaAgendamentoPublico").then((mod) => mod.GavetaAgendamentoPublico),
   { ssr: false },
 );
+const GavetaDocumentosPublica = dynamic(
+  () =>
+    import("./documentos/GavetaDocumentosPublica").then((mod) => mod.GavetaDocumentosPublica),
+  { ssr: false },
+);
 
 export interface PropriedadesVitrinePublicaInterativa {
   readonly pagina: ConteudoPaginaPublicada;
@@ -110,6 +115,8 @@ export function VitrinePublicaInterativa({
     [acervo.profissionais, pagina.organizacaoId],
   );
   const [secaoAberta, setSecaoAberta] = useState<SecaoAcervoAberta>(null);
+  const [gavetaDocumentosAberta, setGavetaDocumentosAberta] = useState(false);
+  const [documentoIdGaveta, setDocumentoIdGaveta] = useState<string | undefined>(undefined);
   const [tituloSecaoAberta, setTituloSecaoAberta] = useState<string | undefined>();
   const [acaoColecaoAberta, setAcaoColecaoAberta] = useState<ItemAcaoHome | null>(null);
   const [itemDeeplinkId, setItemDeeplinkId] = useState<string | null>(null);
@@ -306,10 +313,10 @@ export function VitrinePublicaInterativa({
           (p) =>
             p.ativo &&
             p.id ===
-              (resolucaoFluxo.contextoOrigem?.profissionalPreSelecionadoId ??
-                parametrosEntrada.get("consultor") ??
-                parametrosEntrada.get("vendedor") ??
-                origem.cartaoProfissionalId),
+            (resolucaoFluxo.contextoOrigem?.profissionalPreSelecionadoId ??
+              parametrosEntrada.get("consultor") ??
+              parametrosEntrada.get("vendedor") ??
+              origem.cartaoProfissionalId),
         );
         setContextoMicrofluxo(
           profissional ? { profissionalPreSelecionadoId: profissional.id } : undefined,
@@ -401,21 +408,21 @@ export function VitrinePublicaInterativa({
       ativos.find((m) => m.id === tipoPreferencial) ??
       (contexto?.servicoPreSelecionadoId || contexto?.produtoPreSelecionadoId
         ? ativos.find((m) =>
-            m.etapas.some((e) =>
-              e.tipoEtapa === "etapa_livre"
-                ? e.blocos?.some(
-                    (b) =>
-                      b.tipo === "catalogo" &&
-                      (b.fonte === "ambos" ||
-                        (contexto.servicoPreSelecionadoId && b.fonte === "servicos") ||
-                        (contexto.produtoPreSelecionadoId && b.fonte === "produtos")),
-                  )
-                : e.tipoEtapa === "selecao_catalogo" &&
-                  (e.fonteCatalogo === "ambos" ||
-                    (contexto.servicoPreSelecionadoId && e.fonteCatalogo === "servicos") ||
-                    (contexto.produtoPreSelecionadoId && e.fonteCatalogo === "produtos")),
-            ),
-          )
+          m.etapas.some((e) =>
+            e.tipoEtapa === "etapa_livre"
+              ? e.blocos?.some(
+                (b) =>
+                  b.tipo === "catalogo" &&
+                  (b.fonte === "ambos" ||
+                    (contexto.servicoPreSelecionadoId && b.fonte === "servicos") ||
+                    (contexto.produtoPreSelecionadoId && b.fonte === "produtos")),
+              )
+              : e.tipoEtapa === "selecao_catalogo" &&
+              (e.fonteCatalogo === "ambos" ||
+                (contexto.servicoPreSelecionadoId && e.fonteCatalogo === "servicos") ||
+                (contexto.produtoPreSelecionadoId && e.fonteCatalogo === "produtos")),
+          ),
+        )
         : undefined);
 
     if (!escolhido) {
@@ -451,16 +458,18 @@ export function VitrinePublicaInterativa({
 
   function aoAcionarItemHome(acao: ItemAcaoHome, acionador?: HTMLButtonElement) {
     acionadorGaveta.current = acionador ?? null;
-    const origem = obterOuDetectarOrigemSessao(pagina.organizacaoId);
-    void registrarEventoTelemetria({
-      organizacaoId: pagina.organizacaoId,
-      tipoEvento: "clique_acao_home",
-      canalOrigem: origem.canalOrigem,
-      ...(origem.qrCodeOrigem ? { qrCodeOrigem: origem.qrCodeOrigem } : {}),
-      ...(origem.cartaoProfissionalId ? { cartaoProfissionalId: origem.cartaoProfissionalId } : {}),
-      acaoHomeId: acao.id,
-      acaoHomeRotulo: acao.rotulo,
-    });
+    if (!acao.microfluxoId) {
+      const origem = obterOuDetectarOrigemSessao(pagina.organizacaoId);
+      void registrarEventoTelemetria({
+        organizacaoId: pagina.organizacaoId,
+        tipoEvento: "clique_acao_home",
+        canalOrigem: origem.canalOrigem,
+        ...(origem.qrCodeOrigem ? { qrCodeOrigem: origem.qrCodeOrigem } : {}),
+        ...(origem.cartaoProfissionalId ? { cartaoProfissionalId: origem.cartaoProfissionalId } : {}),
+        acaoHomeId: acao.id,
+        acaoHomeRotulo: acao.rotulo,
+      });
+    }
 
     if (acao.tipoDestino === "secao_produtos" || acao.destino === "#produtos") {
       setMicrofluxoAtivo(null);
@@ -521,9 +530,16 @@ export function VitrinePublicaInterativa({
     }
 
     if (acao.tipoDestino === "cardapio" || acao.destino === "#cardapio") {
-      if (typeof window !== "undefined") {
-        window.location.assign(`/${pagina.identificadorPublico}/cardapio`);
-      }
+      setMicrofluxoAtivo(null);
+      setSecaoAberta(null);
+      setAcaoPostAberta(null);
+      const fluxoCorrespondente = acao.microfluxoId
+        ? microfluxosDisponiveis.find((m) => m.id === acao.microfluxoId)
+        : microfluxosDisponiveis.find(
+          (m) => m.tipoAcao === "cardapio" && m.titulo === acao.rotulo,
+        );
+      setDocumentoIdGaveta(fluxoCorrespondente?.id ?? acao.microfluxoId);
+      setGavetaDocumentosAberta(true);
       return;
     }
 
@@ -804,6 +820,16 @@ export function VitrinePublicaInterativa({
       />
 
       {/* Bottom Sheet Clean de Detalhes do Item (Produto ou Serviço) */}
+      <GavetaDocumentosPublica
+        aberto={gavetaDocumentosAberta}
+        aoFechar={() => {
+          setGavetaDocumentosAberta(false);
+          setDocumentoIdGaveta(undefined);
+        }}
+        pagina={pagina}
+        documentoIdPreferido={documentoIdGaveta}
+      />
+
       <BottomSheetDetalhesItemAcervo
         aberto={itemDetalhado !== null}
         aoFechar={() => setItemDetalhado(null)}

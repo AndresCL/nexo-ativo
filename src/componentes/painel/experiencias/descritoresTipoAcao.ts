@@ -42,9 +42,9 @@ export const DESCRITORES_TIPO_ACAO: Record<TipoAcaoVitrine, DescritorTipoAcaoVit
     grupo: "conteudo",
   },
   cardapio: {
-    rotulo: "Cardápio digital",
-    iconeBadge: "Cardápio",
-    descricaoCurta: "Exiba um ou mais cardápios em tela cheia (PDF ou imagens)",
+    rotulo: "PDF / Galeria em tela cheia",
+    iconeBadge: "PDF",
+    descricaoCurta: "Exiba um ou mais PDFs ou imagens em tela cheia",
     grupo: "conteudo",
   },
   secao_produtos: {

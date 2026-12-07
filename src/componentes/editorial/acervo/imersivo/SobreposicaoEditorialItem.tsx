@@ -65,8 +65,8 @@ export function SobreposicaoEditorialItem({
     ? obterRotuloDisponibilidade(item.disponibilidade, "produtos")
     : item.disponibilidade
       ? [obterRotuloDisponibilidade(item.disponibilidade, "servicos"), item.prazoOuDuracao]
-          .filter(Boolean)
-          .join(" · ")
+        .filter(Boolean)
+        .join(" · ")
       : item.prazoOuDuracao;
 
   const possuiTextoLongo = (item.resumo?.trim().length ?? 0) > 85;
@@ -92,21 +92,19 @@ export function SobreposicaoEditorialItem({
           </h2>
 
           {item.resumo?.trim() ? (
-            <div className="pointer-events-auto space-y-1">
-              <p className="line-clamp-2 text-[13px] leading-snug text-white/75">
-                {item.resumo}
-              </p>
-              {possuiTextoLongo ? (
-                <button
-                  type="button"
-                  onClick={aoAbrirDetalhes}
-                  className="cursor-pointer text-[11px] font-medium text-white/85 underline decoration-white/40 underline-offset-4 transition-opacity hover:opacity-100"
-                >
-                  Ler mais ▸
-                </button>
-              ) : null}
-            </div>
+            <p className="line-clamp-2 text-[13px] leading-snug text-white/75">
+              {item.resumo}
+            </p>
           ) : null}
+          <div className="pointer-events-auto pt-0.5">
+            <button
+              type="button"
+              onClick={aoAbrirDetalhes}
+              className="inline-flex cursor-pointer items-center rounded-full border border-white bg-white px-3 py-1 text-[11px] font-medium text-neutral-900 transition hover:bg-white/90"
+            >
+              Detalhes
+            </button>
+          </div>
         </div>
       </div>
 
@@ -114,7 +112,7 @@ export function SobreposicaoEditorialItem({
       <div
         className={combinarClasses(
           "absolute right-3 z-20 flex flex-col items-center gap-4",
-          barraCategorias ? "bottom-[184px]" : "bottom-[152px]",
+          barraCategorias ? "bottom-[204px]" : "bottom-[172px]",
         )}
       >
         <button
@@ -168,20 +166,23 @@ export function SobreposicaoEditorialItem({
         <div className="pointer-events-auto flex items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xl font-semibold tracking-tight text-white tabular-nums">
-              {rotuloPreco}
+              {rotuloPreco.includes(" / ") ? (
+                <>
+                  {rotuloPreco.split(" / ")[0]}
+                  <span className="text-base font-normal text-white/65">
+                    {" "}
+                    / {rotuloPreco.split(" / ").slice(1).join(" / ")}
+                  </span>
+                </>
+              ) : (
+                rotuloPreco
+              )}
             </p>
-            <div className="mt-0.5 flex items-center gap-2 text-[11px] text-white/65">
-              {subInfo ? <span>{subInfo}</span> : null}
-              {!possuiTextoLongo ? (
-                <button
-                  type="button"
-                  onClick={aoAbrirDetalhes}
-                  className="cursor-pointer underline decoration-white/35 underline-offset-2 hover:text-white"
-                >
-                  Detalhes
-                </button>
-              ) : null}
-            </div>
+            {subInfo ? (
+              <div className="mt-0.5 flex items-center gap-2 text-[11px] text-white/65">
+                <span>{subInfo}</span>
+              </div>
+            ) : null}
           </div>
 
           <div className="shrink-0">
@@ -199,20 +200,20 @@ export function SobreposicaoEditorialItem({
         </div>
 
         {temProximoItem ? (
-          <div className="pointer-events-auto mt-2.5 flex justify-center">
+          <div className="pointer-events-auto mt-5 flex justify-center">
             <button
               type="button"
               onClick={aoIrParaProximoItem}
-              className="inline-flex cursor-pointer items-center gap-1 text-[10px] font-medium tracking-[0.12em] text-white/60 uppercase transition-colors hover:text-white/90"
+              aria-label="Ver mais"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-xs transition hover:bg-white/25"
             >
-              <span>Ver mais</span>
               <motion.span
                 aria-hidden="true"
                 animate={{ y: [0, 3, 0] }}
                 transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
                 className="inline-flex"
               >
-                <ChevronDown className="h-3.5 w-3.5" />
+                <ChevronDown className="h-4 w-4ok" />
               </motion.span>
             </button>
           </div>

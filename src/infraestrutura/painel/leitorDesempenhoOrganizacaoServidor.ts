@@ -227,6 +227,14 @@ function reconstruirMetricasDiariasDeDocFirestore(
     ...(Object.keys(porCartao).length > 0 ? { porCartao } : {}),
     ...(Object.keys(porMicrofluxo).length > 0 ? { porMicrofluxo } : {}),
     ...(Object.keys(porProfissional).length > 0 ? { porProfissional } : {}),
+    ...(dados.porAcaoHome
+      ? {
+          porAcaoHome: dados.porAcaoHome as Record<
+            string,
+            { rotulo?: string; cliques?: number }
+          >,
+        }
+      : {}),
     atualizadoEmIso: (dados.atualizadoEmIso as string) || new Date().toISOString(),
   };
 }

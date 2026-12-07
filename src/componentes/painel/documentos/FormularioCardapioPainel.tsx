@@ -8,7 +8,7 @@ import {
   type CardapioOrganizacao,
   type PaginaCardapio,
 } from "@/dominio/entidades/cardapioDigital";
-import { removerArquivosCardapioStorage } from "@/infraestrutura/cardapio/servicoCardapioCliente";
+import { removerArquivosCardapioStorage } from "@/infraestrutura/documentos/servicoCardapioCliente";
 import { GradeMiniaturasPaginas } from "./GradeMiniaturasPaginas";
 import {
   UploadPaginasCardapio,
@@ -44,6 +44,28 @@ export function FormularioCardapioPainel({
   );
   const [erro, setErro] = useState<string | null>(null);
 
+  async function salvarAutomaticamente(
+    novasPaginas: readonly PaginaCardapio[],
+    novaUrlPdfOriginal?: string,
+    novoCaminhoPdfStorage?: string,
+  ) {
+    const tituloFinal = titulo.trim() || "Documento";
+    const baseSlug = gerarSlugCardapio(tituloFinal);
+    const slug = garantirSlugCardapioUnico(baseSlug, todosCardapios, cardapioInicial.id);
+
+    await aoSalvar({
+      ...cardapioInicial,
+      titulo: tituloFinal,
+      slug,
+      subtituloOpcional: subtitulo.trim() || undefined,
+      ativo,
+      paginas: novasPaginas,
+      urlPdfOriginal: novaUrlPdfOriginal,
+      caminhoPdfStorageOpcional: novoCaminhoPdfStorage,
+      atualizadoEmIso: new Date().toISOString(),
+    });
+  }
+
   function tratarUpload(resultado: ResultadoUploadCardapio) {
     setErro(null);
     if (resultado.substituirExistentes) {
@@ -52,13 +74,21 @@ export function FormularioCardapioPainel({
         ...paginas.map((p) => p.caminhoStorageOpcional),
       ];
       void removerArquivosCardapioStorage(antigos);
-      setPaginas(ordenarPaginasCardapio(resultado.paginas));
+      const novasPaginas = ordenarPaginasCardapio(resultado.paginas);
+      setPaginas(novasPaginas);
       setUrlPdfOriginal(resultado.urlPdfOriginal);
       setCaminhoPdfStorage(resultado.caminhoPdfStorageOpcional);
+      void salvarAutomaticamente(
+        novasPaginas,
+        resultado.urlPdfOriginal,
+        resultado.caminhoPdfStorageOpcional,
+      );
       return;
     }
 
-    setPaginas(ordenarPaginasCardapio([...paginas, ...resultado.paginas]));
+    const novasPaginas = ordenarPaginasCardapio([...paginas, ...resultado.paginas]);
+    setPaginas(novasPaginas);
+    void salvarAutomaticamente(novasPaginas, urlPdfOriginal, caminhoPdfStorage);
   }
 
   function moverPagina(indice: number, direcao: -1 | 1) {
@@ -119,12 +149,12 @@ export function FormularioCardapioPainel({
     <form onSubmit={submeter} className="space-y-4 rounded-2xl border border-borda-sutil bg-superficie-base p-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1">
-          <span className="text-xs font-semibold text-texto-primario">Título do cardápio</span>
+          <span className="text-xs font-semibold text-texto-primario">Título do PDF / documento</span>
           <input
             type="text"
             value={titulo}
             onChange={(e) => setTitulo(e.target.value)}
-            placeholder="Ex.: Cardápio Principal, Bebidas, Almoço"
+            placeholder="Ex.: Grade de horários, Catálogo, Tabela de planos"
             maxLength={80}
             className="w-full rounded-xl border border-borda-sutil bg-superficie-elevada px-3 py-2 text-sm text-texto-primario"
           />
@@ -138,7 +168,7 @@ export function FormularioCardapioPainel({
             type="text"
             value={subtitulo}
             onChange={(e) => setSubtitulo(e.target.value)}
-            placeholder="Ex.: Servido de seg a sex, 11h30 às 15h"
+            placeholder="Ex.: Atualizado em 2026 · Seg a sex, 7h30 às 21h30"
             maxLength={140}
             className="w-full rounded-xl border border-borda-sutil bg-superficie-elevada px-3 py-2 text-sm text-texto-primario"
           />
@@ -166,28 +196,11 @@ export function FormularioCardapioPainel({
           onChange={(e) => setAtivo(e.target.checked)}
           className="h-4 w-4 rounded"
         />
-        <span>Cardápio visível na vitrine pública</span>
+        <span>Documento visível na vitrine pública</span>
       </label>
 
       {erro ? <p className="text-xs font-medium text-red-500">{erro}</p> : null}
 
-      <div className="flex items-center justify-end gap-2 pt-2">
-        <button
-          type="button"
-          onClick={aoCancelar}
-          disabled={salvando}
-          className="cursor-pointer rounded-xl border border-borda-sutil px-3.5 py-2 text-xs font-semibold text-texto-secundario hover:text-texto-primario"
-        >
-          Cancelar
-        </button>
-        <button
-          type="submit"
-          disabled={salvando}
-          className="cursor-pointer rounded-xl bg-texto-primario px-4 py-2 text-xs font-semibold text-superficie-base disabled:opacity-50"
-        >
-          {salvando ? "Salvando..." : "Salvar cardápio"}
-        </button>
-      </div>
     </form>
   );
 }

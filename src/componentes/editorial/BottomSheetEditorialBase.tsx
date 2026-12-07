@@ -66,7 +66,15 @@ export function BottomSheetEditorialBase({
   useEffect(() => {
     if (aberto) {
       fechandoRef.current = false;
-      dragY.set(0);
+      const alturaInicial =
+        containerRef.current?.offsetHeight ||
+        (typeof window !== "undefined" ? window.innerHeight * 0.7 : 400);
+      dragY.set(alturaInicial);
+      void animate(dragY, 0, {
+        type: "tween",
+        duration: 0.24,
+        ease: [0.32, 0.72, 0, 1],
+      });
     }
   }, [aberto, dragY]);
 

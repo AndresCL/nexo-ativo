@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { UtensilsCrossed } from "lucide-react";
+import { FileText } from "lucide-react";
 import {
   resolverCardapioInicial,
   type CardapioOrganizacao,
@@ -22,12 +22,14 @@ interface PropriedadesVisualizadorCardapioTelaCheia {
   readonly pagina: ConteudoPaginaPublicada;
   readonly cardapios: readonly CardapioOrganizacao[];
   readonly slugInicial?: string;
+  readonly aoVoltar?: () => void;
 }
 
 export function VisualizadorCardapioTelaCheia({
   pagina,
   cardapios,
   slugInicial,
+  aoVoltar,
 }: PropriedadesVisualizadorCardapioTelaCheia) {
   const inicial = resolverCardapioInicial(cardapios, slugInicial);
   const [cardapioAtivo, setCardapioAtivo] = useState<CardapioOrganizacao | null>(inicial);
@@ -64,6 +66,7 @@ export function VisualizadorCardapioTelaCheia({
     >
       <CabecalhoCardapioVitrine
         hrefVoltar={hrefVoltar}
+        aoVoltar={aoVoltar}
         nomeMarca={pagina.identidade.nomeExibicao}
         urlLogotipo={pagina.identidade.urlLogotipoOpcional}
         urlPdfDownload={cardapioAtivo?.urlPdfOriginal}
@@ -97,15 +100,15 @@ export function VisualizadorCardapioTelaCheia({
         </main>
       ) : (
         <main className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-6 text-center">
-          <UtensilsCrossed
+          <FileText
             className="h-10 w-10 text-[var(--editorial-texto-secundario)] opacity-60"
             aria-hidden="true"
           />
           <h1 className="mt-3 text-base font-semibold text-[var(--editorial-texto)]">
-            Cardápio em breve
+            Documento em breve
           </h1>
           <p className="mt-1 text-xs text-[var(--editorial-texto-secundario)]">
-            Este estabelecimento ainda não publicou páginas de cardápio.
+            Este estabelecimento ainda não publicou páginas ou documentos.
           </p>
           <Link
             href={hrefVoltar}

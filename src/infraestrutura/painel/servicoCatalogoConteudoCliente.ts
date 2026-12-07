@@ -76,10 +76,18 @@ export class ServicoCatalogoConteudoFirebaseCliente implements ServicoCatalogoCo
     );
   }
 
+  public async excluirServico(organizacaoId: string, servicoId: string): Promise<void> {
+    await this.excluirDocumentoSubcolecaoOrganizacao("servicos", organizacaoId, servicoId);
+  }
+
   public async salvarProduto(produto: ProdutoCatalogo): Promise<void> {
     await gravarDocumentoSubcolecaoOrganizacao("produtos", produto, (d) =>
       esquemaProdutoCatalogo.safeParse(d),
     );
+  }
+
+  public async excluirProduto(organizacaoId: string, produtoId: string): Promise<void> {
+    await this.excluirDocumentoSubcolecaoOrganizacao("produtos", organizacaoId, produtoId);
   }
 
   public async salvarProjetoPortfolio(projeto: ProjetoPortfolio): Promise<void> {
@@ -95,15 +103,17 @@ export class ServicoCatalogoConteudoFirebaseCliente implements ServicoCatalogoCo
   }
 
   public async excluirProfissional(organizacaoId: string, profissionalId: string): Promise<void> {
+    await this.excluirDocumentoSubcolecaoOrganizacao("profissionais", organizacaoId, profissionalId);
+  }
+
+  private async excluirDocumentoSubcolecaoOrganizacao(
+    subcolecao: "servicos" | "produtos" | "profissionais",
+    organizacaoId: string,
+    documentoId: string,
+  ): Promise<void> {
     try {
       const { bancoDados } = obterServicosClienteFirebase();
-      const referencia = doc(
-        bancoDados,
-        "organizacoes",
-        organizacaoId,
-        "profissionais",
-        profissionalId,
-      );
+      const referencia = doc(bancoDados, "organizacoes", organizacaoId, subcolecao, documentoId);
       await deleteDoc(referencia);
     } catch (erro) {
       throw traduzirErroAutenticacaoFirebase(erro);

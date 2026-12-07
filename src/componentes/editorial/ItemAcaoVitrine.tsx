@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { Check, ChevronRight, Copy, Sparkles, UtensilsCrossed, X } from "lucide-react";
+import { Check, ChevronRight, Copy, FileText, Sparkles, X } from "lucide-react";
 import type {
   ItemAcaoHome,
   ModoFundoEquipeEditorial,
@@ -94,7 +94,7 @@ export function renderizarIconeAcao(acao: ItemAcaoHome): ReactNode {
     });
   }
   if (acao.tipoDestino === "cardapio") {
-    return <UtensilsCrossed className="h-4 w-4 shrink-0" aria-hidden="true" />;
+    return <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />;
   }
   if (acao.tipoDestino === "agenda") {
     return MAPA_ICONES_POR_ID["agendamento"]?.componente({
