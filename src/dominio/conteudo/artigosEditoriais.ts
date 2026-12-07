@@ -36,11 +36,21 @@ export interface LinkContextualEditorial {
   readonly textoDepois?: string;
 }
 
+export interface ExemploMensagemEditorial {
+  readonly id: string;
+  readonly categoria: string;
+  readonly titulo: string;
+  readonly mensagem: string;
+  readonly quandoUtilizar?: string;
+  readonly notaIlustrativa?: string;
+}
+
 export interface SecaoArtigoEditorial {
   readonly subtitulo: string;
   readonly paragrafos: readonly string[];
   readonly pontosChave?: readonly string[];
   readonly listaNumerada?: readonly string[];
+  readonly exemplosMensagem?: readonly ExemploMensagemEditorial[];
   readonly tabela?: TabelaEditorial;
   readonly funilVisual?: FunilEditorial;
   readonly paragrafosApos?: readonly string[];

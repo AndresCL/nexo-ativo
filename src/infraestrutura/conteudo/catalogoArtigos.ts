@@ -506,11 +506,12 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
   },
   {
     slug: "como-responder-quanto-custa-no-whatsapp",
-    titulo: "Como responder “quanto custa?” no WhatsApp sem perder o cliente (nem o seu tempo)",
+    titulo: "Como responder “quanto custa?” no WhatsApp: 7 respostas prontas para clientes",
+    tituloSeo: "Como responder “quanto custa?” no WhatsApp: 7 exemplos",
     descricaoSeo:
-      "Veja como responder pedidos de preço no WhatsApp de forma consultiva e descubra como evitar mensagens sem contexto usando triagem rápida antes da conversa.",
+      "Veja 7 respostas prontas para clientes que perguntam preços no WhatsApp. Saiba como informar valores, pedir detalhes e conduzir a conversa comercial.",
     resumoCard:
-      "Roteiro prático para transformar mensagens vagas de preço em atendimentos produtivos — e como resolver esse gargalo antes mesmo da conversa começar.",
+      "Sete respostas prontas para informar preços, pedir detalhes essenciais e conduzir conversas comerciais no WhatsApp — além de como estruturar o contato antes da conversa.",
     imagemCapa: {
       url: "/blog/como-responder-quanto-custa-no-whatsapp.jpg",
       alt: "Profissional sentado em mesa limpa anotando em um caderno enquanto olha o celular apoiado ao lado de uma caneca sob luz natural neutra",
@@ -518,58 +519,183 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
     cluster: "atendimento-whatsapp",
     rotuloCluster: "Atendimento no WhatsApp",
     publicadoEmIso: "2026-11-26",
-    atualizadoEmIso: "2026-11-26",
-    tempoLeituraMinutos: 5,
+    atualizadoEmIso: "2026-12-07",
+    tempoLeituraMinutos: 7,
     slugsRelacionados: [
       "como-qualificar-clientes-antes-do-whatsapp",
       "perguntas-antes-de-enviar-orcamento",
       "pedidos-de-orcamento-estruturados-link-da-bio",
     ],
     introducao: [
-      "“Oi, quanto custa?” é provavelmente a mensagem que mais consome energia de quem vende serviços pelo WhatsApp. Se você joga um valor solto sem contexto, o cliente acha caro e some. Se faz um interrogatório longo, a conversa esfria e o atendimento trava.",
-      "O segredo para converter melhor não está em ter uma resposta mágica, mas em conduzir o pedido com leveza — e, principalmente, estruturar a entrada do cliente para que o contexto chegue antes do primeiro “oi”.",
+      "Quando um cliente pergunta “quanto custa?” no WhatsApp, a melhor resposta depende do tipo de serviço, das informações disponíveis e do momento da conversa. Se o serviço possui preço fixo, informe o valor com clareza e explique o que está incluído; se o preço depende de características específicas, solicite apenas os dados necessários para preparar o orçamento.",
+      "O importante é não transformar uma pergunta simples em um interrogatório longo, nem deixar o cliente sem uma resposta objetiva. A seguir, você encontra sete exemplos de mensagens prontas para adaptar à realidade da sua empresa.",
     ],
     secoes: [
       {
-        subtitulo: "Por que passar preço no escuro derruba suas vendas",
+        subtitulo: "7 respostas prontas para clientes que perguntam preços",
         paragrafos: [
-          "Quando o cliente pergunta o preço sem explicar a necessidade, ele ainda não enxergou diferença entre o seu serviço e a opção mais barata do mercado. Responder apenas com um número reduz toda a conversa a comparação de preço.",
-          "Ao mesmo tempo, responder dezenas de mensagens vagas por dia ocupa a equipe com curiosos enquanto clientes prontos para fechar ficam esperando retorno.",
+          "Escolha a resposta de acordo com o contexto da solicitação. Os valores monetários abaixo são meramente ilustrativos e devem ser substituídos pelos valores reais do seu negócio.",
         ],
-      },
-      {
-        subtitulo: "Como responder na prática em 3 passos simples",
-        paragrafos: [
-          "Quando a mensagem já chegou sem contexto, evite textos longos ou áudios de dois minutos. Use uma resposta curta que valida o contato e pede apenas o essencial para precificar com precisão:",
-        ],
-        pontosChave: [
-          "1. Acolha e confirme que você resolve aquele tipo de demanda.",
-          "2. Faça no máximo 2 ou 3 perguntas objetivas que realmente mudam o valor (ex.: tipo de serviço, medida/modelo ou prazo).",
-          "3. Informe o próximo passo com clareza: assim que a pessoa responder, você envia a estimativa ou agenda a avaliação.",
-        ],
-      },
-      {
-        subtitulo: "A solução definitiva: receber o contexto antes do WhatsApp",
-        paragrafos: [
-          "Responder melhor ajuda, mas o ganho real de escala acontece quando o cliente já chega ao WhatsApp com essas respostas preenchidas. Em vez de repetir as mesmas perguntas o dia inteiro, você usa uma triagem rápida no link da empresa.",
-          "No Nexo Ativo, você cria esse microfluxo de forma simples: o visitante escolhe o serviço e responde 3 ou 4 cliques rápidos no celular, e a sua equipe já recebe a mensagem pronta com nome, necessidade e detalhes essenciais. Você abre a conversa respondendo com precisão desde a primeira mensagem — com menos trocas repetitivas antes de apresentar a proposta.",
+        exemplosMensagem: [
+          {
+            id: "exemplo-1-preco-fixo",
+            categoria: "respostas_prontas",
+            titulo: "1. Quando o serviço possui preço fixo",
+            mensagem:
+              "Olá! Tudo bem? O valor desse serviço é R$ 250 e inclui a execução completa e o acompanhamento necessário. Se quiser, posso explicar como funciona e verificar a disponibilidade para você.",
+            quandoUtilizar:
+              "Use quando o serviço tem escopo definido e o preço pode ser informado imediatamente, sem esconder valores conhecidos atrás de perguntas desnecessárias.",
+            notaIlustrativa: "Valor ilustrativo para fins de exemplo.",
+          },
+          {
+            id: "exemplo-2-tipo-de-servico",
+            categoria: "respostas_prontas",
+            titulo: "2. Quando o preço depende do tipo de serviço",
+            mensagem:
+              "Olá! O valor depende do tipo de serviço que você precisa, pois trabalhamos com diferentes opções. Você poderia me contar brevemente o que está procurando? Assim consigo informar um valor mais adequado.",
+            quandoUtilizar:
+              "Use quando existem diferentes modalidades, níveis de complexidade ou escopos. Se houver uma faixa de preços confiável, informá-la também ajuda o cliente.",
+          },
+          {
+            id: "exemplo-3-apenas-preco",
+            categoria: "respostas_prontas",
+            titulo: "3. Quando o cliente pergunta apenas o preço",
+            mensagem:
+              "Olá! Claro, posso te passar os valores. Temos algumas opções de atendimento, dependendo do que você precisa. Você já tem algum serviço específico em mente ou gostaria de conhecer as possibilidades?",
+            quandoUtilizar:
+              "Use quando o cliente ainda não informou qual serviço ou produto procura, evitando presumir que quem pergunta preço seja um contato desqualificado.",
+          },
+          {
+            id: "exemplo-4-informacoes-adicionais",
+            categoria: "respostas_prontas",
+            titulo: "4. Quando o orçamento depende de informações adicionais",
+            mensagem:
+              "Olá! Para preparar um orçamento adequado, preciso confirmar algumas informações sobre o serviço. Você poderia me informar o que precisa, a localização e o prazo desejado? Com esses dados, consigo avaliar melhor sua solicitação.",
+            quandoUtilizar:
+              "Use em serviços personalizados, projetos, reformas, transporte ou eventos, solicitando somente as informações realmente necessárias para precificar.",
+          },
+          {
+            id: "exemplo-5-objecao-caro",
+            categoria: "respostas_prontas",
+            titulo: "5. Quando o cliente considera o preço caro",
+            mensagem:
+              "Entendo! Esse valor considera o serviço completo, incluindo as etapas de preparação, execução e acompanhamento. Se quiser, posso explicar melhor o que está incluído e verificar se existe uma opção mais adequada ao que você precisa.",
+            quandoUtilizar:
+              "Use diante de uma objeção de preço, explicando diferenças de escopo e condições com transparência, sem oferecer descontos automáticos nem pressionar o cliente.",
+          },
+          {
+            id: "exemplo-6-comparando-propostas",
+            categoria: "respostas_prontas",
+            titulo: "6. Quando o cliente está comparando propostas",
+            mensagem:
+              "Sem problema! Ao comparar as propostas, vale observar também o que está incluído, os prazos e as condições de atendimento. Posso te enviar uma descrição mais completa do nosso serviço para facilitar essa comparação.",
+            quandoUtilizar:
+              "Use quando o cliente está avaliando diferentes fornecedores, ajudando na tomada de decisão sem desqualificar outros profissionais ou empresas.",
+          },
+          {
+            id: "exemplo-7-sem-resposta",
+            categoria: "respostas_prontas",
+            titulo: "7. Quando o cliente não responde após receber o preço",
+            mensagem:
+              "Olá! Tudo bem? Estou passando para saber se ficou alguma dúvida sobre o orçamento que enviei. Caso precise de mais informações sobre o serviço ou queira avaliar alguma outra opção, estou à disposição.",
+            quandoUtilizar:
+              "Use em um acompanhamento após um intervalo adequado ao contexto, evitando insistência excessiva, mensagens repetitivas ou urgência artificial.",
+          },
         ],
         linkContextual: {
-          textoAntes: "Veja exemplos por segmento em ",
-          rotulo: "que perguntas fazer antes de enviar um orçamento",
+          textoAntes: "Para definir o mínimo necessário antes de responder, veja ",
+          rotulo: "quais perguntas fazer antes de enviar um orçamento",
           slugDestino: "perguntas-antes-de-enviar-orcamento",
+          textoDepois: ".",
+        },
+      },
+      {
+        subtitulo: "Exemplos por segmento (situações hipotéticas)",
+        paragrafos: [
+          "Além das sete estruturas acima, diferentes negócios exigem formas específicas de comunicar preços e coletar contexto no primeiro contato:",
+        ],
+        exemplosMensagem: [
+          {
+            id: "segmento-fotografia",
+            categoria: "exemplos_segmento",
+            titulo: "Fotografia",
+            mensagem:
+              "Os ensaios profissionais começam em R$ 700. O valor varia conforme a duração, o tipo de sessão e a quantidade de fotografias entregues. Você está procurando um retrato profissional, um ensaio pessoal ou outro tipo de fotografia?",
+            notaIlustrativa: "Situação hipotética com valor ilustrativo.",
+          },
+          {
+            id: "segmento-arquitetura",
+            categoria: "exemplos_segmento",
+            titulo: "Arquitetura",
+            mensagem:
+              "O orçamento depende das características do imóvel e do escopo do projeto. Você poderia me informar a localização, a metragem aproximada e se procura um projeto completo, uma reforma ou um projeto de interiores?",
+            notaIlustrativa: "Situação hipotética.",
+          },
+          {
+            id: "segmento-automotivo",
+            categoria: "exemplos_segmento",
+            titulo: "Serviços automotivos",
+            mensagem:
+              "O valor depende do veículo e do serviço necessário. Você poderia me informar o modelo, o ano e o tipo de atendimento que procura? Assim conseguimos avaliar sua solicitação.",
+            notaIlustrativa: "Situação hipotética.",
+          },
+          {
+            id: "segmento-logistica",
+            categoria: "exemplos_segmento",
+            titulo: "Empresas de logística",
+            mensagem:
+              "Para calcular a cotação, precisamos conhecer a origem, o destino, as características da carga e o prazo desejado. Com essas informações, podemos preparar uma proposta mais adequada.",
+            notaIlustrativa: "Situação hipotética.",
+          },
+        ],
+      },
+      {
+        subtitulo: "Como decidir o que responder?",
+        paragrafos: [
+          "Nem todo contato precisa passar por um formulário ou uma triagem longa. A coleta antecipada de informações deve facilitar o atendimento, não criar barreiras desnecessárias.",
+        ],
+        tabela: {
+          cabecalhos: ["Situação", "Melhor abordagem"],
+          linhas: [
+            ["Serviço com preço fixo", "Informar o preço diretamente"],
+            ["Serviço com diferentes modalidades", "Apresentar opções e valores disponíveis"],
+            ["Serviço personalizado", "Solicitar informações essenciais"],
+            ["Cliente interessado apenas no preço", "Responder objetivamente e contextualizar"],
+            ["Objeção de preço", "Explicar escopo e valor entregue"],
+            ["Comparação de propostas", "Facilitar uma comparação informada"],
+            ["Ausência de resposta", "Realizar acompanhamento respeitoso"],
+          ],
+        },
+        linkContextual: {
+          textoAntes: "Veja também ",
+          rotulo: "como qualificar clientes antes da conversa pelo WhatsApp",
+          slugDestino: "como-qualificar-clientes-antes-do-whatsapp",
+          textoDepois: ".",
+        },
+      },
+      {
+        subtitulo: "E se o cliente já chegasse ao WhatsApp com essas informações?",
+        paragrafos: [
+          "Responder corretamente a uma pergunta sobre preço é importante. Entretanto, quando uma empresa recebe as mesmas perguntas todos os dias, existe uma oportunidade clara de melhorar a experiência antes da conversa começar.",
+          "Imagine que, antes de entrar em contato, o visitante consiga conhecer os serviços, visualizar exemplos de trabalhos anteriores e informar o que está procurando. Nesse cenário, uma empresa de arquitetura pode apresentar seus projetos e receber o tipo de imóvel desejado; uma empresa de logística pode coletar origem, destino e características da carga; e um fotógrafo pode exibir seu portfólio e receber solicitações já direcionadas a uma modalidade específica.",
+          "Isso não substitui o atendimento humano, mas torna o início da conversa mais contextualizado. O Nexo Ativo reúne presença digital premium, experiências interativas e captação estruturada em uma página comercial personalizada — usando microfluxos para que o visitante percorra o caminho adequado e envie informações relevantes antes do atendimento.",
+        ],
+        linkContextual: {
+          textoAntes: "Entenda na prática ",
+          rotulo: "como receber pedidos de orçamento estruturados",
+          slugDestino: "pedidos-de-orcamento-estruturados-link-da-bio",
           textoDepois: ".",
         },
       },
     ],
     conclusao:
-      "Você não precisa escolher entre atender rápido e qualificar bem. Com uma triagem curta antes do WhatsApp, sua equipe para de responder no escuro e foca energia nos clientes com real intenção de fechar.",
-    ctaTitulo: "Veja como receber pedidos no WhatsApp já com contexto",
+      "Responder bem no WhatsApp começa com clareza e respeito ao tempo do cliente. Quando você combina mensagens objetivas com uma apresentação comercial que organiza o contexto antes do contato, o atendimento flui com mais precisão desde a primeira troca.",
+    ctaTitulo: "E se o próximo cliente já chegasse preparado para conversar?",
     ctaDescricao:
-      "Conheça como funcionam os microfluxos interativos do Nexo Ativo para organizar solicitações antes da conversa.",
+      "Conheça como uma apresentação comercial interativa pode ajudar seus clientes a conhecer seus serviços e fornecer informações antes do atendimento.",
     ctaRotulo: "Conhecer experiências e microfluxos",
     ctaHref: "/#microfluxos",
-    ctaSecundarioRotulo: "Criar conta gratuita",
+    ctaSecundarioRotulo: "Criar minha conta",
     ctaSecundarioHref: "/criar-conta",
   },
   {

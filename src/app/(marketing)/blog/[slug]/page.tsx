@@ -8,6 +8,7 @@ import {
   LinkRelacionadoBlog,
   RastreadorVisualizacaoArtigoBlog,
 } from "@/componentes/blog/RastreadorArtigoBlog";
+import { BotaoCopiarExemploMensagem } from "@/componentes/blog/BotaoCopiarExemploMensagem";
 import { Botao } from "@/componentes/interface/Botao";
 import { LogoNexoAtivo } from "@/componentes/interface/LogoNexoAtivo";
 import {
@@ -233,6 +234,45 @@ export default async function PaginaArtigoEditorial({ params }: PropriedadesPagi
                         <li key={item}>{item}</li>
                       ))}
                     </ol>
+                  ) : null}
+                  {secao.exemplosMensagem && secao.exemplosMensagem.length > 0 ? (
+                    <div className="mt-4 space-y-4">
+                      {secao.exemplosMensagem.map((exemplo) => (
+                        <article
+                          key={exemplo.id}
+                          className="rounded-2xl border border-neutral-200/80 bg-white p-4 sm:p-5"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <h3 className="text-sm font-semibold text-mineral-950 sm:text-base">
+                              {exemplo.titulo}
+                            </h3>
+                            <BotaoCopiarExemploMensagem
+                              slugArtigo={artigo.slug}
+                              idExemplo={exemplo.id}
+                              categoriaExemplo={exemplo.categoria}
+                              tituloExemplo={exemplo.titulo}
+                              mensagem={exemplo.mensagem}
+                            />
+                          </div>
+                          <blockquote className="mt-3 rounded-xl border-l-2 border-mineral-900 bg-marfim-50 px-4 py-3 text-sm leading-relaxed text-mineral-950 sm:text-base">
+                            {exemplo.mensagem}
+                          </blockquote>
+                          {exemplo.quandoUtilizar ? (
+                            <p className="mt-3 text-sm leading-relaxed text-neutral-600">
+                              <strong className="font-medium text-mineral-900">
+                                Quando utilizar:{" "}
+                              </strong>
+                              {exemplo.quandoUtilizar}
+                            </p>
+                          ) : null}
+                          {exemplo.notaIlustrativa ? (
+                            <p className="mt-1.5 text-xs text-neutral-500">
+                              {exemplo.notaIlustrativa}
+                            </p>
+                          ) : null}
+                        </article>
+                      ))}
+                    </div>
                   ) : null}
                   {secao.tabela ? (
                     <div className="mt-4 overflow-x-auto rounded-2xl border border-neutral-200/80">

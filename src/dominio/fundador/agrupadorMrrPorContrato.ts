@@ -46,8 +46,8 @@ export function agruparMrrPorContrato(
 
     const valorMensalCentavos =
       typeof org.valorMensalCentavos === "number" &&
-      Number.isFinite(org.valorMensalCentavos) &&
-      org.valorMensalCentavos > 0
+        Number.isFinite(org.valorMensalCentavos) &&
+        org.valorMensalCentavos > 0
         ? Math.round(org.valorMensalCentavos)
         : 0;
 

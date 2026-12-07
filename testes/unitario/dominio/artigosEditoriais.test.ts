@@ -111,7 +111,7 @@ describe("artigosEditoriais", () => {
     const entradas = construirEntradasSitemapArtigos(CATALOGO_ARTIGOS_EDITORIAIS);
 
     expect(entradas[0]?.caminho).toBe("/blog");
-    expect(entradas[0]?.atualizadoEmIso).toBe("2026-12-03");
+    expect(entradas[0]?.atualizadoEmIso).toBe("2026-12-07");
     expect(entradas).toHaveLength(CATALOGO_ARTIGOS_EDITORIAIS.length + 1);
   });
 

@@ -23,10 +23,17 @@ export interface ParametrosCliqueArtigoRelacionadoBlog {
   readonly cta_position: "contextual" | "continue_lendo";
 }
 
+export interface ParametrosCopiaExemploBlog {
+  readonly article_slug: string;
+  readonly example_id: string;
+  readonly example_category: string;
+}
+
 export interface RastreadorEventosBlog {
   registrarVisualizacaoArtigo(parametros: ParametrosVisualizacaoArtigoBlog): void;
   registrarCliqueCta(parametros: ParametrosCliqueCtaBlog): void;
   registrarCliqueArtigoRelacionado(parametros: ParametrosCliqueArtigoRelacionadoBlog): void;
+  registrarCopiaExemplo(parametros: ParametrosCopiaExemploBlog): void;
   salvarOrigemEditorialSessao(articleSlug: string): void;
   lerOrigemEditorialSessao(): string | null;
 }

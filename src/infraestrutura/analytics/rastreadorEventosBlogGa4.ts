@@ -1,6 +1,7 @@
 import type {
   ParametrosCliqueArtigoRelacionadoBlog,
   ParametrosCliqueCtaBlog,
+  ParametrosCopiaExemploBlog,
   ParametrosVisualizacaoArtigoBlog,
   RastreadorEventosBlog,
 } from "@/dominio/conteudo/rastreadorEventosBlog";
@@ -49,6 +50,14 @@ export const rastreadorEventosBlogGa4: RastreadorEventosBlog = {
       article_cluster: parametros.article_cluster,
       cta_position: parametros.cta_position,
       destination: parametros.destination,
+    });
+  },
+
+  registrarCopiaExemplo(parametros: ParametrosCopiaExemploBlog) {
+    dispararEventoGa4("blog_example_copy", {
+      article_slug: parametros.article_slug,
+      example_id: parametros.example_id,
+      example_category: parametros.example_category,
     });
   },
 
