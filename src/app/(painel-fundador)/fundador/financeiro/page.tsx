@@ -26,6 +26,7 @@ export default async function PaginaFinanceiroFundador() {
       despesasIniciais={despesasIniciais}
       anoMesInicial={anoMesAtual}
       assinaturasAtivas={contexto.metricas.assinaturasAtivas}
+      organizacoes={contexto.organizacoes}
     />
   );
 }

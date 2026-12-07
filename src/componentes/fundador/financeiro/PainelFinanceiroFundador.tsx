@@ -22,6 +22,8 @@ import { Botao } from "@/componentes/interface/Botao";
 import { CartaoSuperficie } from "@/componentes/interface/CartaoSuperficie";
 import { GradeCardsFinanceiroFundador } from "@/componentes/fundador/financeiro/GradeCardsFinanceiroFundador";
 import { GraficoResultadoFinanceiroFundador } from "@/componentes/fundador/financeiro/GraficoResultadoFinanceiroFundador";
+import { CardDistribuicaoMrrFundador } from "@/componentes/fundador/financeiro/CardDistribuicaoMrrFundador";
+import type { ItemOrganizacaoParaAgrupamentoMrr } from "@/dominio/fundador/agrupadorMrrPorContrato";
 import { ModalDespesaFundador } from "@/componentes/fundador/financeiro/ModalDespesaFundador";
 
 export interface PropriedadesPainelFinanceiroFundador {
@@ -29,6 +31,7 @@ export interface PropriedadesPainelFinanceiroFundador {
   readonly despesasIniciais: readonly DespesaOperacionalFundador[];
   readonly anoMesInicial: string;
   readonly assinaturasAtivas: number;
+  readonly organizacoes?: readonly ItemOrganizacaoParaAgrupamentoMrr[];
   readonly servicoDespesas?: PortaDespesasFundadorCliente;
 }
 
@@ -37,6 +40,7 @@ export function PainelFinanceiroFundador({
   despesasIniciais,
   anoMesInicial,
   assinaturasAtivas,
+  organizacoes = [],
   servicoDespesas = servicoDespesasFundadorCliente,
 }: PropriedadesPainelFinanceiroFundador) {
   const [despesas, setDespesas] = useState<readonly DespesaOperacionalFundador[]>(despesasIniciais);
@@ -197,6 +201,8 @@ export function PainelFinanceiroFundador({
         composicaoPorCategoria={resultado.composicaoPorCategoria}
         rotuloMesSelecionado={formatarRotuloAnoMes(anoMesSelecionado)}
       />
+
+      <CardDistribuicaoMrrFundador organizacoes={organizacoes} />
 
       <CartaoSuperficie className="rounded-2xl border border-marfim-200 bg-white p-5 shadow-xs sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
