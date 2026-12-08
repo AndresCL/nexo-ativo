@@ -915,8 +915,8 @@ export function VitrinePublicaInterativa({
             }}
             className={
               estaContido
-                ? "absolute inset-0 z-[60] overflow-y-auto bg-[var(--editorial-fundo)] shadow-2xl"
-                : "fixed inset-0 z-[60] overflow-y-auto bg-[var(--editorial-fundo)] shadow-2xl"
+                ? "absolute inset-0 z-[60] overflow-x-clip overflow-y-auto bg-[var(--editorial-fundo)] shadow-2xl"
+                : "fixed inset-0 z-[60] overflow-x-clip overflow-y-auto bg-[var(--editorial-fundo)] shadow-2xl"
             }
           >
             <CartaoDigitalProfissionalPublico

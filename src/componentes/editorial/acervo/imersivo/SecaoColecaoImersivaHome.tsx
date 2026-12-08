@@ -72,7 +72,7 @@ export function SecaoColecaoImersivaHome({
                 src={item.urlImagem}
                 alt={item.nome}
                 fill
-                sizes="(max-width: 640px) 112px, 128px"
+                sizes="(max-width: 640px) 256px, 384px"
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
             ) : (

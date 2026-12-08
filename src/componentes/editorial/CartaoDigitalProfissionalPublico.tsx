@@ -198,8 +198,8 @@ export function CartaoDigitalProfissionalPublico({
     const qrCodeOrigem =
       canalResolvido === "qrcode"
         ? (origemDetectada.qrCodeOrigem && origemDetectada.qrCodeOrigem !== "vitrine"
-            ? origemDetectada.qrCodeOrigem
-            : `profissional_${profissional.identificadorCartao}`)
+          ? origemDetectada.qrCodeOrigem
+          : `profissional_${profissional.identificadorCartao}`)
         : undefined;
 
     if (!modoPrevia) {
@@ -327,14 +327,14 @@ export function CartaoDigitalProfissionalPublico({
       ativos.find((m) => m.id === tipoPreferencial) ??
       (contexto?.servicoPreSelecionadoId || contexto?.produtoPreSelecionadoId
         ? ativos.find((m) =>
-            m.etapas.some(
-              (e) =>
-                e.tipoEtapa === "selecao_catalogo" &&
-                (e.fonteCatalogo === "ambos" ||
-                  (contexto.servicoPreSelecionadoId && e.fonteCatalogo === "servicos") ||
-                  (contexto.produtoPreSelecionadoId && e.fonteCatalogo === "produtos")),
-            ),
-          )
+          m.etapas.some(
+            (e) =>
+              e.tipoEtapa === "selecao_catalogo" &&
+              (e.fonteCatalogo === "ambos" ||
+                (contexto.servicoPreSelecionadoId && e.fonteCatalogo === "servicos") ||
+                (contexto.produtoPreSelecionadoId && e.fonteCatalogo === "produtos")),
+          ),
+        )
         : undefined);
 
     if (!escolhido) {
@@ -594,7 +594,7 @@ export function CartaoDigitalProfissionalPublico({
       style={variaveisPaleta}
       data-testid="cartao-digital-profissional"
       className={combinarClasses(
-        "relative isolate min-h-dvh overflow-x-hidden overflow-y-auto bg-[var(--editorial-fundo)] text-[var(--editorial-texto)] selection:bg-[var(--editorial-texto)] selection:text-[var(--editorial-fundo)]",
+        "relative isolate min-h-dvh w-full max-w-full overflow-x-clip bg-[var(--editorial-fundo)] text-[var(--editorial-texto)] selection:bg-[var(--editorial-texto)] selection:text-[var(--editorial-fundo)]",
         tipografia.classeCorpo,
       )}
     >
@@ -670,18 +670,9 @@ export function CartaoDigitalProfissionalPublico({
 
         {/* Miolo Central: Em Web vira Grid de 2 Colunas (Lateral como a Home). Em Mobile flui naturalmente */}
         <div className="my-auto w-full py-4 sm:py-6 lg:py-8">
-          <div className="grid w-full gap-8 sm:gap-10 lg:grid-cols-12 lg:items-center lg:gap-10 xl:gap-16">
-            {/* Coluna da Esquerda: Identidade, Perfil e Contato Direto do Consultor */}
-            <section
-              className={combinarClasses(
-                "flex flex-col items-center text-center",
-                (profissional.exibirAcoesVitrineNoCartao ?? true) &&
-                  acoesSemDuplicidadeWhatsapp &&
-                  acoesSemDuplicidadeWhatsapp.length > 0
-                  ? "lg:col-span-7 lg:items-start lg:text-left"
-                  : "lg:col-span-12",
-              )}
-            >
+          <div className="mx-auto flex w-full max-w-xl flex-col items-center">
+            {/* Coluna Principal: Identidade, Perfil e Contato Direto do Consultor */}
+            <section className="flex w-full min-w-0 flex-col items-center text-center">
               {/* Bloco de Identidade: Logo da Loja | Avatar do Consultor */}
               <div
                 className={combinarClasses(
@@ -718,7 +709,10 @@ export function CartaoDigitalProfissionalPublico({
                     <>
                       <div
                         className={combinarClasses(
-                          "relative h-11 w-24 shrink-0 sm:h-14 sm:w-28 lg:h-16 lg:w-32",
+                          paginaOrganizacao.identidade.formatoBordaLogotipo &&
+                            paginaOrganizacao.identidade.formatoBordaLogotipo !== "nenhum"
+                            ? "relative h-11 w-11 shrink-0 sm:h-14 sm:w-14 lg:h-16 lg:w-16"
+                            : "relative h-11 w-24 shrink-0 sm:h-14 sm:w-28 lg:h-16 lg:w-32",
                           obterClasseBordaLogotipo(
                             paginaOrganizacao.identidade.formatoBordaLogotipo,
                           ),
@@ -733,7 +727,12 @@ export function CartaoDigitalProfissionalPublico({
                           unoptimized={deveIgnorarOtimizadorImagem(
                             paginaOrganizacao.identidade.urlLogotipoOpcional,
                           )}
-                          className="object-contain filter drop-shadow-md"
+                          className={combinarClasses(
+                            paginaOrganizacao.identidade.formatoBordaLogotipo &&
+                              paginaOrganizacao.identidade.formatoBordaLogotipo !== "nenhum"
+                              ? "object-cover"
+                              : "object-contain filter drop-shadow-md",
+                          )}
                         />
                       </div>
                       <div
@@ -829,8 +828,8 @@ export function CartaoDigitalProfissionalPublico({
 
                 {/* Botões Secundários: E-mail, LinkedIn & Redes do Consultor */}
                 {profissional.emailContatoOpcional ||
-                profissional.linkedinOpcional ||
-                profissional.instagramOpcional ? (
+                  profissional.linkedinOpcional ||
+                  profissional.instagramOpcional ? (
                   <div
                     className={combinarClasses(
                       "grid w-full gap-2 pt-0.5",
@@ -885,42 +884,6 @@ export function CartaoDigitalProfissionalPublico({
                 ) : null}
               </div>
             </section>
-
-            {/* Coluna da Direita (Web): Ações e Apresentação da Loja/Empresa (Dispostas na lateral como a Home) */}
-            {(profissional.exibirAcoesVitrineNoCartao ?? true) &&
-            acoesSemDuplicidadeWhatsapp &&
-            acoesSemDuplicidadeWhatsapp.length > 0 ? (
-              <aside className="w-full lg:col-span-5 lg:flex lg:flex-col lg:justify-center border-t border-[var(--editorial-borda)]/40 pt-6 lg:border-t-0 lg:pt-0">
-                <button
-                  type="button"
-                  aria-expanded={acordeaoAcoesAberto}
-                  aria-controls="painel-acoes-cartao-profissional"
-                  onClick={() => setAcordeaoAcoesAberto((atual) => !atual)}
-                  className="mb-3 flex w-full items-center justify-center gap-2 rounded-lg py-1 text-center transition-opacity hover:opacity-85 lg:justify-between lg:text-left cursor-pointer"
-                >
-                  <span className="text-xs sm:text-sm font-semibold tracking-wide text-[var(--editorial-subtitulo)]">
-                    Escolha como prefere continuar
-                  </span>
-                  <ChevronDown
-                    className={combinarClasses(
-                      "h-4 w-4 shrink-0 text-[var(--editorial-subtitulo)] transition-transform duration-200",
-                      acordeaoAcoesAberto ? "rotate-180" : "rotate-0",
-                    )}
-                    aria-hidden="true"
-                  />
-                </button>
-                <TransicaoColapsavel aberto={acordeaoAcoesAberto}>
-                  <div
-                    id="painel-acoes-cartao-profissional"
-                    className="w-full space-y-2 lg:space-y-2.5"
-                  >
-                    {acoesSemDuplicidadeWhatsapp.map((acao, indice) =>
-                      renderizarLinkAcaoHome(acao, indice),
-                    )}
-                  </div>
-                </TransicaoColapsavel>
-              </aside>
-            ) : null}
           </div>
         </div>
 

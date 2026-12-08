@@ -545,7 +545,7 @@ export function GerenciadorCatalogoPainel({
             <div className="@container">
               <ul
                 aria-label="Itens do catálogo"
-                className="grid grid-cols-1 gap-3 @lg:grid-cols-2 @3xl:grid-cols-3"
+                className="grid grid-cols-2 gap-3 @2xl:grid-cols-3 @4xl:grid-cols-4 @6xl:grid-cols-5"
               >
                 {produtosFiltrados.map((produto) => (
                   <li
