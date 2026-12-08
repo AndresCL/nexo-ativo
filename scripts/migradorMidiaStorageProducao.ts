@@ -106,6 +106,7 @@ export async function migrarMidiasEmuladorParaStorageProducao<T>(
   dados: T,
   bucketDestino: BucketStorageDestino,
   fetchFn: typeof fetch = fetch,
+  opcoes?: { readonly ignorarAusentes?: boolean },
 ): Promise<{ readonly dadosMigrados: T } & ResultadoMigracaoMidiasStorage> {
   const urlsLocais = coletarUrlsEmuladorStorage(dados);
   if (urlsLocais.length === 0) {
@@ -122,6 +123,10 @@ export async function migrarMidiasEmuladorParaStorageProducao<T>(
     const caminhoObjeto = extrairCaminhoObjetoStorage(urlLocal);
     const resposta = await fetchFn(urlLocal);
     if (!resposta.ok) {
+      if (opcoes?.ignorarAusentes && resposta.status === 404) {
+        console.warn(`[AVISO] Mídia local ausente no emulador (HTTP 404), ignorando: "${caminhoObjeto}"`);
+        continue;
+      }
       throw new Error(
         `Falha ao baixar mídia local "${caminhoObjeto}" do emulador (HTTP ${resposta.status}).`,
       );

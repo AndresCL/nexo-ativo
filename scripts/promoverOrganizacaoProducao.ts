@@ -410,9 +410,12 @@ async function promoverOrganizacaoProducao(): Promise<void> {
         `\n2.5. Migrando ${midiasLocaisDetectadas.length} mídia(s) do Storage local para "${bucketDestinoNome}"...`,
       );
       const bucketProducao = getStorage(appDestino).bucket(bucketDestinoNome);
+      const ignorarMidiasAusentes = process.argv.includes("--ignorar-midias-ausentes");
       const resultadoMigracao = await migrarMidiasEmuladorParaStorageProducao(
         pacote,
         bucketProducao,
+        fetch,
+        { ignorarAusentes: ignorarMidiasAusentes },
       );
       pacote = resultadoMigracao.dadosMigrados;
       console.info(

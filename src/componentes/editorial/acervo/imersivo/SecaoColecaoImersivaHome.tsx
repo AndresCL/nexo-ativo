@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import Image from "next/image";
-import { Maximize2, Sparkles } from "lucide-react";
+import { ChevronRight, Sparkles } from "lucide-react";
 import type { ProdutoCatalogo, ServicoOrganizacao } from "@/dominio/entidades/catalogoConteudo";
 import {
   adaptarProdutosParaColecao,
@@ -49,8 +49,8 @@ export function SecaoColecaoImersivaHome({
           onClick={() => aoAbrirImersivo?.()}
           className="inline-flex items-center gap-1 text-xs font-medium text-[var(--editorial-texto-secundario)] hover:underline cursor-pointer"
         >
-          <span>Tela cheia</span>
-          <Maximize2 className="size-3" aria-hidden="true" />
+          <span>Ver todos</span>
+          <ChevronRight className="size-3.5" aria-hidden="true" />
         </button>
       </div>
 
@@ -83,10 +83,11 @@ export function SecaoColecaoImersivaHome({
 
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
 
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 p-2.5">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-1.5 p-2.5">
               <p className="line-clamp-2 text-xs font-medium leading-tight text-white drop-shadow-sm">
                 {item.nome}
               </p>
+              <ChevronRight className="size-3.5 shrink-0 text-white/80" aria-hidden="true" />
             </div>
           </button>
         ))}
