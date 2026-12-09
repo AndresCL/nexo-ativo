@@ -146,6 +146,7 @@ export interface AcervoPublicoVitrine {
   readonly ocultarTituloVideos?: boolean;
   readonly modoExibicaoProdutos?: ModoExibicaoItensVitrine;
   readonly modoExibicaoServicos?: ModoExibicaoItensVitrine;
+  readonly whatsappNotificacoesOpcional?: string;
 }
 
 export function criarAcervoPublicoVazio(): AcervoPublicoVitrine {

@@ -127,9 +127,11 @@ export async function executarRegistroEventoAgregadoAnonimo(
     } else if (tipoEvento === "clique_whatsapp") {
       dadosCartao.contatosWhatsapp = FieldValue.increment(1);
     }
-    payloadAtualizacao.porCartao = {
-      [seguroCartaoId]: dadosCartao,
-    };
+    if (Object.keys(dadosCartao).length > 0) {
+      payloadAtualizacao.porCartao = {
+        [seguroCartaoId]: dadosCartao,
+      };
+    }
   }
 
   // Cliques em Botões Específicos da Home
@@ -187,9 +189,11 @@ export async function executarRegistroEventoAgregadoAnonimo(
     if (profissionalNome) {
       dadosProf.nome = profissionalNome;
     }
-    payloadAtualizacao.porProfissional = {
-      [seguroId]: dadosProf,
-    };
+    if (Object.keys(dadosProf).length > 0) {
+      payloadAtualizacao.porProfissional = {
+        [seguroId]: dadosProf,
+      };
+    }
   }
 
   await refMetrica.set(payloadAtualizacao, { merge: true });

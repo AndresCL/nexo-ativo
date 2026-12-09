@@ -185,7 +185,10 @@ export function ExecutorMicrofluxoVisitante({
       ]
       : [{ tipo: "home" as const, rotulo: "Concluir e voltar à página" }]);
   function linkWhatsappConclusao(numeroOpcional?: string) {
-    const numero = numeroOpcional ?? profissionalResponsavelWhatsApp?.whatsappOpcional;
+    const numero =
+      acervo.whatsappNotificacoesOpcional ??
+      numeroOpcional ??
+      profissionalResponsavelWhatsApp?.whatsappOpcional;
     if (!microfluxo || !estado) return null;
     const respostasAutorizadas = microfluxo.conclusao
       ? projetarRespostasConclusao(

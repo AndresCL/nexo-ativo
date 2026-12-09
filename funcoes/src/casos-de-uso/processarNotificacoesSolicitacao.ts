@@ -45,8 +45,18 @@ export async function processarNotificacoesEmailSolicitacao(
   const refOrg = bancoDados.collection("organizacoes").doc(organizacao.id);
   const refConfigEmail = refOrg.collection("configuracoes").doc("email");
   const refConsumoMensal = refOrg.collection("metricasDiarias").doc(`email-${anoMesIso}`);
+  const refPaginaPublica = refOrg.collection("publico").doc("pagina");
 
-  const [docConfig, docConsumo] = await Promise.all([refConfigEmail.get(), refConsumoMensal.get()]);
+  const [docConfig, docConsumo, docPaginaPublica] = await Promise.all([
+    refConfigEmail.get(),
+    refConsumoMensal.get(),
+    refPaginaPublica.get(),
+  ]);
+  const urlLogoBruta: unknown = docPaginaPublica.data()?.identidade?.logotipo?.url;
+  const urlLogoOrganizacao =
+    typeof urlLogoBruta === "string" && urlLogoBruta.trim().length > 0
+      ? urlLogoBruta.trim()
+      : undefined;
 
   const validacaoConfig = esquemaConfiguracaoEmailOrganizacao.safeParse(docConfig.data());
   const configuracao: ConfiguracaoEmailOrganizacao = validacaoConfig.success && validacaoConfig.data.organizacaoId === organizacao.id
@@ -75,6 +85,7 @@ export async function processarNotificacoesEmailSolicitacao(
         solicitacao,
         nomeOrganizacao: organizacao.nome,
         destinatarios: configuracao.emailsDestinatariosEquipe,
+        ...(urlLogoOrganizacao ? { urlLogo: urlLogoOrganizacao } : {}),
         ...(configuracao.emailRespostaOpcional
           ? { responderParaOpcional: configuracao.emailRespostaOpcional }
           : {}),
@@ -91,6 +102,7 @@ export async function processarNotificacoesEmailSolicitacao(
         solicitacao,
         nomeOrganizacao: organizacao.nome,
         emailVisitante: solicitacao.emailVisitante,
+        ...(urlLogoOrganizacao ? { urlLogo: urlLogoOrganizacao } : {}),
         ...(emailResponderPara ? { responderParaOpcional: emailResponderPara } : {}),
       }),
     });

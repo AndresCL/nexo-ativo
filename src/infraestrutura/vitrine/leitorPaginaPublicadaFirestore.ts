@@ -48,6 +48,7 @@ async function consultarVitrineCompletaDiretoNoFirestore(
           snapProfissionais,
           snapMicrofluxos,
           docVideos,
+          docWhatsapp,
         ] = await Promise.all([
           referenciaPublicada.get(),
           bancoDadosAdmin.collection("organizacoes").doc(organizacaoId).get(),
@@ -61,6 +62,12 @@ async function consultarVitrineCompletaDiretoNoFirestore(
             .doc(organizacaoId)
             .collection("configuracoes")
             .doc("videos")
+            .get(),
+          bancoDadosAdmin
+            .collection("organizacoes")
+            .doc(organizacaoId)
+            .collection("configuracoes")
+            .doc("whatsapp")
             .get(),
         ]);
 
@@ -78,11 +85,21 @@ async function consultarVitrineCompletaDiretoNoFirestore(
               dadosVideos: docVideos.data(),
             });
 
+            const destinatariosWhatsapp: unknown = docWhatsapp.data()?.destinatarios;
+            const whatsappNotificacoesOpcional =
+              Array.isArray(destinatariosWhatsapp) &&
+              typeof destinatariosWhatsapp[0] === "string" &&
+              destinatariosWhatsapp[0].trim().length > 0
+                ? destinatariosWhatsapp[0].trim()
+                : undefined;
+
             return aplicarPoliticaPublicidadeAVitrine(
               obterPoliticaPublicidade(validacao.data.perfilPublicidade),
               {
                 pagina: validacao.data,
-                acervo,
+                acervo: whatsappNotificacoesOpcional
+                  ? { ...acervo, whatsappNotificacoesOpcional }
+                  : acervo,
               },
             );
           }
