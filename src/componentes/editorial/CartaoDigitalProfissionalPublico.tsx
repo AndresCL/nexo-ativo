@@ -7,7 +7,6 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import {
   ArrowUpRight,
   Check,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Mail,
@@ -15,7 +14,6 @@ import {
   UserPlus,
 } from "lucide-react";
 import { IconeWhatsapp } from "@/componentes/interface/IconeWhatsapp";
-import { TransicaoColapsavel } from "@/componentes/interface/TransicaoColapsavel";
 import { montarLinkWhatsapp } from "@/dominio/servicos/numeroWhatsappInternacional";
 import type {
   AcervoPublicoVitrine,
@@ -82,7 +80,6 @@ export function CartaoDigitalProfissionalPublico({
     aoNavegarEmPrevia,
   } = useAmbienteVitrine();
   const [contatoSalvo, setContatoSalvo] = useState(false);
-  const [acordeaoAcoesAberto, setAcordeaoAcoesAberto] = useState(true);
   const ultimaVisualizacaoRegistrada = useRef<string | null>(null);
   const [secaoAberta, setSecaoAberta] = useState<SecaoAcervoAberta>(null);
   const [tituloSecaoAberta, setTituloSecaoAberta] = useState<string | undefined>();
@@ -510,83 +507,6 @@ export function CartaoDigitalProfissionalPublico({
     }
 
     window.location.assign(acao.destino);
-  }
-
-  function renderizarLinkAcaoHome(acao: ItemAcaoHome, indice: number) {
-    const ehDestaque = acao.destaquePrincipal ?? indice === 0;
-    const ehExterno = /^https?:\/\//i.test(acao.destino);
-
-    const classesBotao = combinarClasses(
-      "group flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--editorial-texto)]",
-      ehDestaque
-        ? "border border-[var(--editorial-borda)] bg-[var(--editorial-cta-fundo)] text-[var(--editorial-cta-texto)] shadow-lg shadow-black/20 hover:opacity-95"
-        : "border border-[var(--editorial-borda)] bg-[var(--editorial-secundario-fundo)] text-[var(--editorial-secundario-texto)] shadow-md backdrop-blur-md hover:border-white/40",
-    );
-
-    const iconeItem = renderizarIconeAcao(acao);
-
-    const conteudoAcao = (
-      <>
-        <div className="flex items-center gap-3">
-          {iconeItem ? (
-            <div
-              className={combinarClasses(
-                "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-110",
-                ehDestaque
-                  ? "bg-white/15 text-current"
-                  : "bg-black/5 text-current dark:bg-white/10",
-              )}
-            >
-              {iconeItem}
-            </div>
-          ) : null}
-
-          <span className="flex flex-col items-start">
-            <span className="text-xs sm:text-sm font-semibold tracking-wide">{acao.rotulo}</span>
-            {acao.subtituloDiscreto ? (
-              <span
-                className={combinarClasses(
-                  "mt-0.5 text-[11px]",
-                  ehDestaque ? "opacity-80" : "text-[var(--editorial-texto-secundario)]",
-                )}
-              >
-                {acao.subtituloDiscreto}
-              </span>
-            ) : null}
-          </span>
-        </div>
-        <ChevronRight
-          aria-hidden="true"
-          className="h-4 w-4 shrink-0 opacity-70 transition-transform duration-200 group-hover:translate-x-1 group-hover:opacity-100"
-        />
-      </>
-    );
-
-    if (ehExterno) {
-      return (
-        <a
-          key={acao.id}
-          href={acao.destino}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => aoAcionarAcaoHome(acao)}
-          className={classesBotao}
-        >
-          {conteudoAcao}
-        </a>
-      );
-    }
-
-    return (
-      <button
-        key={acao.id}
-        type="button"
-        onClick={() => aoAcionarAcaoHome(acao)}
-        className={classesBotao}
-      >
-        {conteudoAcao}
-      </button>
-    );
   }
 
   return (

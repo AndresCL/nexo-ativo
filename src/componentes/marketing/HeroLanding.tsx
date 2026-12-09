@@ -88,7 +88,7 @@ export function HeroLanding() {
         </div>
 
         {/* Faixa de canais: apenas ícones pretos limpos com destaque visual elegante */}
-        <div className="mt-14 border-t border-neutral-200/80 pt-8 sm:mt-18">
+        <div className="mt-14 pt-8 sm:mt-18">
           <RevelacaoScroll distanciaY={8}>
             <p className="text-center text-sm font-semibold tracking-tight text-neutral-600 sm:text-base">
               Um único endereço para todos os seus canais

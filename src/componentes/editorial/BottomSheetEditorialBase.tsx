@@ -59,8 +59,16 @@ export function BottomSheetEditorialBase({
   const scrollInternoRef = useRef<HTMLDivElement | null>(null);
   const dragControls = useDragControls();
   const dragY = useMotionValue(0);
-  const opacidadeHandle = useTransform(dragY, [0, 100], [1, 0.5]);
-  const opacidadeOverlay = useTransform(dragY, [0, 280], [1, 0]);
+  const opacidadeHandle = useTransform(dragY, (valor) => {
+    if (!Number.isFinite(valor)) return 1;
+    const progresso = Math.min(Math.max(valor / 100, 0), 1);
+    return 1 - progresso * 0.5;
+  });
+  const opacidadeOverlay = useTransform(dragY, (valor) => {
+    if (!Number.isFinite(valor)) return 1;
+    const progresso = Math.min(Math.max(valor / 280, 0), 1);
+    return 1 - progresso;
+  });
   const fechandoRef = useRef(false);
 
   useEffect(() => {
