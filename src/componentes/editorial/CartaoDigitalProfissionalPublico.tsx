@@ -480,7 +480,7 @@ export function CartaoDigitalProfissionalPublico({
                       <div
                         className={combinarClasses(
                           paginaOrganizacao.identidade.formatoBordaLogotipo &&
-                            paginaOrganizacao.identidade.formatoBordaLogotipo !== "nenhum"
+                            paginaOrganizacao.identidade.formatoBordaLogotipo !== "natural"
                             ? "relative h-11 w-11 shrink-0 sm:h-14 sm:w-14 lg:h-16 lg:w-16"
                             : "relative h-11 w-24 shrink-0 sm:h-14 sm:w-28 lg:h-16 lg:w-32",
                           obterClasseBordaLogotipo(
@@ -499,7 +499,7 @@ export function CartaoDigitalProfissionalPublico({
                           )}
                           className={combinarClasses(
                             paginaOrganizacao.identidade.formatoBordaLogotipo &&
-                              paginaOrganizacao.identidade.formatoBordaLogotipo !== "nenhum"
+                              paginaOrganizacao.identidade.formatoBordaLogotipo !== "natural"
                               ? "object-cover"
                               : "object-contain filter drop-shadow-md",
                           )}
