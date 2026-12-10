@@ -51,7 +51,6 @@ import { BottomSheetPostVitrine } from "./acervo/BottomSheetPostVitrine";
 import { GavetaAgendamentoPublico } from "./agenda/GavetaAgendamentoPublico";
 import { RodapeEditorial } from "./RodapeEditorial";
 import { identificarSecaoPorHash, resolverMicrofluxoPorDestino } from "./roteadorAcoesPublicas";
-import { abrirLinkExternoSeguro } from "@/utilitarios/navegacaoLinkExterno";
 import { useAmbienteVitrine } from "./contextoAmbienteVitrine";
 
 export interface PropriedadesCartaoDigitalProfissionalPublico {
@@ -75,12 +74,11 @@ export function CartaoDigitalProfissionalPublico({
     modoPrevia,
     sincronizarHistoricoNavegador,
     registrarEventoTelemetria,
-    aoNavegarEmPrevia,
   } = useAmbienteVitrine();
   const [contatoSalvo, setContatoSalvo] = useState(false);
   const ultimaVisualizacaoRegistrada = useRef<string | null>(null);
   const [secaoAberta, setSecaoAberta] = useState<SecaoAcervoAberta>(null);
-  const [tituloSecaoAberta, setTituloSecaoAberta] = useState<string | undefined>();
+  const [tituloSecaoAberta] = useState<string | undefined>();
   const [configuracaoCtaSecaoAberta, setConfiguracaoCtaSecaoAberta] = useState<
     ConfiguracaoCtaAcervo | undefined
   >();

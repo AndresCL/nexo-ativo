@@ -52,7 +52,7 @@ export function CartaoVideo({
     >
       <div
         className={combinarClasses(
-          "relative w-full overflow-hidden rounded-2xl border border-[var(--editorial-borda)] bg-black shadow-md",
+          "relative w-full overflow-hidden rounded-2xl bg-black shadow-md",
           ehPortrait ? "aspect-[9/16]" : "aspect-video",
         )}
       >
