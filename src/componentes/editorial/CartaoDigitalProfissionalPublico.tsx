@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   Check,
   ChevronLeft,
-  ChevronRight,
   Mail,
   Send,
   UserPlus,
@@ -50,7 +49,6 @@ import { ExecutorMicrofluxoVisitante } from "./ExecutorMicrofluxoVisitante";
 import { GavetaEditorialPublica, type SecaoAcervoAberta } from "./GavetaEditorialPublica";
 import { BottomSheetPostVitrine } from "./acervo/BottomSheetPostVitrine";
 import { GavetaAgendamentoPublico } from "./agenda/GavetaAgendamentoPublico";
-import { renderizarIconeAcao } from "./NavegacaoAcoesHome";
 import { RodapeEditorial } from "./RodapeEditorial";
 import { identificarSecaoPorHash, resolverMicrofluxoPorDestino } from "./roteadorAcoesPublicas";
 import { abrirLinkExternoSeguro } from "@/utilitarios/navegacaoLinkExterno";
@@ -361,152 +359,6 @@ export function CartaoDigitalProfissionalPublico({
         ? { itemCatalogoId: contexto.servicoPreSelecionadoId }
         : {}),
     });
-  }
-
-  function aoAcionarAcaoHome(acao: ItemAcaoHome) {
-    void registrarEventoTelemetria({
-      organizacaoId: paginaOrganizacao.organizacaoId,
-      tipoEvento: "clique_acao_home",
-      canalOrigem: "cartao_equipe",
-      cartaoProfissionalId: profissional.id,
-      cartaoProfissionalNome: profissional.nomeCompleto,
-      acaoHomeId: acao.id,
-      acaoHomeRotulo: acao.rotulo,
-    });
-
-    if (
-      acao.tipoDestino === "whatsapp" ||
-      (acao.rotulo === "Falar comigo no WhatsApp" && urlWhatsappLimpa)
-    ) {
-      void registrarEventoTelemetria({
-        organizacaoId: paginaOrganizacao.organizacaoId,
-        tipoEvento: "clique_whatsapp",
-        canalOrigem: "cartao_equipe",
-        cartaoProfissionalId: profissional.id,
-        cartaoProfissionalNome: profissional.nomeCompleto,
-        profissionalId: profissional.id,
-        profissionalNome: profissional.nomeCompleto,
-      });
-      window.open(urlWhatsappLimpa!, "_blank", "noopener,noreferrer");
-      return;
-    }
-
-    if (acao.tipoDestino === "secao_produtos" || acao.destino === "#produtos") {
-      setMicrofluxoAtivo(null);
-      setTituloSecaoAberta(acao.tituloSecao);
-      setConfiguracaoCtaSecaoAberta(acao.configuracaoCtaAcervo);
-      setSecaoAberta("produtos");
-      return;
-    }
-
-    if (acao.tipoDestino === "secao_servicos" || acao.destino === "#servicos") {
-      setMicrofluxoAtivo(null);
-      setTituloSecaoAberta(acao.tituloSecao);
-      setConfiguracaoCtaSecaoAberta(acao.configuracaoCtaAcervo);
-      setSecaoAberta("servicos");
-      return;
-    }
-
-    if (acao.tipoDestino === "secao_portfolio" || acao.destino === "#portfolio") {
-      setMicrofluxoAtivo(null);
-      setTituloSecaoAberta(acao.tituloSecao);
-      setConfiguracaoCtaSecaoAberta(undefined);
-      setSecaoAberta("portfolio");
-      return;
-    }
-
-    if (acao.tipoDestino === "secao_equipe" || acao.destino === "#equipe") {
-      setMicrofluxoAtivo(null);
-      setTituloSecaoAberta(acao.tituloSecao);
-      setConfiguracaoCtaSecaoAberta(undefined);
-      setSecaoAberta("equipe");
-      return;
-    }
-
-    if (acao.tipoDestino === "agenda" || acao.destino.startsWith("#agenda-")) {
-      setMicrofluxoAtivo(null);
-      setSecaoAberta(null);
-      setAcaoPostAberta(null);
-      setAcaoAgendaAberta(acao);
-
-      const idExperienciaAgenda = acao.destino.startsWith("#agenda-")
-        ? acao.destino.slice("#agenda-".length)
-        : acao.id.replace(/^acao-fluxo-/, "");
-      const fluxoAgenda = microfluxosDisponiveis.find((m) => m.id === idExperienciaAgenda);
-
-      void registrarEventoTelemetria({
-        organizacaoId: paginaOrganizacao.organizacaoId,
-        tipoEvento: "abertura_microfluxo",
-        canalOrigem: "cartao_equipe",
-        cartaoProfissionalId: profissional.id,
-        cartaoProfissionalNome: profissional.nomeCompleto,
-        profissionalId: profissional.id,
-        microfluxoId: fluxoAgenda?.id ?? idExperienciaAgenda,
-        microfluxoTitulo: fluxoAgenda?.titulo ?? acao.rotulo,
-      });
-      return;
-    }
-
-    if (acao.tipoDestino === "publicacao_post" || acao.destino.startsWith("#post-")) {
-      setMicrofluxoAtivo(null);
-      setSecaoAberta(null);
-      setAcaoPostAberta(acao);
-
-      const idExperienciaPost = acao.destino.startsWith("#post-")
-        ? acao.destino.slice("#post-".length)
-        : acao.id.replace(/^acao-fluxo-/, "");
-      const fluxoPost = microfluxosDisponiveis.find((m) => m.id === idExperienciaPost);
-
-      void registrarEventoTelemetria({
-        organizacaoId: paginaOrganizacao.organizacaoId,
-        tipoEvento: "abertura_microfluxo",
-        canalOrigem: "cartao_equipe",
-        cartaoProfissionalId: profissional.id,
-        cartaoProfissionalNome: profissional.nomeCompleto,
-        profissionalId: profissional.id,
-        microfluxoId: fluxoPost?.id ?? idExperienciaPost,
-        microfluxoTitulo: fluxoPost?.titulo ?? acao.rotulo,
-      });
-      return;
-    }
-
-    if (acao.tipoDestino === "microfluxo") {
-      const resolucao = resolverMicrofluxoPorDestino(acao.destino, microfluxosDisponiveis);
-      const fluxoAlvo = resolucao?.microfluxo;
-
-      if (fluxoAlvo) {
-        setSecaoAberta(null);
-        setContextoMicrofluxo({
-          profissionalPreSelecionadoId: profissional.id,
-          ...resolucao?.contextoOrigem,
-        });
-        setMicrofluxoAtivo(fluxoAlvo);
-
-        void registrarEventoTelemetria({
-          organizacaoId: paginaOrganizacao.organizacaoId,
-          tipoEvento: "abertura_microfluxo",
-          canalOrigem: "cartao_equipe",
-          cartaoProfissionalId: profissional.id,
-          cartaoProfissionalNome: profissional.nomeCompleto,
-          profissionalId: profissional.id,
-          microfluxoId: fluxoAlvo.id,
-          microfluxoTitulo: fluxoAlvo.titulo,
-        });
-        return;
-      }
-    }
-
-    if (/^https?:\/\//i.test(acao.destino)) {
-      abrirLinkExternoSeguro(acao.destino);
-      return;
-    }
-
-    if (!sincronizarHistoricoNavegador) {
-      aoNavegarEmPrevia?.(acao.destino, "interno");
-      return;
-    }
-
-    window.location.assign(acao.destino);
   }
 
   return (
