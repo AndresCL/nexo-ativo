@@ -3,6 +3,7 @@ import { CabecalhoLanding } from "@/componentes/marketing/CabecalhoLanding";
 import { HeroLanding } from "@/componentes/marketing/HeroLanding";
 import { RodapeLanding } from "@/componentes/marketing/RodapeLanding";
 import { SecaoChamadaFinalEndereco } from "@/componentes/marketing/SecaoChamadaFinalEndereco";
+import { SecaoClientesAssinantes } from "@/componentes/marketing/SecaoClientesAssinantes";
 import { SecaoComoFunciona } from "@/componentes/marketing/SecaoComoFunciona";
 import { SecaoMicrofluxosComerciais } from "@/componentes/marketing/SecaoMicrofluxosComerciais";
 import { SecaoPerguntasFrequentes } from "@/componentes/marketing/SecaoPerguntasFrequentes";
@@ -34,6 +35,7 @@ export default function PaginaApresentacaoInicial() {
       <CabecalhoLanding />
       <main id="conteudo-principal" className="flex-1">
         <HeroLanding />
+        <SecaoClientesAssinantes />
         <SecaoSegmentosPme />
         <SecaoMicrofluxosComerciais />
         <SecaoRecursosPlataforma />

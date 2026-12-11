@@ -46,6 +46,9 @@ export function SecaoClientesAssinantes({
       className="bg-white py-10 sm:py-12"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <p className="text-center text-sm font-semibold tracking-tight text-neutral-600 sm:text-base">
+          Alguns dos negócios e profissionais no Nexo Ativo
+        </p>
         <div
           className="relative overflow-x-clip pt-16 pb-4 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
         >
@@ -87,9 +90,9 @@ export function SecaoClientesAssinantes({
                       <span className="text-xs font-semibold leading-tight">
                         {cliente.nome}
                       </span>
-                      {cliente.segmento || cliente.cidade ? (
+                      {cliente.segmento ? (
                         <span className="mt-0.5 text-[10px] font-normal text-mineral-300 leading-tight">
-                          {[cliente.segmento, cliente.cidade].filter(Boolean).join(" · ")}
+                          {cliente.segmento}
                         </span>
                       ) : null}
                     </span>

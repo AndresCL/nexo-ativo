@@ -8,6 +8,13 @@ export interface ClienteAssinante {
 
 export const CLIENTES_ASSINANTES: readonly ClienteAssinante[] = [
   {
+    id: "cardim-castro",
+    nome: "Cardim & Castro",
+    segmento: "Advocacia",
+    cidade: "Cabo Frio · RJ",
+    logoSrc: "/midias-demonstracao/logo-cardim-castro.avif",
+  },
+  {
     id: "casa-da-luta",
     nome: "Casa da Luta",
     segmento: "Academia & Artes Marciais",
@@ -27,6 +34,13 @@ export const CLIENTES_ASSINANTES: readonly ClienteAssinante[] = [
     segmento: "Automotivo",
     cidade: "Cabo Frio · RJ",
     logoSrc: "/midias-demonstracao/logo-garage88.png",
+  },
+  {
+    id: "petstop",
+    nome: "PETSTOP",
+    segmento: "Pet Shop",
+    cidade: "Cabo Frio · RJ",
+    logoSrc: "/midias-demonstracao/logo-petstop.jpg",
   },
 ];
 
