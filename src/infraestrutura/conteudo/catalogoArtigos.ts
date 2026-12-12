@@ -294,11 +294,12 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
   },
   {
     slug: "apresentar-servicos-portfolio-videos-um-link-celular",
-    titulo: "Como apresentar serviços, portfólio e vídeos em um único link no celular",
+    titulo: "Como apresentar seu portfólio de serviços em um único link",
+    tituloSeo: "Portfólio de serviços: como apresentar seu trabalho no celular",
     descricaoSeo:
-      "Boas práticas de hierarquia visual e organização editorial para exibir serviços, fotos de projetos e vídeos no celular sem poluir a tela.",
+      "Aprenda a estruturar seu portfólio de serviços, fotos e vídeos em um único link no celular com hierarquia clara para gerar mais pedidos de orçamento.",
     resumoCard:
-      "Estruture serviços, fotos de trabalhos reais e vídeos curtos em uma navegação leve pensada primeiro para telas pequenas.",
+      "Estruture seu portfólio de serviços, fotos de trabalhos reais e vídeos curtos em uma apresentação digital leve pensada para o celular.",
     imagemCapa: {
       url: "/blog/apresentar-servicos-portfolio-videos-um-link-celular.jpg",
       alt: "Profissional em ateliê iluminado fotografando uma peça finalizada com smartphone para montar portfólio",
@@ -306,26 +307,27 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
     cluster: "presenca-comercial",
     rotuloCluster: "Presença Comercial e Equipe",
     publicadoEmIso: "2026-11-21",
-    atualizadoEmIso: "2026-11-21",
-    tempoLeituraMinutos: 5,
+    atualizadoEmIso: "2026-12-12",
+    tempoLeituraMinutos: 6,
     slugsRelacionados: [
       "o-que-colocar-no-link-comercial-empresas-de-servico",
-      "cartao-de-visita-digital-qr-code-equipes",
-      "pedidos-de-orcamento-estruturados-link-da-bio",
+      "como-montar-portfolio-profissional-exemplos-modelos",
+      "como-melhorar-primeira-impressao-digital-empresa",
     ],
     introducao: [
       "Quando uma empresa tenta colocar tudo que faz em uma página só, o resultado no celular frequentemente vira um muro de texto pesado ou uma lista interminável de links sem contexto.",
-      "Apresentar serviços, portfólio e vídeos em um único endereço funciona muito bem desde que haja hierarquia editorial clara.",
+      "Apresentar seu portfólio de serviços, fotos de entregas e vídeos em um único link funciona muito bem desde que haja hierarquia editorial clara — conduzindo o visitante da compreensão rápida à solicitação de atendimento.",
     ],
     secoes: [
       {
         subtitulo: "1. Descreva serviços pelo benefício e escopo, não só pelo nome",
         paragrafos: [
           "Listar apenas o nome técnico do serviço raramente ajuda o cliente leigo a escolher. Uma frase curta explicando para quem aquele serviço serve e o que está incluído reduz dúvidas básicas e acelera a decisão.",
+          "Um modelo simples e reutilizável para cada item da sua apresentação de serviços é seguir três linhas: Para quem é (público ou situação), O que inclui (escopo objetivo) e Próximo passo (como solicitar avaliação).",
         ],
       },
       {
-        subtitulo: "2. Curadoria no portfólio vale mais que volume",
+        subtitulo: "2. Curadoria no portfólio digital vale mais que volume",
         paragrafos: [
           "Em vez de subir 60 fotos parecidas, selecione de 6 a 12 trabalhos representativos dos serviços que você mais quer vender. Imagens nítidas, bem enquadradas e com legenda objetiva comunicam qualidade imediatamente.",
         ],
@@ -341,17 +343,34 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
           "Um vídeo de 30 a 60 segundos mostrando bastidores, explicando como funciona o atendimento ou apresentando um resultado finalizado aproxima muito o cliente antes mesmo da primeira conversa.",
           "Deixe os vídeos organizados em uma seção dedicada ou em destaque controlado, sem reprodução automática com som que incomoda quem está navegando.",
         ],
+      },
+      {
+        subtitulo: "Estrutura recomendada para o portfólio de serviços no celular",
+        paragrafos: [
+          "Organizar a ordem de leitura evita que o visitante se perca antes de ver suas entregas. A tabela abaixo resume o papel de cada bloco na tela:",
+        ],
+        tabela: {
+          cabecalhos: ["Bloco na tela", "Objetivo editorial", "O que incluir"],
+          linhas: [
+            ["Primeira dobra", "Identificar o negócio em segundos", "Nome, especialidade, região/modelo de atendimento e botão principal"],
+            ["Apresentação de serviços", "Esclarecer escopo sem jargões", "3 a 6 serviços principais com frase de benefício e para quem é"],
+            ["Portfólio digital", "Provar qualidade visual", "6 a 12 fotos reais com título curto e contexto do projeto"],
+            ["Vídeos curtos", "Gerar proximidade e método", "1 a 3 vídeos de 30–60s sem som automático"],
+            ["Chamada final", "Converter interesse em contato", "Botão claro para solicitar orçamento ou atendimento"],
+          ],
+          nota: "Estrutura de referência para navegação mobile; adapte a quantidade de itens ao seu catálogo.",
+        },
         linkContextual: {
-          textoAntes: "Para aprofundar como identidade visual, fotos reais e clareza moldam a percepção da marca, leia ",
-          rotulo: "como melhorar a primeira impressão digital da sua empresa",
-          slugDestino: "como-melhorar-primeira-impressao-digital-empresa",
+          textoAntes: "Se você ainda está selecionando e organizando os projetos que vão entrar na página, veja o guia de ",
+          rotulo: "como montar um portfólio profissional com exemplos e modelos",
+          slugDestino: "como-montar-portfolio-profissional-exemplos-modelos",
           textoDepois: ".",
         },
       },
     ],
     conclusao:
       "Menos ruído visual e mais clareza de navegação fazem toda a diferença no celular. Organize primeiro o que o cliente precisa ver para confiar e deixe o caminho de contato sempre acessível.",
-    ctaTitulo: "Apresente sua empresa com padrão editorial no celular",
+    ctaTitulo: "Apresente seu portfólio de serviços com padrão editorial no celular",
     ctaDescricao:
       "Veja como o Nexo Ativo reúne serviços, portfólio, vídeos e equipe em uma experiência pensada para o celular.",
     ctaRotulo: "Conhecer experiências e microfluxos",
@@ -361,11 +380,12 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
   },
   {
     slug: "o-que-colocar-no-link-comercial-empresas-de-servico",
-    titulo: "O que colocar no link comercial de empresas de serviço para gerar confiança",
+    titulo: "O que incluir na apresentação digital de uma empresa de serviços",
+    tituloSeo: "Apresentação digital de empresas: o que incluir",
     descricaoSeo:
-      "Checklist prático dos elementos essenciais em uma presença digital comercial para PMEs e profissionais: posicionamento, provas, canais e chamada clara.",
+      "Checklist prático do que incluir na apresentação digital e no link comercial de empresas de serviço: posicionamento, provas reais, canais e chamada clara.",
     resumoCard:
-      "Checklist direto dos elementos que fazem um visitante no celular entender seu trabalho e confiar para pedir orçamento.",
+      "Checklist direto dos elementos que fazem um visitante no celular entender sua empresa de serviços e confiar para pedir orçamento.",
     imagemCapa: {
       url: "/blog/o-que-colocar-no-link-comercial-empresas-de-servico.jpg",
       alt: "Recepção acolhedora com luz natural de empresa de serviços onde profissional atende cliente com cordialidade",
@@ -373,27 +393,27 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
     cluster: "presenca-comercial",
     rotuloCluster: "Presença Comercial e Equipe",
     publicadoEmIso: "2026-11-21",
-    atualizadoEmIso: "2026-11-21",
-    tempoLeituraMinutos: 4,
+    atualizadoEmIso: "2026-12-12",
+    tempoLeituraMinutos: 5,
     slugsRelacionados: [
       "apresentar-servicos-portfolio-videos-um-link-celular",
-      "cartao-de-visita-digital-qr-code-equipes",
-      "pedidos-de-orcamento-estruturados-link-da-bio",
+      "como-fazer-apresentacao-comercial-exemplos-estrutura",
+      "link-da-bio-ou-microsite-para-empresas",
     ],
     introducao: [
-      "Quem clica no link de uma empresa de serviço costuma estar respondendo silenciosamente a três perguntas: 'eles fazem exatamente o que eu preciso?', 'posso confiar no trabalho deles?' e 'como peço um orçamento rápido?'.",
-      "Organizar sua página comercial ao redor dessas três respostas evita excessos e melhora a conversão de quem já chegou interessado.",
+      "Quem clica no link comercial de uma empresa de serviços costuma estar respondendo silenciosamente a três perguntas: 'eles fazem exatamente o que eu preciso?', 'posso confiar no trabalho deles?' e 'como peço um orçamento rápido?'.",
+      "Organizar sua apresentação digital ao redor dessas três respostas evita excessos, fortalece a percepção profissional da empresa e melhora o aproveitamento de quem já chegou interessado.",
     ],
     secoes: [
       {
         subtitulo: "Checklist essencial da primeira dobra",
         paragrafos: [
-          "Nos primeiros segundos de leitura no celular, o visitante deve bater o olho e compreender sua proposta sem precisar adivinhar:",
+          "Nos primeiros segundos de leitura no celular, o visitante deve bater o olho e compreender sua proposta sem precisar adivinhar. Um formato prático para o subtítulo de posicionamento é: [O que faz] + [Para quem] + [Onde atende].",
         ],
         pontosChave: [
           "Identidade clara: logotipo nítido, nome da empresa e subtítulo objetivo do que vocês fazem.",
           "Região ou modelo de atendimento: cidade/estado ou atendimento online para filtrar expectativas.",
-          "Chamada principal visível: um botão de destaque claro para iniciar orçamento, agendamento ou atendimento.",
+          "Chamada principal visível: um botão de destaque claro para iniciar solicitação de orçamento ou atendimento.",
         ],
       },
       {
@@ -402,11 +422,26 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
           "Promessas genéricas não convencem. O que gera segurança em serviços de maior valor são sinais concretos de operação ativa:",
         ],
         pontosChave: [
-          "Catálogo enxuto de serviços ou produtos com explicação clara.",
+          "Catálogo enxuto de serviços com explicação clara de escopo.",
           "Portfólio real com fotos próprias e vídeos curtos.",
           "Apresentação da equipe ou do profissional responsável pelo atendimento.",
           "Canais oficiais verificáveis (endereço, redes sociais, horário e contato direto).",
         ],
+      },
+      {
+        subtitulo: "O que priorizar conforme o tipo de empresa",
+        paragrafos: [
+          "Nem toda empresa de serviços precisa destacar os mesmos elementos com o mesmo peso. Veja como adaptar a apresentação digital ao seu modelo de atendimento:",
+        ],
+        tabela: {
+          cabecalhos: ["Perfil da empresa", "Prioridade visual", "Foco comercial no link"],
+          linhas: [
+            ["Atendimento local (clínicas, oficinas, estética)", "Fotos do espaço, equipe e localização clara", "Solicitação rápida de avaliação ou orçamento"],
+            ["Serviços visuais (arquitetura, fotografia, reformas)", "Portfólio curado com contexto dos projetos", "Triagem por tipo de projeto e prazo"],
+            ["Consultoria e escritórios", "Especialidades, credenciais e clareza de método", "Qualificação breve antes da conversa"],
+          ],
+          nota: "Referência editorial para organização de links comerciais e páginas de apresentação.",
+        },
       },
       {
         subtitulo: "O que evitar para não dispersar o visitante",
@@ -422,8 +457,8 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
       },
     ],
     conclusao:
-      "Uma presença digital confiável não depende de dezenas de páginas complexas, mas de clareza, prova real e um caminho sem atrito até o atendimento.",
-    ctaTitulo: "Veja como funciona uma vitrine comercial na prática",
+      "Uma apresentação digital confiável não depende de dezenas de páginas complexas, mas de clareza, prova real e um caminho sem atrito até o atendimento.",
+    ctaTitulo: "Veja como funciona uma apresentação comercial na prática",
     ctaDescricao:
       "Conheça como o Nexo Ativo organiza identidade, serviços, equipe e atendimento em um link limpo e profissional.",
     ctaRotulo: "Conhecer experiências e microfluxos",
@@ -1024,6 +1059,266 @@ export const CATALOGO_ARTIGOS_EDITORIAIS: readonly ArtigoEditorial[] = [
     ctaTitulo: "Crie uma apresentação comercial que represente sua empresa",
     ctaDescricao:
       "Monte sua vitrine editorial no Nexo Ativo com imagens, vídeos, serviços e identidade visual consistente no celular.",
+    ctaRotulo: "Criar conta gratuita",
+    ctaHref: "/criar-conta",
+    ctaSecundarioRotulo: "Conhecer experiências e microfluxos",
+    ctaSecundarioHref: "/#microfluxos",
+  },
+  {
+    slug: "como-montar-portfolio-profissional-exemplos-modelos",
+    titulo: "Como montar um portfólio profissional: exemplos e modelos",
+    tituloSeo: "Como montar um portfólio profissional: exemplos e modelos",
+    descricaoSeo:
+      "Aprenda como montar um portfólio profissional do zero com estrutura de projeto, modelos por área de atuação, checklist visual e boas práticas no celular.",
+    resumoCard:
+      "Estrutura prática, modelos de descrição de projetos e checklist visual para montar um portfólio profissional que gera confiança.",
+    imagemCapa: {
+      url: "/marketing/retrato-profissional-editorial.jpg",
+      alt: "Profissional em ambiente editorial apresentando portfólio e referências visuais com organização",
+    },
+    cluster: "presenca-comercial",
+    rotuloCluster: "Apresentação Comercial e Equipe",
+    publicadoEmIso: "2026-12-12",
+    atualizadoEmIso: "2026-12-12",
+    tempoLeituraMinutos: 7,
+    slugsRelacionados: [
+      "apresentar-servicos-portfolio-videos-um-link-celular",
+      "como-melhorar-primeira-impressao-digital-empresa",
+      "o-que-colocar-no-link-comercial-empresas-de-servico",
+    ],
+    introducao: [
+      "Montar um portfólio profissional vai muito além de juntar fotos em uma pasta ou rede social. Quem avalia seu trabalho quer entender rapidamente o que você resolve, para quem você entrega e qual é o padrão de qualidade do resultado.",
+      "Neste guia, você encontra uma estrutura direta para montar seu portfólio do zero, com modelos reutilizáveis por área de atuação e critérios objetivos para selecionar seus melhores projetos.",
+    ],
+    secoes: [
+      {
+        subtitulo: "O que um portfólio profissional precisa mostrar",
+        paragrafos: [
+          "Um portfólio eficiente equilibra prova visual e contexto comercial. Imagens isoladas sem explicação deixam o visitante em dúvida sobre o escopo real do serviço.",
+        ],
+        pontosChave: [
+          "Identificação clara: quem é o profissional ou empresa, especialidade e cidade/região de atendimento.",
+          "Curadoria enxuta: de 6 a 12 projetos representativos dos serviços que você mais quer vender.",
+          "Contexto de cada entrega: título curto, objetivo do cliente e o que foi executado.",
+          "Caminho de contato: botão visível para solicitar orçamento ou avaliação sem precisar procurar.",
+        ],
+      },
+      {
+        subtitulo: "Modelo de estrutura para cada projeto do portfólio",
+        paragrafos: [
+          "Para evitar legendas longas ou vagas, use uma ficha curta de 3 pontos em cada trabalho exibido:",
+        ],
+        pontosChave: [
+          "Contexto: qual era a necessidade inicial (ex.: reforma de sala comercial de 45 m²).",
+          "Solução aplicada: o que foi feito na prática (ex.: layout integrado, iluminação e marcenaria sob medida).",
+          "Resultado entregue: o que mudou para o cliente (ex.: ambiente funcional para atendimento presencial).",
+        ],
+      },
+      {
+        subtitulo: "Exemplos e modelos por área de atuação",
+        paragrafos: [
+          "A organização ideal do portfólio muda conforme o tipo de serviço. A tabela abaixo mostra modelos práticos de foco visual e descrição:",
+        ],
+        tabela: {
+          cabecalhos: ["Área de atuação", "Formato visual ideal", "Foco da legenda"],
+          linhas: [
+            ["Arquitetura, engenharia e reformas", "Fotos do ambiente finalizado + antes e depois", "Tipo de espaço, metragem e escopo executado"],
+            ["Fotografia e audiovisual", "Séries curtas por estilo de ensaio ou evento", "Objetivo da produção e contexto da entrega"],
+            ["Estética automotiva e oficinas", "Detalhes de acabamento e comparativos", "Serviço aplicado e cuidados realizados"],
+            ["Consultoria e serviços B2B", "Cases resumidos em texto e destaques visuais", "Desafio inicial, método aplicado e entrega"],
+          ],
+          nota: "Modelos ilustrativos de organização editorial; adapte à realidade do seu segmento.",
+        },
+        linkContextual: {
+          textoAntes: "Depois de estruturar seus projetos, veja como publicar tudo em uma navegação leve no celular em ",
+          rotulo: "como apresentar seu portfólio de serviços em um único link",
+          slugDestino: "apresentar-servicos-portfolio-videos-um-link-celular",
+          textoDepois: ".",
+        },
+      },
+      {
+        subtitulo: "Checklist final antes de publicar",
+        paragrafos: [
+          "Antes de compartilhar seu portfólio com clientes, revise estes cinco pontos no celular:",
+        ],
+        pontosChave: [
+          "As imagens carregam rápido e têm boa nitidez em telas pequenas?",
+          "Os projetos mais recentes e alinhados ao seu serviço principal aparecem primeiro?",
+          "Cada trabalho tem um título curto que explica o que foi feito?",
+          "Há coerência visual entre fotos, textos e identidade da marca?",
+          "O visitante encontra facilmente como solicitar um orçamento ao terminar de ver os projetos?",
+        ],
+      },
+    ],
+    conclusao:
+      "Um bom portfólio profissional não é o maior, mas o mais claro. Com curadoria enxuta, contexto objetivo e apresentação organizada, seu trabalho transmite confiança desde o primeiro acesso.",
+    ctaTitulo: "Publique seu portfólio profissional com padrão editorial",
+    ctaDescricao:
+      "No Nexo Ativo, você organiza projetos, serviços, vídeos e canais de contato em uma apresentação pensada para o celular.",
+    ctaRotulo: "Criar conta gratuita",
+    ctaHref: "/criar-conta",
+    ctaSecundarioRotulo: "Conhecer experiências e microfluxos",
+    ctaSecundarioHref: "/#microfluxos",
+  },
+  {
+    slug: "como-criar-site-profissional-pequenas-empresas",
+    titulo: "Como criar um site profissional para pequenas empresas",
+    tituloSeo: "Como criar um site profissional para pequenas empresas",
+    descricaoSeo:
+      "Passo a passo prático para criar um site profissional para pequenas empresas: o que incluir, como estruturar no celular e como transformar visitas em contatos.",
+    resumoCard:
+      "Guia direto para pequenas empresas planejarem, estruturarem e colocarem no ar uma presença digital profissional sem complexidade.",
+    imagemCapa: {
+      url: "/marketing/recepcao-offline-online.jpg",
+      alt: "Recepção moderna de pequena empresa integrando atendimento presencial e presença digital",
+    },
+    cluster: "presenca-comercial",
+    rotuloCluster: "Apresentação Comercial e Equipe",
+    publicadoEmIso: "2026-12-12",
+    atualizadoEmIso: "2026-12-12",
+    tempoLeituraMinutos: 7,
+    slugsRelacionados: [
+      "link-da-bio-ou-microsite-para-empresas",
+      "o-que-colocar-no-link-comercial-empresas-de-servico",
+      "como-melhorar-primeira-impressao-digital-empresa",
+    ],
+    introducao: [
+      "Criar um site profissional para uma pequena empresa não exige dezenas de páginas nem meses de desenvolvimento. Na maioria dos negócios de serviço, o cliente precisa de três coisas em segundos: entender o que você faz, ver provas reais do seu trabalho e encontrar um caminho simples para pedir atendimento.",
+      "Este guia mostra o passo a passo prático para tirar sua presença digital do papel com foco em clareza, leitura no celular e geração de contatos.",
+    ],
+    secoes: [
+      {
+        subtitulo: "1. Defina o formato certo antes de começar",
+        paragrafos: [
+          "Nem toda pequena empresa precisa de um portal institucional complexo logo no início. Muitas vezes, uma apresentação comercial enxuta — como um microsite focado em serviços, portfólio e contato — resolve melhor a jornada de quem chega pelo celular, Instagram ou Google.",
+        ],
+        linkContextual: {
+          textoAntes: "Para comparar formatos com critérios práticos, leia ",
+          rotulo: "link da bio ou microsite: qual sua empresa precisa",
+          slugDestino: "link-da-bio-ou-microsite-para-empresas",
+          textoDepois: ".",
+        },
+      },
+      {
+        subtitulo: "2. Estruture os blocos essenciais da página",
+        paragrafos: [
+          "Independentemente da ferramenta escolhida, uma página profissional para pequena empresa funciona melhor quando segue uma sequência lógica de leitura:",
+        ],
+        tabela: {
+          cabecalhos: ["Bloco", "Função na página", "Conteúdo recomendado"],
+          linhas: [
+            ["Topo (primeira dobra)", "Apresentar a empresa em 5 segundos", "Logo, nome, especialidade, cidade/região e botão principal"],
+            ["Serviços", "Explicar o que a empresa entrega", "Lista enxuta com escopo claro e para quem é indicado"],
+            ["Provas reais", "Reduzir insegurança do visitante", "Fotos reais do espaço, equipe ou portfólio de entregas"],
+            ["Atendimento e canais", "Facilitar o próximo passo", "Horário, localização, redes oficiais e solicitação de orçamento"],
+          ],
+          nota: "Estrutura recomendada para páginas comerciais de pequenas empresas no celular.",
+        },
+      },
+      {
+        subtitulo: "3. Escreva textos claros e evite promessas genéricas",
+        paragrafos: [
+          "Troque frases vagas como 'soluções completas para você' por descrições específicas do seu serviço e do público atendido. Textos curtos, diretos e sem jargões técnicos ajudam o cliente a reconhecer rapidamente se a sua empresa resolve o problema dele.",
+        ],
+        pontosChave: [
+          "Use títulos que resumam cada seção.",
+          "Prefira parágrafos de 2 a 3 linhas para leitura confortável no celular.",
+          "Informe claramente se o atendimento é presencial, em domicílio ou online.",
+        ],
+      },
+      {
+        subtitulo: "4. Publique, teste no celular e acompanhe os cliques",
+        paragrafos: [
+          "Antes de divulgar o endereço na bio, no Google Perfil da Empresa ou em materiais impressos, abra a página no seu próprio celular em rede móvel. Verifique se as imagens carregam rápido, se os botões funcionam e se o caminho até o atendimento está evidente.",
+          "Para pequenas empresas que buscam agilidade sem depender de projetos longos, o Nexo Ativo oferece uma vitrine comercial pronta para o celular, reunindo identidade visual, serviços, portfólio, equipe e solicitação organizada de atendimento em um único endereço.",
+        ],
+      },
+    ],
+    conclusao:
+      "Um site profissional para pequena empresa não precisa ser complexo para transmitir autoridade. Quando a estrutura é clara, visualmente coerente e pensada para o celular, cada visita tem muito mais chance de virar conversa comercial.",
+    ctaTitulo: "Coloque a apresentação digital da sua empresa no ar",
+    ctaDescricao:
+      "Crie sua vitrine comercial no Nexo Ativo com serviços, portfólio, equipe e canais organizados para o celular.",
+    ctaRotulo: "Criar conta gratuita",
+    ctaHref: "/criar-conta",
+    ctaSecundarioRotulo: "Conhecer experiências e microfluxos",
+    ctaSecundarioHref: "/#microfluxos",
+  },
+  {
+    slug: "como-fazer-apresentacao-comercial-exemplos-estrutura",
+    titulo: "Como fazer uma apresentação comercial: exemplos e estrutura",
+    tituloSeo: "Como fazer uma apresentação comercial: exemplos e estrutura",
+    descricaoSeo:
+      "Veja como fazer uma apresentação comercial clara e convincente com roteiro em 6 blocos, modelos textuais reutilizáveis e dicas para envio digital.",
+    resumoCard:
+      "Roteiro em 6 blocos e modelos textuais práticos para montar uma apresentação comercial que explica seu valor e conduz ao próximo passo.",
+    imagemCapa: {
+      url: "/marketing/servico-clinica-atendimento.jpg",
+      alt: "Especialista realizando apresentação comercial organizada para cliente em ambiente iluminado",
+    },
+    cluster: "presenca-comercial",
+    rotuloCluster: "Apresentação Comercial e Equipe",
+    publicadoEmIso: "2026-12-12",
+    atualizadoEmIso: "2026-12-12",
+    tempoLeituraMinutos: 7,
+    slugsRelacionados: [
+      "o-que-colocar-no-link-comercial-empresas-de-servico",
+      "como-melhorar-primeira-impressao-digital-empresa",
+      "apresentar-servicos-portfolio-videos-um-link-celular",
+    ],
+    introducao: [
+      "Uma apresentação comercial eficiente não serve apenas para falar da sua empresa — ela existe para ajudar o cliente a entender rapidamente como você resolve o problema dele e qual é o próximo passo para contratar.",
+      "Seja em uma página digital enviada pelo WhatsApp, em uma reunião presencial ou no link da bio, seguir uma estrutura lógica evita apresentações longas demais e aumenta a clareza da sua proposta.",
+    ],
+    secoes: [
+      {
+        subtitulo: "Estrutura em 6 blocos para qualquer apresentação comercial",
+        paragrafos: [
+          "Você pode aplicar esta sequência tanto em uma página comercial no celular quanto em uma apresentação enviada para novos contatos:",
+        ],
+        tabela: {
+          cabecalhos: ["Bloco", "Objetivo", "O que responder"],
+          linhas: [
+            ["1. Abertura e posicionamento", "Contextualizar em segundos", "Quem é a empresa, o que faz e para quem atende"],
+            ["2. Problema que resolve", "Gerar identificação", "Qual dor ou necessidade prática o cliente quer resolver"],
+            ["3. Serviços e escopo", "Mostrar como vocês atuam", "O que está incluído e como funciona o atendimento"],
+            ["4. Provas e portfólio", "Construir confiança", "Exemplos reais de entregas, fotos ou vídeos curtos"],
+            ["5. Equipe e diferenciais", "Humanizar e dar segurança", "Quem está por trás do atendimento e região/modelo"],
+            ["6. Próximo passo", "Conduzir à ação", "Como solicitar orçamento, avaliação ou agendar conversa"],
+          ],
+          nota: "Roteiro editorial aplicável a apresentações digitais, microsites comerciais e reuniões.",
+        },
+      },
+      {
+        subtitulo: "Modelos textuais reutilizáveis de apresentação",
+        paragrafos: [
+          "Use os modelos abaixo como ponto de partida para adaptar ao seu segmento:",
+        ],
+        pontosChave: [
+          "Modelo para serviços locais: 'Na [Nome da Empresa], ajudamos [público] em [cidade/região] a [benefício principal] com atendimento [presencial/agendado] e equipe especializada.'",
+          "Modelo para consultoria ou B2B: 'Apoiamos [tipo de empresa] na [área de atuação], estruturando [entrega principal] de forma prática e transparente do diagnóstico à execução.'",
+          "Modelo de chamada final: 'Quer entender qual opção faz mais sentido para o seu cenário? Envie os detalhes do seu pedido para receber uma orientação inicial.'",
+        ],
+      },
+      {
+        subtitulo: "Cuidados ao enviar a apresentação pelo celular",
+        paragrafos: [
+          "Hoje, grande parte das apresentações comerciais é aberta primeiro no smartphone, muitas vezes logo após uma conversa no WhatsApp. Arquivos pesados em PDF que exigem zoom constante costumam ser abandonados.",
+          "Preferir uma apresentação digital responsiva — onde o cliente navega por serviços, portfólio, equipe e botões de contato em um único link — torna a leitura muito mais fluida.",
+        ],
+        linkContextual: {
+          textoAntes: "Para conferir o checklist completo do que não pode faltar na sua página comercial, veja ",
+          rotulo: "o que incluir na apresentação digital de uma empresa de serviços",
+          slugDestino: "o-que-colocar-no-link-comercial-empresas-de-servico",
+          textoDepois: ".",
+        },
+      },
+    ],
+    conclusao:
+      "Fazer uma boa apresentação comercial é organizar a conversa antes mesmo de ela acontecer. Com posicionamento claro, provas reais e um próximo passo evidente, sua empresa se destaca pela profissionalidade.",
+    ctaTitulo: "Transforme sua apresentação comercial em uma experiência no celular",
+    ctaDescricao:
+      "Reúna posicionamento, serviços, portfólio e solicitação de atendimento em um único link profissional no Nexo Ativo.",
     ctaRotulo: "Criar conta gratuita",
     ctaHref: "/criar-conta",
     ctaSecundarioRotulo: "Conhecer experiências e microfluxos",

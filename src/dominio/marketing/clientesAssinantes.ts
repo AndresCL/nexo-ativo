@@ -42,5 +42,12 @@ export const CLIENTES_ASSINANTES: readonly ClienteAssinante[] = [
     cidade: "Cabo Frio · RJ",
     logoSrc: "/midias-demonstracao/logo-petstop.jpg",
   },
+  {
+    id: "cozi-mais",
+    nome: "Cozi+",
+    segmento: "Café & Cozinha",
+    cidade: "Cabo Frio · RJ",
+    logoSrc: "/midias-demonstracao/logo-cozi-mais.jpg",
+  },
 ];
 
