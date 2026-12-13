@@ -6,6 +6,7 @@ import {
   esquemaConsultaAvaliacoesGooglePrevia,
 } from "../../../src/validacoes/esquemasAvaliacoesGoogle";
 import { carregarEValidarAcessoOrganizacao } from "../seguranca/autorizadorAdminFirestore";
+import { consultarAvaliacoesGoogleComCache } from "./cacheAvaliacoesGoogle";
 import { reservarConsultaAvaliacoesGoogle } from "./limitadorConsultasAvaliacoesGoogle";
 
 export async function executarPesquisaEstabelecimentosGoogle(
@@ -40,6 +41,11 @@ export async function executarConsultaAvaliacoesGooglePrevia(
     dados.organizacaoId,
     "editar_aparencia_e_conteudo",
   );
-  await reservarConsulta(bancoDados, dados.organizacaoId);
-  return provedor.consultarAvaliacoes(dados.identificadorLocal);
+  return consultarAvaliacoesGoogleComCache(
+    bancoDados,
+    dados.organizacaoId,
+    dados.identificadorLocal,
+    provedor,
+    reservarConsulta,
+  );
 }

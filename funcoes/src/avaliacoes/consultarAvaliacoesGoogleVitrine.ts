@@ -5,6 +5,7 @@ import {
   esquemaConsultaAvaliacoesGoogleVitrine,
   esquemaConfiguracaoAvaliacoesGoogle,
 } from "../../../src/validacoes/esquemasAvaliacoesGoogle";
+import { consultarAvaliacoesGoogleComCache } from "./cacheAvaliacoesGoogle";
 import { reservarConsultaAvaliacoesGoogle } from "./limitadorConsultasAvaliacoesGoogle";
 
 export async function executarConsultaAvaliacoesGoogleVitrine(
@@ -46,6 +47,11 @@ export async function executarConsultaAvaliacoesGoogleVitrine(
   ) {
     throw new HttpsError("not-found", "As avaliações não estão disponíveis nesta vitrine.");
   }
-  await reservarConsulta(bancoDados, organizacaoId);
-  return provedor.consultarAvaliacoes(configuracao.data.identificadorLocal);
+  return consultarAvaliacoesGoogleComCache(
+    bancoDados,
+    organizacaoId,
+    configuracao.data.identificadorLocal,
+    provedor,
+    reservarConsulta,
+  );
 }
