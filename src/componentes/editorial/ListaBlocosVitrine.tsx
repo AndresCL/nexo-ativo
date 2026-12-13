@@ -139,7 +139,7 @@ export function ListaBlocosVitrine({
   for (let i = 0; i < linhasVitrineBrutas.length; i++) {
     const atual = linhasVitrineBrutas[i];
     const proximo = linhasVitrineBrutas[i + 1];
-    if (atual?.tipo === "unico" && proximo?.tipo === "unico") {
+    if (atual && proximo && atual.tipo !== "par" && proximo.tipo !== "par") {
       const nivelAtual = mapaNivelDestaquePorBloco.get(atual.idBloco);
       const nivelProximo = mapaNivelDestaquePorBloco.get(proximo.idBloco);
       if (
@@ -214,10 +214,8 @@ export function ListaBlocosVitrine({
                   <div key={idBloco} data-bloco-vitrine={idBloco} className="min-w-0">
                     <ItemAcaoVitrine
                       acao={acao}
-                      formato="inteiro"
+                      ehDestaque={nivelDestaque === "primario"}
                       nivelDestaque={nivelDestaque}
-                      tipografiaId={pagina.tipografiaId}
-                      aoAcionar={aoAcionarItem}
                     />
                   </div>
                 );
