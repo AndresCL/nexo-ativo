@@ -108,22 +108,19 @@ export function ComposicaoImersiva({
             classeRespiroAbertura,
           )}
         >
-          <div
-            className={combinarClasses(
-              "grid items-center gap-5 @5xl:flex-1 @5xl:grid-cols-12 @5xl:gap-x-12 @5xl:gap-y-4 @5xl:py-4",
-              descritorFaixa.classeAlinhamentoDesktop,
-            )}
-          >
-            <TransicaoEditorial atrasoSegundos={0.06} className="hidden @5xl:col-span-7 @5xl:block">
-              <BlocoEquipeAposHero
-                acoes={pagina.acoesPrincipais}
-                previaEquipe={previaEquipe}
-                modoFundoEquipe={pagina.customizacaoTokens?.modoFundoEquipe}
-                aoAcionarItem={aoAcionarItem}
-              />
-            </TransicaoEditorial>
+          <div className="mx-auto flex w-full max-w-lg min-w-0 flex-col gap-5 @5xl:py-4">
+            {previaEquipe?.total ? (
+              <TransicaoEditorial atrasoSegundos={0.06}>
+                <BlocoEquipeAposHero
+                  acoes={pagina.acoesPrincipais}
+                  previaEquipe={previaEquipe}
+                  modoFundoEquipe={pagina.customizacaoTokens?.modoFundoEquipe}
+                  aoAcionarItem={aoAcionarItem}
+                />
+              </TransicaoEditorial>
+            ) : null}
 
-            <TransicaoEditorial atrasoSegundos={0.12} className="min-w-0 @5xl:col-span-5 @5xl:col-start-8">
+            <TransicaoEditorial atrasoSegundos={0.12} className="min-w-0">
               <ListaBlocosVitrine
                 pagina={pagina}
                 complementoChamada={complementoChamada}
@@ -136,6 +133,7 @@ export function ComposicaoImersiva({
                 servicos={servicos}
                 aoAcionarItem={aoAcionarItem}
                 aoSelecionarItemAcervo={aoSelecionarItemAcervo}
+                alinhamentoDesktop="centro"
               />
             </TransicaoEditorial>
           </div>

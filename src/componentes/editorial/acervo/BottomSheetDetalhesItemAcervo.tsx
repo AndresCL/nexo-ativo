@@ -33,103 +33,31 @@ interface PropriedadesBottomSheetDetalhesItemAcervo {
   ) => void;
 }
 
-export function BottomSheetDetalhesItemAcervo({
-  aberto,
-  aoFechar,
-  pagina,
+export interface PropriedadesConteudoDetalhesItemAcervo {
+  readonly item: ProdutoCatalogo | ServicoOrganizacao;
+  readonly tipo: "produtos" | "servicos";
+  readonly usarDialogTitle?: boolean;
+}
+
+export function ConteudoDetalhesItemAcervo({
   item,
   tipo,
-  configuracaoCta,
-  aoIniciarMicrofluxo,
-}: PropriedadesBottomSheetDetalhesItemAcervo) {
-  const { modoPrevia } = useAmbienteVitrine();
-
-  useEffect(() => {
-    if (!aberto || !item || modoPrevia) return;
-    registrarVisualizacaoItemAcervo(pagina.organizacaoId, tipo, item.id, modoPrevia);
-  }, [aberto, item, pagina.organizacaoId, tipo, modoPrevia]);
-
-  if (!item) return null;
-
-  const temaEscuroBottomSheet = resolverTemaEscuroBottomSheetEditorial(
-    pagina.paletaId,
-    pagina.corPersonalizadaHex,
-    pagina.customizacaoTokens,
-  );
+  usarDialogTitle = false,
+}: PropriedadesConteudoDetalhesItemAcervo) {
   const ehProduto = tipo === "produtos";
   const produto = ehProduto ? (item as ProdutoCatalogo) : null;
   const servico = !ehProduto ? (item as ServicoOrganizacao) : null;
 
-  const imagemPrincipal = ehProduto
-    ? produto?.urlImagemPrincipal
-      ? {
-        url: produto.urlImagemPrincipal,
-        textoAlternativo: produto.nome,
-        pontoFocal: produto.pontoFocalImagem,
-      }
-      : null
-    : servico?.urlImagemOpcional
-      ? {
-        url: servico.urlImagemOpcional,
-        textoAlternativo: servico.nome,
-        pontoFocal: servico.pontoFocalImagem,
-      }
-      : null;
-
-  const imagensGaleria = obterListaImagensMidia(imagemPrincipal, item.imagens).filter(
-    (midia) => {
-      const url = typeof midia === "string" ? midia : midia?.url;
-      return typeof url === "string" && Boolean(url.trim()) && !/\.(mp4|webm|mov)(\?|$)/i.test(url);
-    },
-  );
-
-  const precoCentavos = ehProduto ? produto?.precoCentavos : servico?.precoBaseCentavos;
   const rotuloPreco = formatarApresentacaoPrecoItem({
-    centavos: precoCentavos,
+    centavos: ehProduto ? produto?.precoCentavos : servico?.precoBaseCentavos,
     rotuloOpcional: item.rotuloPrecoOpcional,
   });
 
-  const possuiCta =
-    resolverCtaItemAcervo({
-      pagina,
-      tipo,
-      itemNome: item.nome,
-      configuracaoCta,
-      possuiHandlerMicrofluxo: Boolean(aoIniciarMicrofluxo),
-    }) !== null;
+  const classeTitulo =
+    "mt-3 text-xl font-bold tracking-tight text-[var(--editorial-texto)] sm:text-2xl leading-snug";
 
   return (
-    <BottomSheetEditorialBase
-      aberto={aberto}
-      aoFechar={aoFechar}
-      pagina={pagina}
-      ariaDescribedBy="descricao-item-detalhe"
-      midiaTopoSangrada={
-        imagensGaleria.length > 0 ? (
-          <GaleriaImagensComThumbs
-            imagens={imagensGaleria}
-            tituloFallback={item.nome}
-            temaEscuro={temaEscuroBottomSheet}
-            proporcaoClassName="aspect-4/3 w-full !rounded-none"
-            className="space-y-0 [&_div.flex]:p-3 [&_div.flex]:bg-[var(--editorial-superficie)]/50"
-          />
-        ) : undefined
-      }
-      rodapeFixo={
-        possuiCta ? (
-          <BotaoCtaItemAcervo
-            pagina={pagina}
-            tipo={tipo}
-            itemId={item.id}
-            itemNome={item.nome}
-            configuracaoCta={configuracaoCta}
-            aoAntesExecutarMicrofluxo={aoFechar}
-            aoIniciarMicrofluxo={aoIniciarMicrofluxo}
-            tamanho="padrao"
-          />
-        ) : undefined
-      }
-    >
+    <>
       {item.categoria ? (
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-current/8 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-[var(--editorial-texto-secundario)] uppercase">
@@ -138,9 +66,11 @@ export function BottomSheetDetalhesItemAcervo({
         </div>
       ) : null}
 
-      <DialogoPrimitivo.Title className="mt-3 text-xl font-bold tracking-tight text-[var(--editorial-texto)] sm:text-2xl leading-snug">
-        {item.nome}
-      </DialogoPrimitivo.Title>
+      {usarDialogTitle ? (
+        <DialogoPrimitivo.Title className={classeTitulo}>{item.nome}</DialogoPrimitivo.Title>
+      ) : (
+        <h2 className={classeTitulo}>{item.nome}</h2>
+      )}
 
       <div className="mt-1.5">
         <span className="text-base font-bold text-[var(--editorial-texto-secundario)] sm:text-lg">
@@ -192,6 +122,102 @@ export function BottomSheetDetalhesItemAcervo({
           Detalhes de {item.nome}
         </div>
       )}
+    </>
+  );
+}
+
+export function BottomSheetDetalhesItemAcervo({
+  aberto,
+  aoFechar,
+  pagina,
+  item,
+  tipo,
+  configuracaoCta,
+  aoIniciarMicrofluxo,
+}: PropriedadesBottomSheetDetalhesItemAcervo) {
+  const { modoPrevia } = useAmbienteVitrine();
+
+  useEffect(() => {
+    if (!aberto || !item || modoPrevia) return;
+    registrarVisualizacaoItemAcervo(pagina.organizacaoId, tipo, item.id, modoPrevia);
+  }, [aberto, item, pagina.organizacaoId, tipo, modoPrevia]);
+
+  if (!item) return null;
+
+  const temaEscuroBottomSheet = resolverTemaEscuroBottomSheetEditorial(
+    pagina.paletaId,
+    pagina.corPersonalizadaHex,
+    pagina.customizacaoTokens,
+  );
+  const ehProduto = tipo === "produtos";
+  const produto = ehProduto ? (item as ProdutoCatalogo) : null;
+  const servico = !ehProduto ? (item as ServicoOrganizacao) : null;
+
+  const imagemPrincipal = ehProduto
+    ? produto?.urlImagemPrincipal
+      ? {
+        url: produto.urlImagemPrincipal,
+        textoAlternativo: produto.nome,
+        pontoFocal: produto.pontoFocalImagem,
+      }
+      : null
+    : servico?.urlImagemOpcional
+      ? {
+        url: servico.urlImagemOpcional,
+        textoAlternativo: servico.nome,
+        pontoFocal: servico.pontoFocalImagem,
+      }
+      : null;
+
+  const imagensGaleria = obterListaImagensMidia(imagemPrincipal, item.imagens).filter(
+    (midia) => {
+      const url = typeof midia === "string" ? midia : midia?.url;
+      return typeof url === "string" && Boolean(url.trim()) && !/\.(mp4|webm|mov)(\?|$)/i.test(url);
+    },
+  );
+
+  const possuiCta =
+    resolverCtaItemAcervo({
+      pagina,
+      tipo,
+      itemNome: item.nome,
+      configuracaoCta,
+      possuiHandlerMicrofluxo: Boolean(aoIniciarMicrofluxo),
+    }) !== null;
+
+  return (
+    <BottomSheetEditorialBase
+      aberto={aberto}
+      aoFechar={aoFechar}
+      pagina={pagina}
+      ariaDescribedBy="descricao-item-detalhe"
+      midiaTopoSangrada={
+        imagensGaleria.length > 0 ? (
+          <GaleriaImagensComThumbs
+            imagens={imagensGaleria}
+            tituloFallback={item.nome}
+            temaEscuro={temaEscuroBottomSheet}
+            proporcaoClassName="aspect-4/3 w-full !rounded-none"
+            className="space-y-0 [&_div.flex]:p-3 [&_div.flex]:bg-[var(--editorial-superficie)]/50"
+          />
+        ) : undefined
+      }
+      rodapeFixo={
+        possuiCta ? (
+          <BotaoCtaItemAcervo
+            pagina={pagina}
+            tipo={tipo}
+            itemId={item.id}
+            itemNome={item.nome}
+            configuracaoCta={configuracaoCta}
+            aoAntesExecutarMicrofluxo={aoFechar}
+            aoIniciarMicrofluxo={aoIniciarMicrofluxo}
+            tamanho="padrao"
+          />
+        ) : undefined
+      }
+    >
+      <ConteudoDetalhesItemAcervo item={item} tipo={tipo} usarDialogTitle />
     </BottomSheetEditorialBase>
   );
 }

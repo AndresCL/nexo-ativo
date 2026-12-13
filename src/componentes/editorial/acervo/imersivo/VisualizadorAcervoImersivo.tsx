@@ -16,6 +16,7 @@ import {
   type ServicoOrganizacao,
 } from "@/dominio/entidades/catalogoConteudo";
 import {
+  gerarVariaveisCssBottomSheetEditorial,
   obterDescritorTipografiaEditorial,
   type ConfiguracaoCtaAcervo,
   type ConteudoPaginaPublicada,
@@ -32,6 +33,8 @@ import { useCurtidaItemAcervo } from "@/ganchos/usarCurtidaItemAcervo";
 import { compartilharUrlComFallback } from "@/utilitarios/compartilharUrl";
 import { registrarVisualizacaoItemAcervo } from "@/utilitarios/registrarVisualizacaoItemAcervo";
 import { useAmbienteVitrine } from "../../contextoAmbienteVitrine";
+import { BotaoCtaItemAcervo } from "../BotaoCtaItemAcervo";
+import { ConteudoDetalhesItemAcervo } from "../BottomSheetDetalhesItemAcervo";
 import { SlideMidiaHorizontalItem } from "./SlideMidiaHorizontalItem";
 import { SobreposicaoEditorialItem } from "./SobreposicaoEditorialItem";
 
@@ -258,8 +261,23 @@ export function VisualizadorAcervoImersivo({
             duration: DURACOES_SEGUNDOS.transicaoEtapa,
             ease: CURVA_EDITORIAL,
           }}
-          className={`${estaContido ? "absolute inset-0 h-full" : "fixed inset-0 h-dvh"} z-[38] flex flex-col overflow-hidden bg-black text-white will-change-transform`}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              aoFechar();
+            }
+          }}
+          className={`${estaContido ? "absolute inset-0 h-full" : "fixed inset-0 h-dvh"} z-[38] flex flex-col overflow-hidden bg-black text-white will-change-transform lg:bg-black/60 lg:backdrop-blur-xs`}
         >
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                aoFechar();
+              }
+            }}
+            className="mx-auto flex h-full w-full max-w-4xl items-center justify-center lg:px-6"
+          >
+          <div className="flex h-full w-full items-stretch justify-center lg:h-[min(86dvh,760px)] lg:w-full lg:overflow-hidden lg:rounded-3xl lg:shadow-2xl">
+          <div className="relative flex h-full w-full max-w-lg flex-col overflow-hidden bg-black lg:w-1/2 lg:max-w-none lg:flex-1">
           {/* Traços de progresso horizontal (estilo Stories editorial 60fps) */}
           {midiasItemAtual.length > 0 ? (
             <div className="pointer-events-none absolute inset-x-4 top-[max(0.65rem,env(safe-area-inset-top))] z-30 flex gap-1.5">
@@ -456,6 +474,45 @@ export function VisualizadorAcervoImersivo({
                 </section>
               );
             })}
+          </div>
+          </div>
+
+          {itemAtual ? (
+            <aside
+              aria-label={`Detalhes de ${itemAtual.nome}`}
+              className="relative hidden h-full w-full flex-col justify-between overflow-hidden bg-[var(--editorial-fundo)] text-[var(--editorial-texto)] lg:flex lg:w-1/2 lg:flex-1"
+              style={
+                gerarVariaveisCssBottomSheetEditorial(
+                  pagina.paletaId,
+                  pagina.corPersonalizadaHex,
+                  pagina.customizacaoTokens,
+                ) as React.CSSProperties
+              }
+            >
+              <button
+                type="button"
+                onClick={aoFechar}
+                aria-label="Fechar"
+                className="absolute top-4 right-4 z-10 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--editorial-borda)] bg-[var(--editorial-bottom-sheet-fechar-fundo)] text-[var(--editorial-bottom-sheet-fechar-texto)] shadow-md backdrop-blur-md transition hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--editorial-texto)]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <div className="flex-1 overflow-y-auto p-6 pr-14">
+                <ConteudoDetalhesItemAcervo item={itemAtual} tipo={tipo} />
+              </div>
+              <div className="shrink-0 p-5">
+                <BotaoCtaItemAcervo
+                  pagina={pagina}
+                  tipo={tipo}
+                  itemId={itemAtual.id}
+                  itemNome={itemAtual.nome}
+                  configuracaoCta={configuracaoCta}
+                  tamanho="padrao"
+                />
+              </div>
+            </aside>
+          ) : null}
+          </div>
           </div>
         </motion.div>
       ) : null}

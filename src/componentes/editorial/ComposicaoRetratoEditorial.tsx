@@ -90,22 +90,19 @@ export function ComposicaoRetratoEditorial({
             classeRespiroAbertura,
           )}
         >
-          <div
-            className={combinarClasses(
-              "border-t border-white/14 pt-4 sm:pt-6 @5xl:flex-1 @5xl:grid @5xl:grid-cols-12 @5xl:items-end @5xl:gap-12 @5xl:pt-8",
-              descritorFaixa.classeAlinhamentoDesktop,
-            )}
-          >
-            <TransicaoEditorial atrasoSegundos={0.06} className="hidden @5xl:col-span-7 @5xl:block">
-              <BlocoEquipeAposHero
-                acoes={pagina.acoesPrincipais}
-                previaEquipe={previaEquipe}
-                modoFundoEquipe={pagina.customizacaoTokens?.modoFundoEquipe}
-                aoAcionarItem={aoAcionarItem}
-              />
-            </TransicaoEditorial>
+          <div className="mx-auto flex w-full max-w-lg min-w-0 flex-col gap-5 border-t border-white/14 pt-4 sm:pt-6 @5xl:pt-8">
+            {previaEquipe?.total ? (
+              <TransicaoEditorial atrasoSegundos={0.06}>
+                <BlocoEquipeAposHero
+                  acoes={pagina.acoesPrincipais}
+                  previaEquipe={previaEquipe}
+                  modoFundoEquipe={pagina.customizacaoTokens?.modoFundoEquipe}
+                  aoAcionarItem={aoAcionarItem}
+                />
+              </TransicaoEditorial>
+            ) : null}
 
-            <TransicaoEditorial atrasoSegundos={0.12} className="mt-7 min-w-0 @5xl:col-span-5 @5xl:mt-0">
+            <TransicaoEditorial atrasoSegundos={0.12} className="min-w-0">
               <ListaBlocosVitrine
                 pagina={pagina}
                 complementoChamada={complementoChamada}
@@ -118,6 +115,7 @@ export function ComposicaoRetratoEditorial({
                 servicos={servicos}
                 aoAcionarItem={aoAcionarItem}
                 aoSelecionarItemAcervo={aoSelecionarItemAcervo}
+                alinhamentoDesktop="centro"
               />
             </TransicaoEditorial>
           </div>

@@ -48,6 +48,7 @@ export interface PropriedadesListaBlocosVitrine {
   readonly ocultarTituloVideos?: boolean;
   readonly produtos?: readonly ProdutoCatalogo[];
   readonly servicos?: readonly ServicoOrganizacao[];
+  readonly alinhamentoDesktop?: "direita" | "centro";
   readonly className?: string;
 }
 
@@ -63,6 +64,7 @@ export function ListaBlocosVitrine({
   ocultarTituloVideos = false,
   produtos = [],
   servicos = [],
+  alinhamentoDesktop = "direita",
   className,
 }: PropriedadesListaBlocosVitrine) {
   const acoesVisiveis = obterAcoesPrincipaisVisiveis(pagina.acoesPrincipais).filter(
@@ -122,17 +124,53 @@ export function ListaBlocosVitrine({
     mapaNivelDestaquePorBloco.set(idBloco, nivelResolvido);
   }
 
-  const linhasVitrine = agruparBlocosEmLinhasVitrine(ordemResolvida, (idBloco) => {
+  const linhasVitrineBrutas = agruparBlocosEmLinhasVitrine(ordemResolvida, (idBloco) => {
     const acao = mapaAcoesPorBloco.get(idBloco);
     if (!acao || !podeUsarLarguraMetade(acao)) return null;
     const nivel = mapaNivelDestaquePorBloco.get(idBloco) ?? "terciario";
     return nivel === "primario" || nivel === "secundario" ? "botao" : "card";
   });
 
+  const linhasVitrine: Array<
+    | (typeof linhasVitrineBrutas)[number]
+    | { readonly tipo: "par_destaque_desktop"; readonly idsBlocos: readonly [string, string] }
+  > = [];
+
+  for (let i = 0; i < linhasVitrineBrutas.length; i++) {
+    const atual = linhasVitrineBrutas[i];
+    const proximo = linhasVitrineBrutas[i + 1];
+    if (atual?.tipo === "unico" && proximo?.tipo === "unico") {
+      const nivelAtual = mapaNivelDestaquePorBloco.get(atual.idBloco);
+      const nivelProximo = mapaNivelDestaquePorBloco.get(proximo.idBloco);
+      if (
+        (nivelAtual === "primario" && nivelProximo === "secundario") ||
+        (nivelAtual === "secundario" && nivelProximo === "primario")
+      ) {
+        linhasVitrine.push({
+          tipo: "par_destaque_desktop",
+          idsBlocos: [atual.idBloco, proximo.idBloco],
+        });
+        i++;
+        continue;
+      }
+    }
+    if (atual) linhasVitrine.push(atual);
+  }
+
+  const centralizadoDesktop = alinhamentoDesktop === "centro";
+  const classeLarguraBlocoDesktop = centralizadoDesktop
+    ? "mx-auto w-full max-w-sm @5xl:max-w-lg"
+    : "mx-auto w-full max-w-sm @5xl:mx-0 @5xl:ml-auto @5xl:max-w-md";
+
   return (
     <div
       data-testid="lista-blocos-vitrine"
-      className={combinarClasses("flex w-full min-w-0 flex-col items-center @5xl:items-end", classeGap, className)}
+      className={combinarClasses(
+        "flex w-full min-w-0 flex-col items-center",
+        centralizadoDesktop ? "@5xl:items-center" : "@5xl:items-end",
+        classeGap,
+        className,
+      )}
     >
       {previaEquipe
         ? acoesVisiveis
@@ -158,13 +196,44 @@ export function ListaBlocosVitrine({
         : null}
 
       {linhasVitrine.map((linha) => {
+        if (linha.tipo === "par_destaque_desktop") {
+          return (
+            <div
+              key={linha.idsBlocos.join("__")}
+              data-linha-vitrine="par-destaque-desktop"
+              className={combinarClasses(
+                "flex flex-col gap-2.5 @5xl:grid @5xl:grid-cols-2",
+                classeLarguraBlocoDesktop,
+              )}
+            >
+              {linha.idsBlocos.map((idBloco) => {
+                const acao = mapaAcoesPorBloco.get(idBloco);
+                if (!acao) return null;
+                const nivelDestaque = mapaNivelDestaquePorBloco.get(idBloco) ?? "terciario";
+                return (
+                  <div key={idBloco} data-bloco-vitrine={idBloco} className="min-w-0">
+                    <ItemAcaoVitrine
+                      acao={acao}
+                      formato="inteiro"
+                      nivelDestaque={nivelDestaque}
+                      tipografiaId={pagina.tipografiaId}
+                      aoAcionar={aoAcionarItem}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          );
+        }
+
         if (linha.tipo === "par") {
           return (
             <div
               key={linha.idsBlocos.join("__")}
               data-linha-vitrine="par"
               className={combinarClasses(
-                "mx-auto grid w-full max-w-sm grid-cols-2 gap-2.5 @5xl:mx-0 @5xl:ml-auto @5xl:max-w-xs",
+                "grid grid-cols-2 gap-2.5",
+                classeLarguraBlocoDesktop,
                 linha.grupo === "botao" ? "items-start" : "items-stretch",
               )}
             >
@@ -206,7 +275,7 @@ export function ListaBlocosVitrine({
               key={linha.idBloco}
               data-linha-vitrine="metade_isolada"
               data-bloco-vitrine={linha.idBloco}
-              className="mx-auto flex w-full max-w-sm justify-center @5xl:mx-0 @5xl:ml-auto @5xl:max-w-xs"
+              className={combinarClasses("flex justify-center", classeLarguraBlocoDesktop)}
             >
               <div className="w-1/2 min-w-0">
                 <ItemAcaoVitrine
@@ -249,7 +318,10 @@ export function ListaBlocosVitrine({
             <div
               key={idBloco}
               data-bloco-vitrine="bloco:avaliacoes_google"
-              className="flex w-full min-w-0 justify-center @5xl:justify-end"
+              className={combinarClasses(
+                "flex w-full min-w-0 justify-center",
+                centralizadoDesktop ? "@5xl:justify-center" : "@5xl:justify-end",
+              )}
             >
               {complementoChamada}
             </div>
@@ -263,7 +335,10 @@ export function ListaBlocosVitrine({
                 redes={pagina.redesSociais}
                 tamanho={pagina.tamanhoRedesSociais}
                 alinharCentroNoMobile={false}
-                className="justify-center @5xl:justify-end"
+                className={combinarClasses(
+                  "justify-center",
+                  centralizadoDesktop ? "@5xl:justify-center" : "@5xl:justify-end",
+                )}
                 acaoFinal={
                   <BotaoCompartilharVitrine
                     identificadorPublico={pagina.identificadorPublico}
@@ -284,7 +359,7 @@ export function ListaBlocosVitrine({
           <div
             key={idBloco}
             data-bloco-vitrine={idBloco}
-            className="mx-auto w-full max-w-sm @5xl:mx-0 @5xl:ml-auto @5xl:max-w-xs"
+            className={classeLarguraBlocoDesktop}
           >
             <ItemAcaoVitrine
               acao={acao}
