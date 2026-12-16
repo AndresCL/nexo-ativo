@@ -596,32 +596,13 @@ export function GerenciadorServicosPainel({
                       className="p-3 pb-0"
                     />
                     <div className="p-4 sm:p-5">
-                      <div className="flex items-start gap-3">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-                          <Wrench className="h-5 w-5" aria-hidden="true" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="break-words text-[10px] font-medium tracking-wider text-mineral-500 uppercase">
-                              {servico.categoria}
-                            </p>
-                            <span
-                              className={combinarClasses(
-                                "rounded-full border px-2 py-0.5 text-[10px] font-semibold",
-                                servico.ativo
-                                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                                  : "border-violet-200 bg-violet-50 text-violet-800",
-                              )}
-                            >
-                              {servico.ativo ? "Ativo" : "Oculto"}
-                            </span>
-                          </div>
-                          <h3 className="mt-1 break-words text-sm font-semibold text-mineral-950">
-                            {servico.nome}
-                          </h3>
-                        </div>
-                      </div>
-                      <p className="mt-3 break-words text-xs leading-relaxed text-mineral-500">
+                      <p className="break-words text-[10px] font-medium tracking-wider text-mineral-500 uppercase">
+                        {servico.categoria}
+                      </p>
+                      <h3 className="mt-1 break-words text-sm font-semibold text-mineral-950">
+                        {servico.nome}
+                      </h3>
+                      <p className="mt-3 line-clamp-2 break-words text-xs leading-relaxed text-mineral-500">
                         {servico.resumo}
                       </p>
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-marfim-100 bg-marfim-50/50 px-3 py-2.5">

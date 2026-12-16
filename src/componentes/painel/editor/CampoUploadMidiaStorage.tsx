@@ -19,8 +19,11 @@ export interface PropriedadesCampoUploadMidiaStorage {
   readonly valorUrl: string;
   readonly obrigatorio?: boolean;
   readonly desabilitado?: boolean;
+  readonly permitirMultiplos?: boolean;
+  readonly maximoArquivos?: number;
   readonly servicoUpload: PortaUploadMidiaEditorial;
   readonly aoAlterarUrl: (novaUrl: string) => void;
+  readonly aoAlterarUrls?: (novasUrls: readonly string[]) => void;
 }
 
 export function CampoUploadMidiaStorage({
@@ -31,8 +34,11 @@ export function CampoUploadMidiaStorage({
   valorUrl,
   obrigatorio = false,
   desabilitado = false,
+  permitirMultiplos = false,
+  maximoArquivos,
   servicoUpload,
   aoAlterarUrl,
+  aoAlterarUrls,
 }: PropriedadesCampoUploadMidiaStorage) {
   const idBase = useId();
   const idCampoTexto = `${idBase}-url`;
@@ -41,6 +47,7 @@ export function CampoUploadMidiaStorage({
 
   const [enviando, setEnviando] = useState(false);
   const [progressoPercentual, setProgressoPercentual] = useState<number>(0);
+  const [rotuloProgresso, setRotuloProgresso] = useState<string>("");
 
   const tiposAceitos =
     categoria === "video"
@@ -48,33 +55,90 @@ export function CampoUploadMidiaStorage({
       : TIPOS_MIME_IMAGEM_PERMITIDOS.join(",");
 
   async function aoEscolherArquivo(evento: ChangeEvent<HTMLInputElement>) {
-    const arquivo = evento.target.files?.[0];
+    const listaArquivos = Array.from(evento.target.files ?? []);
     evento.target.value = "";
-    if (!arquivo) {
+    if (listaArquivos.length === 0) {
       return;
+    }
+
+    const arquivosSelecionados =
+      permitirMultiplos && typeof maximoArquivos === "number"
+        ? listaArquivos.slice(0, Math.max(0, maximoArquivos))
+        : [listaArquivos[0]!];
+
+    if (arquivosSelecionados.length === 0) {
+      return;
+    }
+
+    if (permitirMultiplos && typeof maximoArquivos === "number" && listaArquivos.length > maximoArquivos) {
+      notificar.erro(`Limite de ${maximoArquivos} arquivo(s) restante(s). Apenas os primeiros serão enviados.`);
     }
 
     setEnviando(true);
     setProgressoPercentual(0);
+    setRotuloProgresso("");
+
+    const urlsEnviadas: string[] = [];
+    let falhas = 0;
 
     try {
-      const resultado = await servicoUpload.enviarMidia({
-        organizacaoId,
-        arquivo,
-        categoria,
-        aoAtualizarProgresso: (percentual) => setProgressoPercentual(percentual),
-      });
+      for (let indice = 0; indice < arquivosSelecionados.length; indice++) {
+        const arquivo = arquivosSelecionados[indice]!;
+        const prefixo =
+          arquivosSelecionados.length > 1
+            ? `Enviando ${indice + 1}/${arquivosSelecionados.length}`
+            : "Enviando";
 
-      aoAlterarUrl(resultado.urlPublica);
-      notificar.sucesso("Arquivo enviado com sucesso.");
-    } catch (erro) {
-      const mensagem =
-        erro instanceof Error
-          ? erro.message
-          : "Não foi possível enviar o arquivo. Verifique o formato e o tamanho.";
-      notificar.erro(mensagem);
+        setProgressoPercentual(0);
+        setRotuloProgresso(`${prefixo} (0%)`);
+
+        try {
+          const resultado = await servicoUpload.enviarMidia({
+            organizacaoId,
+            arquivo,
+            categoria,
+            aoAtualizarProgresso: (percentual) => {
+              setProgressoPercentual(percentual);
+              setRotuloProgresso(`${prefixo} (${percentual}%)`);
+            },
+          });
+          urlsEnviadas.push(resultado.urlPublica);
+        } catch (erro) {
+          falhas += 1;
+          if (arquivosSelecionados.length === 1) {
+            const mensagem =
+              erro instanceof Error
+                ? erro.message
+                : "Não foi possível enviar o arquivo. Verifique o formato e o tamanho.";
+            notificar.erro(mensagem);
+          }
+        }
+      }
+
+      if (urlsEnviadas.length > 0) {
+        if (permitirMultiplos && aoAlterarUrls) {
+          aoAlterarUrls(urlsEnviadas);
+        } else {
+          aoAlterarUrl(urlsEnviadas[0]!);
+        }
+
+        if (falhas === 0) {
+          notificar.sucesso(
+            urlsEnviadas.length > 1
+              ? `${urlsEnviadas.length} arquivos enviados com sucesso.`
+              : "Arquivo enviado com sucesso.",
+          );
+        } else {
+          notificar.erro(
+            `${urlsEnviadas.length} enviado(s), mas ${falhas} arquivo(s) falharam.`,
+          );
+        }
+      } else if (arquivosSelecionados.length > 1 && falhas > 0) {
+        notificar.erro("Não foi possível enviar os arquivos selecionados.");
+      }
     } finally {
       setEnviando(false);
+      setRotuloProgresso("");
     }
   }
 
@@ -96,6 +160,7 @@ export function CampoUploadMidiaStorage({
             id={idEntradaArquivo}
             type="file"
             accept={tiposAceitos}
+            multiple={permitirMultiplos}
             disabled={desabilitado || enviando}
             onChange={aoEscolherArquivo}
             className="sr-only"
@@ -104,12 +169,18 @@ export function CampoUploadMidiaStorage({
             variante="operacional_secundario"
             tamanho="compacto"
             carregando={enviando}
-            textoCarregando={`Enviando (${progressoPercentual}%)`}
+            textoCarregando={rotuloProgresso || `Enviando (${progressoPercentual}%)`}
             disabled={desabilitado}
             onClick={() => referenciaEntradaArquivo.current?.click()}
           >
             <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{categoria === "video" ? "Enviar vídeo" : "Enviar imagem"}</span>
+            <span>
+              {categoria === "video"
+                ? "Enviar vídeo"
+                : permitirMultiplos
+                  ? "Enviar imagens"
+                  : "Enviar imagem"}
+            </span>
           </Botao>
 
           {!obrigatorio && valorUrl ? (

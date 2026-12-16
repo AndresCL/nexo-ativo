@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { ChevronDown, Film, Loader2, Sparkles, Star, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Film, Loader2, Sparkles, Star, Trash2 } from "lucide-react";
 import {
   obterUrlCapaMidiaItem,
   type MidiaItemCatalogo,
@@ -63,6 +63,7 @@ export function EditorListaImagensCatalogo({
   const [urlNovaImagem, setUrlNovaImagem] = useState("");
   const [statusVideo, setStatusVideo] = useState<string | null>(null);
   const [erroVideo, setErroVideo] = useState<string | null>(null);
+  const [indiceArrastado, setIndiceArrastado] = useState<number | null>(null);
   const inputVideoRef = useRef<HTMLInputElement | null>(null);
   const imagemPrincipal = imagens[0];
   const urlCapaPrincipal = obterUrlCapaMidiaItem(imagemPrincipal);
@@ -114,22 +115,49 @@ export function EditorListaImagensCatalogo({
     }
   };
 
-  const adicionarImagem = (url: string) => {
-    if (imagens.length >= limiteImagens) return;
-    const limpa = url.trim();
-    if (!limpa) return;
-    if (imagens.some((item) => item.url === limpa)) {
-      setUrlNovaImagem("");
-      return;
-    }
-    aoAlterarImagens([
-      ...imagens,
-      {
+  const adicionarImagens = (urls: readonly string[]) => {
+    const vagasRestantes = limiteImagens - imagens.length;
+    if (vagasRestantes <= 0) return;
+
+    const existentes = new Set(imagens.map((item) => item.url));
+    const novas: MidiaItemCatalogo[] = [];
+
+    for (const url of urls) {
+      const limpa = url.trim();
+      if (!limpa || existentes.has(limpa)) continue;
+      existentes.add(limpa);
+      novas.push({
         url: limpa,
         pontoFocal: { xPercentual: 50, yPercentual: 50 },
-      },
-    ]);
+      });
+      if (novas.length >= vagasRestantes) break;
+    }
+
+    if (novas.length > 0) {
+      aoAlterarImagens([...imagens, ...novas]);
+    }
     setUrlNovaImagem("");
+  };
+
+  const adicionarImagem = (url: string) => {
+    adicionarImagens([url]);
+  };
+
+  const moverImagem = (indiceOrigem: number, indiceDestino: number) => {
+    if (
+      indiceOrigem === indiceDestino ||
+      indiceOrigem < 0 ||
+      indiceDestino < 0 ||
+      indiceOrigem >= imagens.length ||
+      indiceDestino >= imagens.length
+    ) {
+      return;
+    }
+    const reordenadas = [...imagens];
+    const [movida] = reordenadas.splice(indiceOrigem, 1);
+    if (!movida) return;
+    reordenadas.splice(indiceDestino, 0, movida);
+    aoAlterarImagens(reordenadas);
   };
 
   const removerImagem = (indice: number) => {
@@ -180,8 +208,10 @@ export function EditorListaImagensCatalogo({
 
       <CampoUploadMidiaStorage
         organizacaoId={organizacaoId}
-        rotulo="Adicionar foto"
+        rotulo="Adicionar fotos"
         categoria="imagem"
+        permitirMultiplos
+        maximoArquivos={Math.max(1, limiteImagens - imagens.length)}
         desabilitado={desabilitado || Boolean(statusVideo) || imagens.length >= limiteImagens}
         valorUrl={urlNovaImagem}
         servicoUpload={servicoUpload}
@@ -191,6 +221,7 @@ export function EditorListaImagensCatalogo({
             adicionarImagem(novaUrl);
           }
         }}
+        aoAlterarUrls={adicionarImagens}
       />
 
       {permitirVideos ? (
@@ -235,8 +266,27 @@ export function EditorListaImagensCatalogo({
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {imagens.map((item, idx) => (
             <div
-              key={`${item.url}-${idx}`}
-              className="group relative overflow-hidden rounded-lg border border-marfim-200 bg-white"
+              key={item.url}
+              draggable={!desabilitado && imagens.length > 1}
+              onDragStart={() => setIndiceArrastado(idx)}
+              onDragOver={(evento) => {
+                if (indiceArrastado !== null && indiceArrastado !== idx) {
+                  evento.preventDefault();
+                }
+              }}
+              onDrop={(evento) => {
+                evento.preventDefault();
+                if (indiceArrastado !== null) {
+                  moverImagem(indiceArrastado, idx);
+                }
+                setIndiceArrastado(null);
+              }}
+              onDragEnd={() => setIndiceArrastado(null)}
+              className={`group relative overflow-hidden rounded-lg border bg-white transition-opacity ${
+                indiceArrastado === idx
+                  ? "border-mineral-900 opacity-50"
+                  : "border-marfim-200"
+              } ${!desabilitado && imagens.length > 1 ? "cursor-grab active:cursor-grabbing" : ""}`}
             >
               <div className="relative aspect-[4/3] w-full bg-mineral-100">
                 {obterUrlCapaMidiaItem(item) ? (
@@ -274,15 +324,41 @@ export function EditorListaImagensCatalogo({
                   />
                   {idx === 0 ? "Principal" : "Capa"}
                 </button>
-                <button
-                  type="button"
-                  disabled={desabilitado}
-                  onClick={() => removerImagem(idx)}
-                  aria-label={`Remover imagem ${idx + 1}`}
-                  className="rounded p-0.5 text-mineral-500 hover:bg-red-50 hover:text-red-700 disabled:opacity-40"
-                >
-                  <Trash2 className="h-3 w-3" aria-hidden="true" />
-                </button>
+                <div className="flex items-center gap-0.5">
+                  {imagens.length > 1 ? (
+                    <>
+                      <button
+                        type="button"
+                        disabled={desabilitado || idx === 0}
+                        onClick={() => moverImagem(idx, idx - 1)}
+                        aria-label={`Mover imagem ${idx + 1} para esquerda`}
+                        title="Mover para esquerda"
+                        className="rounded p-0.5 text-mineral-500 hover:bg-marfim-100 hover:text-mineral-900 disabled:opacity-30"
+                      >
+                        <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={desabilitado || idx === imagens.length - 1}
+                        onClick={() => moverImagem(idx, idx + 1)}
+                        aria-label={`Mover imagem ${idx + 1} para direita`}
+                        title="Mover para direita"
+                        className="rounded p-0.5 text-mineral-500 hover:bg-marfim-100 hover:text-mineral-900 disabled:opacity-30"
+                      >
+                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                    </>
+                  ) : null}
+                  <button
+                    type="button"
+                    disabled={desabilitado}
+                    onClick={() => removerImagem(idx)}
+                    aria-label={`Remover imagem ${idx + 1}`}
+                    className="rounded p-0.5 text-mineral-500 hover:bg-red-50 hover:text-red-700 disabled:opacity-40"
+                  >
+                    <Trash2 className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </div>
           ))}

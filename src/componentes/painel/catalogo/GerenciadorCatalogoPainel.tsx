@@ -597,11 +597,6 @@ export function GerenciadorCatalogoPainel({
                           >
                             {DISPONIBILIDADES[produto.disponibilidade].rotulo}
                           </span>
-                          {!produto.ativo ? (
-                            <span className="rounded-full border border-marfim-200 bg-marfim-100 px-2 py-0.5 text-[10px] font-semibold text-mineral-600">
-                              Oculto
-                            </span>
-                          ) : null}
                         </div>
                         <p className="text-[10px] font-medium tracking-wider text-mineral-500 uppercase">
                           {produto.categoria}

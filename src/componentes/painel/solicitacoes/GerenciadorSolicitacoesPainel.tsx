@@ -47,6 +47,7 @@ import { CartaoSuperficie } from "@/componentes/interface/CartaoSuperficie";
 import * as Dialogo from "@radix-ui/react-dialog";
 import { QuadroSolicitacoes } from "./QuadroSolicitacoes";
 import { DialogoExportacaoSolicitacoes } from "./DialogoExportacaoSolicitacoes";
+import { formatarDataHoraCompletaSolicitacao } from "./formatarDataSolicitacao";
 import { BlocoRespostasMicrofluxoSolicitacao } from "./BlocoRespostasMicrofluxoSolicitacao";
 import { combinarClasses } from "@/utilitarios/combinarClasses";
 
@@ -588,6 +589,12 @@ function DetalheSolicitacaoSelecionada({
                 <span>{solicitacao.emailVisitante}</span>
               </span>
             ) : null}
+            <span className="inline-flex items-center gap-1.5 tabular-nums">
+              <Clock className="h-3.5 w-3.5 text-mineral-500" aria-hidden="true" />
+              <time dateTime={solicitacao.criadoEmIso}>
+                Recebida em {formatarDataHoraCompletaSolicitacao(solicitacao.criadoEmIso)}
+              </time>
+            </span>
           </div>
         </div>
 

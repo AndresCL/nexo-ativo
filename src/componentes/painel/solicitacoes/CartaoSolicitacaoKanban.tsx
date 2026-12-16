@@ -15,12 +15,7 @@ import {
   type SolicitacaoComercial,
 } from "@/dominio/entidades/solicitacaoComercial";
 import { combinarClasses } from "@/utilitarios/combinarClasses";
-
-const formatoData = new Intl.DateTimeFormat("pt-BR", {
-  day: "2-digit",
-  month: "short",
-  timeZone: "America/Sao_Paulo",
-});
+import { formatarDataHoraCurtaSolicitacao } from "./formatarDataSolicitacao";
 
 export interface PropriedadesCartaoSolicitacaoKanban {
   readonly item: SolicitacaoComercial;
@@ -67,9 +62,9 @@ export function CartaoSolicitacaoKanban({
         estaArrastando && "opacity-50",
       )}
     >
-      <div className="flex items-center justify-between gap-2 px-3 pt-3 text-[10px] text-mineral-500">
+      <div className="flex items-center justify-between gap-2 px-3 pt-3 text-xs text-mineral-600 tabular-nums">
         <time dateTime={item.criadoEmIso}>
-          {formatoData.format(new Date(item.criadoEmIso))}
+          {formatarDataHoraCurtaSolicitacao(item.criadoEmIso)}
         </time>
         {podeGerenciar ? (
           <span
