@@ -427,17 +427,21 @@ export function GerenciadorPortfolioPainel({
                       )}
                       tituloFallback={projeto.titulo}
                       proporcaoClassName="aspect-[16/10]"
+                      exibicaoMiniaturas="oculta"
                       sizes="(max-width: 768px) 100vw, 420px"
                       className="p-3 pb-0"
                     />
-                    <div className="flex-1 p-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="break-words text-[10px] font-medium tracking-wider text-mineral-500 uppercase">
+                    <div className="min-w-0 flex-1 p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <p
+                          title={projeto.categoriaOuSerie}
+                          className="min-w-0 truncate text-[10px] font-medium tracking-wider text-mineral-500 uppercase"
+                        >
                           {projeto.categoriaOuSerie}
                         </p>
                         <span
                           className={combinarClasses(
-                            "rounded-full border px-2 py-0.5 text-[10px] font-semibold",
+                            "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold",
                             projeto.ativo
                               ? "border-emerald-200 bg-emerald-50 text-emerald-800"
                               : "border-violet-200 bg-violet-50 text-violet-800",
@@ -446,16 +450,19 @@ export function GerenciadorPortfolioPainel({
                           {projeto.ativo ? "Ativo" : "Oculto"}
                         </span>
                       </div>
-                      <h3 className="mt-2 break-words text-sm font-semibold text-mineral-950">
+                      <h3
+                        title={projeto.titulo}
+                        className="mt-2 line-clamp-2 min-h-10 break-words text-sm leading-5 font-semibold text-mineral-950"
+                      >
                         {projeto.titulo}
                       </h3>
                       {projeto.anoOuLocal ? (
-                        <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-mineral-500">
+                        <p className="mt-1.5 flex min-w-0 items-center gap-1.5 text-[11px] text-mineral-500">
                           <MapPin className="h-3 w-3 shrink-0 text-sky-500" aria-hidden="true" />
-                          {projeto.anoOuLocal}
+                          <span className="truncate">{projeto.anoOuLocal}</span>
                         </p>
                       ) : null}
-                      <p className="mt-3 break-words text-xs leading-relaxed text-mineral-500">
+                      <p className="mt-3 line-clamp-2 break-words text-xs leading-relaxed text-mineral-500">
                         {projeto.resumoEditorial}
                       </p>
                     </div>

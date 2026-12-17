@@ -16,6 +16,8 @@ export interface PropriedadesGaleriaImagensComThumbs {
   readonly className?: string;
   readonly proporcaoClassName?: string;
   readonly temaEscuro?: boolean;
+  readonly exibicaoMiniaturas?: "rolavel" | "oculta";
+  readonly fallbackSemImagem?: React.ReactNode;
 }
 
 /**
@@ -29,6 +31,8 @@ export function GaleriaImagensComThumbs({
   className,
   proporcaoClassName = "aspect-[16/9]",
   temaEscuro = false,
+  exibicaoMiniaturas = "rolavel",
+  fallbackSemImagem = null,
 }: PropriedadesGaleriaImagensComThumbs) {
   const [indiceAtivo, setIndiceAtivo] = useState(0);
   const [urlsComErro, setUrlsComErro] = useState<Record<string, boolean>>({});
@@ -40,7 +44,9 @@ export function GaleriaImagensComThumbs({
   }, [chaveGaleria]);
 
   const imagensValidas = imagens.filter((item) => item.url.trim().length > 0 && !urlsComErro[item.url]);
-  if (imagensValidas.length === 0) return null;
+  if (imagensValidas.length === 0) {
+    return fallbackSemImagem ? <>{fallbackSemImagem}</> : null;
+  }
 
   const indiceSeguro = indiceAtivo < imagensValidas.length ? indiceAtivo : 0;
   const imagemPrincipal = imagensValidas[indiceSeguro];
@@ -175,9 +181,10 @@ export function GaleriaImagensComThumbs({
         ) : null}
       </div>
 
-      {imagensValidas.length > 1 ? (
+      {exibicaoMiniaturas === "rolavel" && imagensValidas.length > 1 ? (
         <div
-          className="flex flex-wrap gap-1.5"
+          data-slot="miniaturas"
+          className="flex flex-nowrap gap-1.5 overflow-x-auto pb-0.5"
           role="tablist"
           aria-label={`Miniaturas de ${tituloFallback}`}
         >

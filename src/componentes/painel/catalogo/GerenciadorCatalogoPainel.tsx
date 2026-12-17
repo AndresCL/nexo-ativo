@@ -598,29 +598,35 @@ export function GerenciadorCatalogoPainel({
                             {DISPONIBILIDADES[produto.disponibilidade].rotulo}
                           </span>
                         </div>
-                        <p className="text-[10px] font-medium tracking-wider text-mineral-500 uppercase">
+                        <p
+                          title={produto.categoria}
+                          className="truncate text-[10px] font-medium tracking-wider text-mineral-500 uppercase"
+                        >
                           {produto.categoria}
                         </p>
-                        <h3 className="mt-1 break-words text-sm font-semibold text-mineral-950">
+                        <h3
+                          title={produto.nome}
+                          className="mt-1 line-clamp-2 min-h-10 break-words text-sm leading-5 font-semibold text-mineral-950"
+                        >
                           {produto.nome}
                         </h3>
-                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-mineral-500">
+                        <p className="mt-1 line-clamp-2 break-words text-xs leading-relaxed text-mineral-500">
                           {produto.resumo}
                         </p>
-                        <p className="mt-3 text-base font-bold tracking-tight text-mineral-950">
+                        <p className="mt-auto pt-3 text-base font-bold tracking-tight text-mineral-950">
                           {formatarApresentacaoPrecoItem({ centavos: produto.precoCentavos })}
                         </p>
                       </div>
                     </div>
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-marfim-100 px-4 py-2">
-                      <p className="text-[10px] text-mineral-500">
+                    <div className="mt-auto flex flex-col gap-1.5 border-t border-marfim-100 px-4 py-2.5">
+                      <p className="truncate text-[10px] text-mineral-500">
                         {idProdutoEdicao === produto.id
                           ? "Em edição"
                           : produto.ativo
                             ? "Incluído na próxima publicação"
                             : "Fora da próxima publicação"}
                       </p>
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center justify-end gap-1">
                         <Botao
                           variante="fantasma"
                           tamanho="compacto"

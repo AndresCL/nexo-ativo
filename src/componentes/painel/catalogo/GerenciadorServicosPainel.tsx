@@ -562,7 +562,7 @@ export function GerenciadorServicosPainel({
                   >
                     <CartaoSuperficie
                       className={combinarClasses(
-                        "relative flex w-full flex-col overflow-hidden rounded-2xl p-0 shadow-xs transition-all hover:shadow-sm",
+                        "flex w-full flex-col overflow-hidden rounded-2xl p-0 shadow-xs transition-all hover:shadow-sm",
                         reordenacao.podeArrastar && "cursor-grab active:cursor-grabbing",
                         reordenacao.idSobreposto === servico.id
                           ? "border-indigo-400 ring-2 ring-indigo-200"
@@ -571,74 +571,101 @@ export function GerenciadorServicosPainel({
                             : "border-marfim-200",
                       )}
                     >
-                      <span
-                        title={reordenacao.podeArrastar ? "Posição na vitrine — arraste para reordenar" : "Posição na vitrine"}
-                        className="absolute top-2 right-2 z-10 inline-flex h-7 items-center gap-1 rounded-lg bg-black/60 px-2 text-[11px] font-semibold tabular-nums text-white backdrop-blur-xs"
+                      <div className="relative">
+                        <GaleriaImagensComThumbs
+                          imagens={obterListaImagensMidia(
+                            servico.urlImagemOpcional
+                              ? {
+                                  url: servico.urlImagemOpcional,
+                                  textoAlternativo: servico.nome,
+                                  pontoFocal: servico.pontoFocalImagem,
+                                }
+                              : null,
+                            servico.imagens,
+                          )}
+                          tituloFallback={servico.nome}
+                          proporcaoClassName="aspect-4/3"
+                          exibicaoMiniaturas="oculta"
+                          sizes="(max-width: 639px) 50vw, (max-width: 1279px) 33vw, 220px"
+                          className="p-3 pb-0"
+                          fallbackSemImagem={
+                            <div className="p-3 pb-0">
+                              <div className="flex aspect-4/3 w-full flex-col items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-indigo-50 via-marfim-50 to-white text-indigo-300">
+                                <Wrench className="h-8 w-8" aria-hidden="true" />
+                                <span className="text-[10px] text-mineral-400">Sem fotografia</span>
+                              </div>
+                            </div>
+                          }
+                        />
+                        <span
+                          title={
+                            reordenacao.podeArrastar
+                              ? "Posição na vitrine — arraste para reordenar"
+                              : "Posição na vitrine"
+                          }
+                          className="absolute top-5 right-5 z-10 inline-flex h-7 items-center gap-1 rounded-lg bg-black/60 px-2 text-[11px] font-semibold tabular-nums text-white backdrop-blur-xs"
+                        >
+                          <span>#{servicos.indexOf(servico) + 1}</span>
+                          {reordenacao.podeArrastar ? (
+                            <GripVertical className="h-3.5 w-3.5 text-white/80" aria-hidden="true" />
+                          ) : null}
+                        </span>
+                      </div>
+                    <div className="flex min-w-0 flex-1 flex-col p-4">
+                      <p
+                        title={servico.categoria}
+                        className="truncate text-[10px] font-medium tracking-wider text-mineral-500 uppercase"
                       >
-                        <span>#{servicos.indexOf(servico) + 1}</span>
-                        {reordenacao.podeArrastar ? (
-                          <GripVertical className="h-3.5 w-3.5 text-white/80" aria-hidden="true" />
-                        ) : null}
-                      </span>
-                    <GaleriaImagensComThumbs
-                      imagens={obterListaImagensMidia(
-                        servico.urlImagemOpcional
-                          ? {
-                              url: servico.urlImagemOpcional,
-                              textoAlternativo: servico.nome,
-                              pontoFocal: servico.pontoFocalImagem,
-                            }
-                          : null,
-                        servico.imagens,
-                      )}
-                      tituloFallback={servico.nome}
-                      sizes="(max-width: 768px) 100vw, 420px"
-                      className="p-3 pb-0"
-                    />
-                    <div className="p-4 sm:p-5">
-                      <p className="break-words text-[10px] font-medium tracking-wider text-mineral-500 uppercase">
                         {servico.categoria}
                       </p>
-                      <h3 className="mt-1 break-words text-sm font-semibold text-mineral-950">
+                      <h3
+                        title={servico.nome}
+                        className="mt-1 line-clamp-2 min-h-10 break-words text-sm leading-5 font-semibold text-mineral-950"
+                      >
                         {servico.nome}
                       </h3>
-                      <p className="mt-3 line-clamp-2 break-words text-xs leading-relaxed text-mineral-500">
+                      <p className="mt-2 line-clamp-2 break-words text-xs leading-relaxed text-mineral-500">
                         {servico.resumo}
                       </p>
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-marfim-100 bg-marfim-50/50 px-3 py-2.5">
-                        {politicaPublicidade.exibePrecoServico() ? (
-                          <p className="text-sm font-bold tracking-tight text-mineral-950">
-                            {formatarApresentacaoPrecoItem({
-                              centavos: servico.precoBaseCentavos,
-                              rotuloOpcional: servico.rotuloPrecoOpcional,
-                            })}
-                          </p>
-                        ) : null}
-                        {servico.prazoOuDuracao ? (
-                          <p className="flex items-center gap-1.5 text-xs text-mineral-500">
-                            <Clock3
-                              className="h-3.5 w-3.5 shrink-0 text-sky-500"
-                              aria-hidden="true"
-                            />
-                            {servico.prazoOuDuracao}
-                          </p>
-                        ) : null}
-                        {!politicaPublicidade.exibePrecoServico() && !servico.prazoOuDuracao ? (
-                          <p className="text-xs text-mineral-500">
-                            Consulte os detalhes do atendimento
-                          </p>
-                        ) : null}
+                      <div className="mt-auto pt-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-marfim-100 bg-marfim-50/50 px-3 py-2.5">
+                          {politicaPublicidade.exibePrecoServico() ? (
+                            <p className="text-sm font-bold tracking-tight text-mineral-950">
+                              {formatarApresentacaoPrecoItem({
+                                centavos: servico.precoBaseCentavos,
+                                rotuloOpcional: servico.rotuloPrecoOpcional,
+                              })}
+                            </p>
+                          ) : null}
+                          {servico.prazoOuDuracao ? (
+                            <p
+                              title={servico.prazoOuDuracao}
+                              className="flex min-w-0 items-center gap-1.5 text-xs text-mineral-500"
+                            >
+                              <Clock3
+                                className="h-3.5 w-3.5 shrink-0 text-sky-500"
+                                aria-hidden="true"
+                              />
+                              <span className="truncate">{servico.prazoOuDuracao}</span>
+                            </p>
+                          ) : null}
+                          {!politicaPublicidade.exibePrecoServico() && !servico.prazoOuDuracao ? (
+                            <p className="text-xs text-mineral-500">
+                              Consulte os detalhes do atendimento
+                            </p>
+                          ) : null}
+                        </div>
                       </div>
                     </div>
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-marfim-100 px-4 py-2">
-                      <p className="text-[10px] text-mineral-500">
+                    <div className="mt-auto flex flex-col gap-1.5 border-t border-marfim-100 px-4 py-2.5">
+                      <p className="truncate text-[10px] text-mineral-500">
                         {idServicoEdicao === servico.id
                           ? "Em edição"
                           : servico.ativo
                             ? "Incluído na próxima publicação"
                             : "Fora da próxima publicação"}
                       </p>
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center justify-end gap-1">
                         <Botao
                           variante="fantasma"
                           tamanho="compacto"

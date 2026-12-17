@@ -198,7 +198,7 @@ export function BottomSheetDetalhesItemAcervo({
             tituloFallback={item.nome}
             temaEscuro={temaEscuroBottomSheet}
             proporcaoClassName="aspect-4/3 w-full !rounded-none"
-            className="space-y-0 [&_div.flex]:p-3 [&_div.flex]:bg-[var(--editorial-superficie)]/50"
+            className="space-y-0 [&_[data-slot=miniaturas]]:p-3 [&_[data-slot=miniaturas]]:bg-[var(--editorial-superficie)]/50"
           />
         ) : undefined
       }
