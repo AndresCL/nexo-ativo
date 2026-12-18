@@ -229,7 +229,7 @@ export function CardOrigemGeografica({
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-mineral-500">
           <span className="inline-flex items-center gap-1.5">
             <Info className="h-3.5 w-3.5 shrink-0 text-mineral-400" aria-hidden="true" />
-            Localização aproximada pela rede do visitante (IP descartado em memória).
+            Localização estimada pela rede do visitante (sem GPS e sem armazenar IP); em redes móveis, pode refletir a cidade central da operadora.
           </span>
           <a
             href="https://db-ip.com"
