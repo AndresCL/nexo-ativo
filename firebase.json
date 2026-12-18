@@ -8,7 +8,7 @@
       ".env", ".env.*", "**/.env", "**/.env.*", "**/.secret.*",
       "**/*firebase-adminsdk*.json", "**/*.pem", "**/*.key", "**/*.log", "dados-emulador",
       ".aws", ".codex", ".agents", ".config", ".idea", ".vscode",
-      "funcoes", "scripts", "testes", "docs", "coverage", "test-results", "playwright-report"
+      "funcoes", "funcoes-telemetria", "scripts", "testes", "docs", "coverage", "test-results", "playwright-report"
     ]
   },
   "firestore": {
@@ -22,6 +22,13 @@
     {
       "source": "funcoes",
       "codebase": "padrao",
+      "runtime": "nodejs24",
+      "ignore": ["node_modules", ".git", "firebase-debug.log", "firebase-debug.*.log", "*.local"],
+      "predeploy": ["npm --prefix \"$RESOURCE_DIR\" run build"]
+    },
+    {
+      "source": "funcoes-telemetria",
+      "codebase": "telemetria",
       "runtime": "nodejs24",
       "ignore": ["node_modules", ".git", "firebase-debug.log", "firebase-debug.*.log", "*.local"],
       "predeploy": ["npm --prefix \"$RESOURCE_DIR\" run build"]

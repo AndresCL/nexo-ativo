@@ -1,5 +1,9 @@
 import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import type { TipoEventoTelemetriaAnonima } from "../../../src/dominio/analytics/tiposMetricasAgregadas";
+import {
+  normalizarChaveGeografica,
+  type ResolvedorGeolocalizacaoIp,
+} from "../../../src/dominio/analytics/tiposMetricasGeograficas";
 import { ErroValidacaoDominio } from "../../../src/dominio/erros/errosDominio";
 import { esquemaRegistroEventoAnonimo } from "../../../src/validacoes/esquemasTelemetriaAnonima";
 
@@ -14,13 +18,20 @@ const CAMPO_POR_EVENTO: Readonly<Record<TipoEventoTelemetriaAnonima, string | nu
   clique_ligacao: "cliquesLigacao",
 };
 
+export interface OpcoesGeoIpTelemetria {
+  readonly ipCliente?: string | null;
+  readonly resolvedorGeoIp?: ResolvedorGeolocalizacaoIp;
+}
+
 /**
  * Registra o incremento atômico de uma métrica diária agregada sem reter
  * nenhum endereço IP, cookie de rastreamento ou informação de visitante.
+ * Quando aplicável, resolve país/cidade em memória e descarta o IP imediatamente.
  */
 export async function executarRegistroEventoAgregadoAnonimo(
   bancoDados: Firestore,
   entradaBruta: unknown,
+  opcoesGeoIp?: OpcoesGeoIpTelemetria,
 ): Promise<{ registrado: boolean; dataIso: string }> {
   const validacao = esquemaRegistroEventoAnonimo.safeParse(entradaBruta);
   if (!validacao.success) {
@@ -47,11 +58,8 @@ export async function executarRegistroEventoAgregadoAnonimo(
   const hojeDataIso = new Date().toISOString().split("T")[0]!;
   const agoraIso = new Date().toISOString();
 
-  const refMetrica = bancoDados
-    .collection("organizacoes")
-    .doc(organizacaoId)
-    .collection("metricasDiarias")
-    .doc(hojeDataIso);
+  const refOrganizacao = bancoDados.collection("organizacoes").doc(organizacaoId);
+  const refMetrica = refOrganizacao.collection("metricasDiarias").doc(hojeDataIso);
 
   const ehVisualizacao =
     tipoEvento === "visualizacao_vitrine" || tipoEvento === "visualizacao_cartao";
@@ -198,8 +206,58 @@ export async function executarRegistroEventoAgregadoAnonimo(
 
   await refMetrica.set(payloadAtualizacao, { merge: true });
 
+  // Origem geográfica agregada: apenas na 1ª visualização da sessão (fail-open)
+  if (
+    ehVisualizacao &&
+    primeiraVisualizacaoSessao === true &&
+    opcoesGeoIp?.ipCliente &&
+    opcoesGeoIp.resolvedorGeoIp
+  ) {
+    try {
+      const localizacao = await opcoesGeoIp.resolvedorGeoIp.resolverPorIp(opcoesGeoIp.ipCliente);
+      if (localizacao) {
+        const chavePais = normalizarChaveGeografica(localizacao.paisCodigo);
+        const refGeo = refOrganizacao
+          .collection("metricasGeograficasDiarias")
+          .doc(hojeDataIso);
+
+        const payloadGeo: Record<string, unknown> = {
+          dataIso: hojeDataIso,
+          totalSessoesComLocalizacao: FieldValue.increment(1),
+          porPais: {
+            [chavePais]: {
+              codigo: localizacao.paisCodigo,
+              nome: localizacao.paisNome,
+              sessoesUnicas: FieldValue.increment(1),
+            },
+          },
+          atualizadoEmIso: agoraIso,
+        };
+
+        if (localizacao.cidade) {
+          const chaveCidade = normalizarChaveGeografica(
+            `${localizacao.paisCodigo}_${localizacao.regiao ?? ""}_${localizacao.cidade}`,
+          );
+          payloadGeo.porCidade = {
+            [chaveCidade]: {
+              nome: localizacao.cidade,
+              ...(localizacao.regiao ? { regiao: localizacao.regiao } : {}),
+              paisCodigo: localizacao.paisCodigo,
+              sessoesUnicas: FieldValue.increment(1),
+            },
+          };
+        }
+
+        await refGeo.set(payloadGeo, { merge: true });
+      }
+    } catch {
+      // Fail-open: falha geográfica nunca deve interromper o registro da telemetria
+    }
+  }
+
   return {
     registrado: true,
     dataIso: hojeDataIso,
   };
 }
+

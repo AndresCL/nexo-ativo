@@ -80,7 +80,8 @@ export default function PaginaPoliticaDePrivacidade() {
                 </p>
                 <p>
                   <strong>Telemetria e Métricas nas Vitrines dos Assinantes:</strong> Contabilização anônima e agregada de visualizações e cliques para o painel do assinante,
-                  sem o uso de cookies de rastreamento de terceiros ou venda de perfis para redes de publicidade.
+                  sem o uso de cookies de rastreamento de terceiros ou venda de perfis para redes de publicidade. Para exibir a distribuição geográfica aproximada (país, estado e cidade),
+                  o endereço IP da visita é consultado exclusivamente em memória no servidor e descartado imediatamente após a agregação, sem armazenamento do IP bruto.
                 </p>
                 <p>
                   <strong>Métricas de Acesso e Uso na Plataforma Nexo Ativo:</strong> Nas páginas institucionais, de cadastro e no painel do assinante, utilizamos o Google Analytics (GA4)

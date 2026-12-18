@@ -15,15 +15,15 @@
     "migrar:notificacoes": "vite-node --config vitest.config.ts scripts/executarMigracaoNotificacoes.ts",
     "build": "next build",
     "iniciar": "next start",
-    "verificar-tipos": "tsc --noEmit && npm --prefix funcoes run verificar-tipos",
-    "lint": "eslint src testes funcoes/src",
+    "verificar-tipos": "tsc --noEmit && npm --prefix funcoes run verificar-tipos && npm --prefix funcoes-telemetria run verificar-tipos",
+    "lint": "eslint src testes funcoes/src funcoes-telemetria/src",
     "formatar": "prettier --write .",
     "formatar:verificar": "prettier --check .",
     "testar": "vitest run",
     "testar:conexoes-editor": "node scripts/verificarConexoesEditor.mjs",
     "testar:regras": "firebase emulators:exec --project demo-fluxo-regras --only firestore \"vitest run --config vitest.regras.config.ts\"",
     "testar:observar": "vitest",
-    "funcoes:build": "npm --prefix funcoes run build",
+    "funcoes:build": "npm --prefix funcoes run build && npm --prefix funcoes-telemetria run build",
     "atualizar:microfluxos-garage88": "vite-node --config vitest.config.ts scripts/atualizarMicrofluxosGarage88.ts"
   },
   "dependencies": {

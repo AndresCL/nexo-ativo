@@ -38,7 +38,6 @@ import { vincularAssinaturaAsaasFundador as executarVinculoAssinaturaAsaasFundad
 import { executarAjustePlanoOrganizacaoFundador } from "./casos-de-uso/ajustarPlanoOrganizacaoFundador";
 import { executarDefinicaoPerfilPublicidadeOrganizacaoFundador } from "./casos-de-uso/definirPerfilPublicidadeOrganizacaoFundador";
 import { executarCriacaoOrganizacaoPeloFundador } from "./casos-de-uso/criarOrganizacaoPeloFundador";
-import { executarRegistroEventoAgregadoAnonimo } from "./analytics/registrarEventoAgregadoAnonimo";
 export {
   despacharNotificacaoWhatsapp,
   retomarNotificacoesWhatsapp,
@@ -437,15 +436,6 @@ export const criarOrganizacaoFundador = onCall(async (requisicao) => {
       usuario,
       requisicao.data,
     );
-  } catch (erro) {
-    throw converterErroParaHttpsError(erro);
-  }
-});
-
-export const registrarEventoAnonimo = onCall(async (requisicao) => {
-  try {
-    const { bancoDados } = obterAdminFuncoes();
-    return await executarRegistroEventoAgregadoAnonimo(bancoDados, requisicao.data);
   } catch (erro) {
     throw converterErroParaHttpsError(erro);
   }

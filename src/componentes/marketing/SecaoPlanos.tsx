@@ -82,22 +82,20 @@ export function SecaoPlanos() {
                   <button
                     type="button"
                     onClick={() => setCicloSelecionado("anual")}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                      cicloSelecionado === "anual"
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${cicloSelecionado === "anual"
                         ? "bg-mineral-950 text-white"
                         : "text-neutral-600 hover:text-mineral-950"
-                    }`}
+                      }`}
                   >
                     Anual · Economize R$ 240
                   </button>
                   <button
                     type="button"
                     onClick={() => setCicloSelecionado("semestral")}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                      cicloSelecionado === "semestral"
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${cicloSelecionado === "semestral"
                         ? "bg-mineral-950 text-white"
                         : "text-neutral-600 hover:text-mineral-950"
-                    }`}
+                      }`}
                   >
                     Semestral
                   </button>
@@ -208,6 +206,21 @@ export function SecaoPlanos() {
             </CartaoSuperficie>
           </RevelacaoScroll>
         </div>
+
+        <RevelacaoScroll atrasoSegundos={0.16} className="mx-auto mt-6 max-w-5xl">
+          <div className="rounded-2xl border border-neutral-200 bg-neutral-50/70 px-6 py-4 text-center text-sm text-neutral-700">
+            <strong className="font-semibold text-mineral-950">Sem tempo para editar?</strong>{" "}
+            Conte com <strong className="font-semibold text-mineral-950">2 atualizações semanais</strong>{" "}
+            no seu microsite por <strong className="font-semibold text-mineral-950">R$ 287</strong>{" "}
+            <span className="text-neutral-600">
+              (serviço adicional contratado à parte da assinatura)
+            </span>{" "}
+            — atualize produtos (um ou mais), serviços, experiências interativas, portfólio ou equipe
+            (ajustes pontuais de conteúdo de até{" "}
+            <strong className="font-semibold text-mineral-950">1h por semana</strong>, sem mudanças de
+            estrutura).
+          </div>
+        </RevelacaoScroll>
       </div>
     </section>
   );

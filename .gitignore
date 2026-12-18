@@ -1,6 +1,7 @@
 # Dependências
 node_modules/
 funcoes/node_modules/
+funcoes-telemetria/node_modules/
 **/node_modules
 
 # Compilação Next.js e Cloud Functions
@@ -9,6 +10,8 @@ funcoes/node_modules/
 out/
 build/
 funcoes/dist/
+funcoes-telemetria/dist/
+funcoes-telemetria/dados/
 
 # Variáveis de ambiente secretas e locais
 .env

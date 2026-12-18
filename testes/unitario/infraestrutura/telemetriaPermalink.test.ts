@@ -1,6 +1,6 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { describe, expect, it, vi } from "vitest";
-import { executarRegistroEventoAgregadoAnonimo } from "../../../funcoes/src/analytics/registrarEventoAgregadoAnonimo";
+import { executarRegistroEventoAgregadoAnonimo } from "../../../funcoes-telemetria/src/analytics/registrarEventoAgregadoAnonimo";
 import { consolidarResumoMetricas } from "@/dominio/analytics/tiposMetricasAgregadas";
 
 describe("Métricas de permalink por experiência", () => {

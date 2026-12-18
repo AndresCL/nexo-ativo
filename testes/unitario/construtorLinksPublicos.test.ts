@@ -6,7 +6,7 @@ import {
 import { obterIdentificadorPublicoExperiencia } from "@/dominio/microfluxos/conclusaoMicrofluxo";
 import { formatarRotuloQrCode } from "@/dominio/analytics/resumoQrCodeEOrigem";
 import { obterOuDetectarOrigemSessao } from "@/infraestrutura/analytics/rastreadorSessaoOrigem";
-import { executarRegistroEventoAgregadoAnonimo } from "../../funcoes/src/analytics/registrarEventoAgregadoAnonimo";
+import { executarRegistroEventoAgregadoAnonimo } from "../../funcoes-telemetria/src/analytics/registrarEventoAgregadoAnonimo";
 import type { DefinicaoMicrofluxo } from "@/dominio/microfluxos/tiposMicrofluxo";
 
 describe("construtorLinksPublicos", () => {

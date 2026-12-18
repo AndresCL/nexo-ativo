@@ -266,7 +266,11 @@ export function VisualizadorAcervoImersivo({
               aoFechar();
             }
           }}
-          className={`${estaContido ? "absolute inset-0 h-full" : "fixed inset-0 h-dvh"} z-[38] flex flex-col overflow-hidden bg-black text-white will-change-transform lg:bg-black/60 lg:backdrop-blur-xs`}
+          className={
+            estaContido
+              ? "absolute inset-0 z-[38] flex h-full flex-col overflow-hidden bg-black text-white will-change-transform"
+              : "fixed inset-0 z-[38] flex h-dvh flex-col overflow-hidden bg-black text-white will-change-transform lg:bg-black/60 lg:backdrop-blur-xs"
+          }
         >
           <div
             onClick={(e) => {
@@ -274,10 +278,26 @@ export function VisualizadorAcervoImersivo({
                 aoFechar();
               }
             }}
-            className="mx-auto flex h-full w-full max-w-4xl items-center justify-center lg:px-6"
+            className={
+              estaContido
+                ? "mx-auto flex h-full w-full items-center justify-center"
+                : "mx-auto flex h-full w-full max-w-4xl items-center justify-center lg:px-6"
+            }
           >
-          <div className="flex h-full w-full items-stretch justify-center lg:h-[min(86dvh,760px)] lg:w-full lg:overflow-hidden lg:rounded-3xl lg:shadow-2xl">
-          <div className="relative flex h-full w-full max-w-lg flex-col overflow-hidden bg-black lg:w-1/2 lg:max-w-none lg:flex-1">
+          <div
+            className={
+              estaContido
+                ? "flex h-full w-full items-stretch justify-center"
+                : "flex h-full w-full items-stretch justify-center lg:h-[min(86dvh,760px)] lg:w-full lg:overflow-hidden lg:rounded-3xl lg:shadow-2xl"
+            }
+          >
+          <div
+            className={
+              estaContido
+                ? "relative flex h-full w-full flex-col overflow-hidden bg-black"
+                : "relative flex h-full w-full max-w-lg flex-col overflow-hidden bg-black lg:w-1/2 lg:max-w-none lg:flex-1"
+            }
+          >
           {/* Traços de progresso horizontal (estilo Stories editorial 60fps) */}
           {midiasItemAtual.length > 0 ? (
             <div className="pointer-events-none absolute inset-x-4 top-[max(0.65rem,env(safe-area-inset-top))] z-30 flex gap-1.5">
@@ -420,6 +440,7 @@ export function VisualizadorAcervoImersivo({
                   />
 
                   <SobreposicaoEditorialItem
+                    estaContido={estaContido}
                     pagina={pagina}
                     tipo={tipo}
                     classeTitulo={tipografia.classeTitulo}
@@ -480,7 +501,11 @@ export function VisualizadorAcervoImersivo({
           {itemAtual ? (
             <aside
               aria-label={`Detalhes de ${itemAtual.nome}`}
-              className="relative hidden h-full w-full flex-col justify-between overflow-hidden bg-[var(--editorial-fundo)] text-[var(--editorial-texto)] lg:flex lg:w-1/2 lg:flex-1"
+              className={
+                estaContido
+                  ? "hidden"
+                  : "relative hidden h-full w-full flex-col justify-between overflow-hidden bg-[var(--editorial-fundo)] text-[var(--editorial-texto)] lg:flex lg:w-1/2 lg:flex-1"
+              }
               style={
                 gerarVariaveisCssBottomSheetEditorial(
                   pagina.paletaId,

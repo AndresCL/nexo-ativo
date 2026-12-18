@@ -25,7 +25,9 @@ import { DiagramaFunilCRO } from "./funil/DiagramaFunilCRO";
 import { GraficoTemporalInterativo } from "./GraficoTemporalInterativo";
 import { GraficoCanaisOrigem } from "./GraficoCanaisOrigem";
 import { EstatisticasExperiencias } from "./EstatisticasExperiencias";
+import type { MetricasGeograficasDiarias } from "@/dominio/analytics/tiposMetricasGeograficas";
 import { FunilDesempenhoQrCodes } from "./qrcodes/FunilDesempenhoQrCodes";
+import { CardOrigemGeografica } from "./aquisicao/CardOrigemGeografica";
 import { TabelaPerformanceEquipe } from "./equipe/TabelaPerformanceEquipe";
 import { TabelaDesempenhoAcervo } from "./catalogo/TabelaDesempenhoAcervo";
 import {
@@ -42,6 +44,7 @@ export interface PropriedadesPainelDesempenhoPrincipal {
   readonly experiencias?: readonly ItemExperienciaPainel[];
   readonly itensDesempenhoAcervo?: readonly ItemDesempenhoAcervo[];
   readonly historicoDiarioAcervo?: readonly PontoDiarioAcervo[];
+  readonly historicoGeografico?: readonly MetricasGeograficasDiarias[];
 }
 
 export function PainelDesempenhoPrincipal({
@@ -51,6 +54,7 @@ export function PainelDesempenhoPrincipal({
   experiencias = [],
   itensDesempenhoAcervo = [],
   historicoDiarioAcervo = [],
+  historicoGeografico = [],
 }: PropriedadesPainelDesempenhoPrincipal) {
   const [mesSelecionado, setMesSelecionado] = useState<string>("todos");
   const [diaSelecionado, setDiaSelecionado] = useState<string | null>(null);
@@ -101,6 +105,17 @@ export function PainelDesempenhoPrincipal({
   const historicoCronologico = useMemo(() => {
     return [...historicoDoMes].reverse();
   }, [historicoDoMes]);
+
+  // Histórico geográfico filtrado pelo mês/dia selecionado
+  const historicoGeograficoFiltrado = useMemo(() => {
+    if (diaSelecionado) {
+      return historicoGeografico.filter((d) => d.dataIso === diaSelecionado);
+    }
+    if (mesSelecionado === "todos") {
+      return historicoGeografico;
+    }
+    return historicoGeografico.filter((d) => d.dataIso.startsWith(mesSelecionado));
+  }, [historicoGeografico, mesSelecionado, diaSelecionado]);
 
   return (
     <div className="min-w-0 max-w-full space-y-6 overflow-x-clip">
@@ -206,6 +221,7 @@ export function PainelDesempenhoPrincipal({
             qrCodes={metricasAtivas.metricasPorQrCode}
             identificadorOrganizacao={organizacao.identificadorPublico}
           />
+          <CardOrigemGeografica historicoGeografico={historicoGeograficoFiltrado} />
           <FunilDesempenhoQrCodes qrCodes={metricasAtivas.metricasPorQrCode} />
         </div>
       ) : null}

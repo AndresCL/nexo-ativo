@@ -34,6 +34,7 @@ export interface PropriedadesSobreposicaoEditorialItem {
   readonly temProximoItem?: boolean;
   readonly aoIrParaProximoItem?: () => void;
   readonly barraCategorias?: ReactNode;
+  readonly estaContido?: boolean;
 }
 
 export function SobreposicaoEditorialItem({
@@ -54,6 +55,7 @@ export function SobreposicaoEditorialItem({
   temProximoItem = false,
   aoIrParaProximoItem,
   barraCategorias,
+  estaContido = false,
 }: PropriedadesSobreposicaoEditorialItem) {
   const ehProduto = "especificacoesCurtas" in item;
   const precoCentavos = ehProduto ? item.precoCentavos : item.precoBaseCentavos;
@@ -72,7 +74,12 @@ export function SobreposicaoEditorialItem({
   return (
     <>
       {/* Bloco editorial superior (título e subtítulo acima da mídia) */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/75 via-black/35 to-transparent px-5 pt-[max(4.5rem,calc(env(safe-area-inset-top)+3.5rem))] pb-14 lg:hidden">
+      <div
+        className={combinarClasses(
+          "pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/75 via-black/35 to-transparent px-5 pt-[max(4.5rem,calc(env(safe-area-inset-top)+3.5rem))] pb-14",
+          !estaContido && "lg:hidden",
+        )}
+      >
         <div className="max-w-[85%] space-y-1.5">
           {item.categoria ? (
             <p className="text-[10px] font-medium tracking-[0.16em] text-white/65 uppercase">
@@ -156,7 +163,12 @@ export function SobreposicaoEditorialItem({
       </div>
 
       {/* Rodapé comercial: Categorias (opcional) + Preço (20px) + CTA compacto */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-5 pt-16 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:hidden">
+      <div
+        className={combinarClasses(
+          "pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-5 pt-16 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
+          !estaContido && "lg:hidden",
+        )}
+      >
         {barraCategorias ? (
           <div className="pointer-events-auto mb-[22px]">{barraCategorias}</div>
         ) : null}

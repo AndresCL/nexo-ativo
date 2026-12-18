@@ -1,0 +1,27 @@
+{
+  "name": "nexo-ativo-funcoes-telemetria",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Codebase isolado para telemetria anônima agregada e geolocalização GeoIP em memória",
+  "main": "dist/index.js",
+  "engines": {
+    "node": "24"
+  },
+  "scripts": {
+    "baixar-geoip": "node scripts/baixarGeoIp.mjs",
+    "build": "npm run baixar-geoip && tsup",
+    "verificar-tipos": "tsc --noEmit"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.2.0",
+    "firebase-functions": "^6.3.2",
+    "mmdb-lib": "^3.0.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.2"
+  }
+}
+

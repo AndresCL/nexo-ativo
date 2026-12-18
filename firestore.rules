@@ -187,6 +187,11 @@ service cloud.firestore {
         allow write: if false;
       }
 
+      match /metricasGeograficasDiarias/{dataIso} {
+        allow read: if ehMembroAtivo(organizacaoId) || ehFundador();
+        allow write: if false;
+      }
+
       match /historicoPublicacoes/{versaoId} {
         allow read: if ehMembroAtivo(organizacaoId) || ehFundador();
         allow write: if false;

@@ -4,6 +4,7 @@ import {
   listarVinculosOrganizacaoServidor,
 } from "@/infraestrutura/firebase/sessaoServidor";
 import { carregarContextoDesempenhoOrganizacaoServidor } from "@/infraestrutura/painel/leitorDesempenhoOrganizacaoServidor";
+import { carregarMetricasGeograficasOrganizacaoServidor } from "@/infraestrutura/painel/leitorMetricasGeograficasServidor";
 import { PainelDesempenhoPrincipal } from "@/componentes/painel/desempenho/PainelDesempenhoPrincipal";
 
 export default async function PaginaDesempenhoPainel() {
@@ -15,10 +16,13 @@ export default async function PaginaDesempenhoPainel() {
     redirect("/painel");
   }
 
-  const contexto = await carregarContextoDesempenhoOrganizacaoServidor(
-    sessao,
-    organizacaoAtiva.organizacaoId,
-  );
+  const [contexto, historicoGeografico] = await Promise.all([
+    carregarContextoDesempenhoOrganizacaoServidor(
+      sessao,
+      organizacaoAtiva.organizacaoId,
+    ),
+    carregarMetricasGeograficasOrganizacaoServidor(organizacaoAtiva.organizacaoId),
+  ]);
 
   if (!contexto) {
     redirect("/painel");
@@ -32,6 +36,7 @@ export default async function PaginaDesempenhoPainel() {
       experiencias={contexto.experiencias}
       itensDesempenhoAcervo={contexto.itensDesempenhoAcervo}
       historicoDiarioAcervo={contexto.historicoDiarioAcervo}
+      historicoGeografico={historicoGeografico}
     />
   );
 }
