@@ -21,6 +21,7 @@ const CAMPO_POR_EVENTO: Readonly<Record<TipoEventoTelemetriaAnonima, string | nu
 export interface OpcoesGeoIpTelemetria {
   readonly ipCliente?: string | null;
   readonly resolvedorGeoIp?: ResolvedorGeolocalizacaoIp;
+  readonly temMmdb?: boolean;
 }
 
 /**
@@ -207,15 +208,16 @@ export async function executarRegistroEventoAgregadoAnonimo(
   await refMetrica.set(payloadAtualizacao, { merge: true });
 
   // Origem geográfica agregada: apenas na 1ª visualização da sessão (fail-open)
-  if (
-    ehVisualizacao &&
-    primeiraVisualizacaoSessao === true &&
-    opcoesGeoIp?.ipCliente &&
-    opcoesGeoIp.resolvedorGeoIp
-  ) {
+  if (ehVisualizacao && primeiraVisualizacaoSessao === true) {
+    let paisResolvido: string | null = null;
     try {
-      const localizacao = await opcoesGeoIp.resolvedorGeoIp.resolverPorIp(opcoesGeoIp.ipCliente);
+      const localizacao =
+        opcoesGeoIp?.ipCliente && opcoesGeoIp.resolvedorGeoIp
+          ? await opcoesGeoIp.resolvedorGeoIp.resolverPorIp(opcoesGeoIp.ipCliente)
+          : null;
+
       if (localizacao) {
+        paisResolvido = localizacao.paisCodigo;
         const chavePais = normalizarChaveGeografica(localizacao.paisCodigo);
         const refGeo = refOrganizacao
           .collection("metricasGeograficasDiarias")
@@ -253,6 +255,13 @@ export async function executarRegistroEventoAgregadoAnonimo(
     } catch {
       // Fail-open: falha geográfica nunca deve interromper o registro da telemetria
     }
+
+    console.info("[telemetria] geo", {
+      organizacaoId,
+      temIp: Boolean(opcoesGeoIp?.ipCliente),
+      temMmdb: opcoesGeoIp?.temMmdb ?? null,
+      paisResolvido,
+    });
   }
 
   return {

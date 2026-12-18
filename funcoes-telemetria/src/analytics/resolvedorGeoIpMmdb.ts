@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isIP } from "node:net";
-import mmdb, { type CityResponse, type Reader } from "mmdb-lib";
+import { Reader, type CityResponse } from "mmdb-lib";
 import type {
   LocalizacaoGeograficaAproximada,
   ResolvedorGeolocalizacaoIp,
@@ -29,19 +29,49 @@ function ehIpPrivadoOuLoopback(ip: string): boolean {
   return false;
 }
 
+export function mmdbDisponivelNoDisco(): boolean {
+  return fs.existsSync(CAMINHO_MMDB_PADRAO);
+}
+
+function normalizarCandidatoIp(bruto: string): string {
+  const limpo = bruto.trim();
+  return limpo.startsWith("::ffff:") ? limpo.slice(7) : limpo;
+}
+
 /**
- * Extrai o IP confiável da requisição sem confiar em cabeçalhos
- * `x-forwarded-for` arbitrários enviados pelo cliente.
+ * Extrai o IP público confiável da requisição.
+ * No Cloud Run / GFE, `x-forwarded-for` recebe o IP real à direita;
+ * ler da direita para a esquerda evita spoofing enviado pelo cliente.
  */
 export function extrairIpConfiavelRequisicao(req: {
   ip?: string;
+  headers?: Readonly<Record<string, string | string[] | undefined>>;
   socket?: { remoteAddress?: string | undefined };
 }): string | null {
-  const candidato = (req.ip || req.socket?.remoteAddress || "").trim();
-  if (!candidato || isIP(candidato) === 0 || ehIpPrivadoOuLoopback(candidato)) {
-    return null;
+  const candidatos: string[] = [];
+
+  if (req.ip) {
+    candidatos.push(normalizarCandidatoIp(req.ip));
   }
-  return candidato;
+
+  const xff = req.headers?.["x-forwarded-for"];
+  const xffTexto = Array.isArray(xff) ? xff.join(",") : xff;
+  if (typeof xffTexto === "string" && xffTexto.trim().length > 0) {
+    const partes = xffTexto.split(",").map(normalizarCandidatoIp).filter(Boolean).reverse();
+    candidatos.push(...partes);
+  }
+
+  if (req.socket?.remoteAddress) {
+    candidatos.push(normalizarCandidatoIp(req.socket.remoteAddress));
+  }
+
+  for (const candidato of candidatos) {
+    if (candidato && isIP(candidato) !== 0 && !ehIpPrivadoOuLoopback(candidato)) {
+      return candidato;
+    }
+  }
+
+  return null;
 }
 
 export class ResolvedorGeoIpMmdb implements ResolvedorGeolocalizacaoIp {
@@ -60,7 +90,7 @@ export class ResolvedorGeoIpMmdb implements ResolvedorGeolocalizacaoIp {
             return null;
           }
           const buffer = await fs.promises.readFile(this.caminhoArquivo);
-          return new mmdb.Reader<CityResponse>(buffer);
+          return new Reader<CityResponse>(buffer);
         } catch {
           return null;
         }

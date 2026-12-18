@@ -7,6 +7,7 @@ import { ehUserAgentBot } from "./analytics/filtroBotsTelemetria";
 import { executarRegistroEventoAgregadoAnonimo } from "./analytics/registrarEventoAgregadoAnonimo";
 import {
   extrairIpConfiavelRequisicao,
+  mmdbDisponivelNoDisco,
   resolvedorGeoIpMmdbPadrao,
 } from "./analytics/resolvedorGeoIpMmdb";
 
@@ -52,6 +53,7 @@ export const registrarEventoAnonimo = onCall(
       return await executarRegistroEventoAgregadoAnonimo(bancoDados, requisicao.data, {
         ipCliente,
         resolvedorGeoIp: resolvedorGeoIpMmdbPadrao,
+        temMmdb: mmdbDisponivelNoDisco(),
       });
     } catch (erro) {
       if (erro instanceof ErroDominio) {

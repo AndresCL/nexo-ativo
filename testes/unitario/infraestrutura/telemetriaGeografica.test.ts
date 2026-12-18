@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Firestore } from "firebase-admin/firestore";
 import {
+  agruparMetricasPorPais,
   consolidarMetricasGeograficas,
   normalizarChaveGeografica,
   type ResolvedorGeolocalizacaoIp,
@@ -70,6 +71,16 @@ describe("Telemetria geográfica e isolamento GeoIP", () => {
       sessoesUnicas: 3,
       percentual: 75,
     });
+
+    const agrupado = agruparMetricasPorPais(resumo);
+    expect(agrupado).toHaveLength(2);
+    expect(agrupado[0]).toMatchObject({
+      paisCodigo: "BR",
+      paisNome: "Brasil",
+      sessoesUnicas: 3,
+      totalCidades: 1,
+    });
+    expect(agrupado[0]?.cidades[0]?.rotulo).toBe("São Paulo");
   });
 
   it("filtra bots conhecidos e preserva navegadores reais", () => {
@@ -78,11 +89,17 @@ describe("Telemetria geográfica e isolamento GeoIP", () => {
     expect(ehUserAgentBot("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)")).toBe(false);
   });
 
-  it("extrai apenas IPs públicos válidos e ignora privados/loopback", () => {
+  it("extrai apenas IPs públicos válidos e ignora privados/loopback ou x-forwarded-for forjado", () => {
     expect(extrairIpConfiavelRequisicao({ ip: "127.0.0.1" })).toBeNull();
     expect(extrairIpConfiavelRequisicao({ ip: "192.168.1.10" })).toBeNull();
     expect(extrairIpConfiavelRequisicao({ ip: "177.12.34.56" })).toBe("177.12.34.56");
     expect(extrairIpConfiavelRequisicao({ ip: "2804:14d:1234::1" })).toBe("2804:14d:1234::1");
+    expect(
+      extrairIpConfiavelRequisicao({
+        ip: "127.0.0.1",
+        headers: { "x-forwarded-for": "8.8.8.8, 177.12.34.56, 10.0.0.1" },
+      }),
+    ).toBe("177.12.34.56");
   });
 
   it("registra localização apenas na 1ª visualização da sessão e nunca persiste o IP", async () => {
